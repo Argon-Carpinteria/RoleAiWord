@@ -1,6 +1,7 @@
 import { CLASSES, DICE, diceEffect, CONSUMABLES, ENEMIES, MAPS, ACADEMY_LEVEL, ARENA_LEVEL, SUBCLASS_LEVEL, MAX_LEVEL, DIST_MAX, DIST_LABELS, xpForLevel } from "./world.js";
 import { narrate, summarize } from "./ai.js";
 import { drawMap, drawBattle, battleFX, stepBattleFX, addFloat, setEnemyIntent, resetEnemyIntent } from "./render.js";
+import { heroPortrait } from "./portrait.js";
 
 const $ = (id) => document.getElementById(id);
 const SLOTS_KEY = "roleaiword.slots";
@@ -8,12 +9,34 @@ const SETTINGS_KEY = "roleaiword.settings";
 const LEGACY_KEY = "roleaiword.legacy";
 const DAY_KEY = "roleaiword.lastDay";
 
-// Props decorativos por mapa (posición en tiles).
+// Props decorativos por mapa (posición en tiles). Cada mapa tiene su ambiente:
+// ciudad con carteles y antorchas, bosque con árboles y flores, mina con
+// paredes de roca, templo con columnas y un cofre al fondo.
 const PROPS = {
-  ciudad: [{ sprite: "tree", x: 2, y: 2 }, { sprite: "tree", x: 16, y: 3 }, { sprite: "chest", x: 9, y: 9 }],
-  bosque: [{ sprite: "tree", x: 3, y: 4 }, { sprite: "tree", x: 14, y: 8 }, { sprite: "tree", x: 9, y: 2 }],
-  mina: [{ sprite: "wall", x: 5, y: 5 }, { sprite: "wall", x: 13, y: 9 }],
-  templo: [{ sprite: "wall", x: 4, y: 3 }, { sprite: "wall", x: 15, y: 10 }, { sprite: "chest", x: 10, y: 6 }],
+  ciudad: [
+    { sprite: "tree", x: 2, y: 2 }, { sprite: "tree", x: 17, y: 2 },
+    { sprite: "sign", x: 9, y: 4 }, { sprite: "chest", x: 9, y: 9 },
+    { sprite: "bush", x: 5, y: 7 }, { sprite: "bush", x: 14, y: 6 },
+  ],
+  bosque: [
+    { sprite: "tree", x: 3, y: 4 }, { sprite: "tree", x: 14, y: 8 },
+    { sprite: "tree", x: 9, y: 2 }, { sprite: "tree", x: 6, y: 10 },
+    { sprite: "tree", x: 16, y: 3 }, { sprite: "flowers", x: 11, y: 6 },
+    { sprite: "flowers", x: 5, y: 12 }, { sprite: "rock", x: 12, y: 11 },
+    { sprite: "chest", x: 10, y: 6 },
+  ],
+  mina: [
+    { sprite: "wall", x: 5, y: 5 }, { sprite: "wall", x: 13, y: 9 },
+    { sprite: "wall", x: 7, y: 12 }, { sprite: "rock", x: 4, y: 8 },
+    { sprite: "rock", x: 15, y: 4 }, { sprite: "rock", x: 10, y: 3 },
+    { sprite: "torch", x: 8, y: 7 }, { sprite: "chest", x: 17, y: 12 },
+  ],
+  templo: [
+    { sprite: "wall", x: 4, y: 3 }, { sprite: "wall", x: 15, y: 10 },
+    { sprite: "wall", x: 6, y: 12 }, { sprite: "torch", x: 10, y: 5 },
+    { sprite: "torch", x: 12, y: 5 }, { sprite: "chest", x: 10, y: 6 },
+    { sprite: "flowers", x: 3, y: 12 },
+  ],
 };
 
 let game = null;
@@ -58,6 +81,7 @@ function settings() {
 function renderSlots() {
   const box = $("slots");
   box.innerHTML = "";
+  heroPortrait("menuPortrait");
   readSlots().forEach((s, i) => {
     const row = document.createElement("div");
     row.className = "slot";
@@ -71,9 +95,33 @@ function renderSlots() {
     btn.onclick = () => {
       slotIndex = i;
       if (s) { game = s; enterGame(); }
-      else { show("screenCreate"); updateClassInfo(); }
+      else { show("screenCreate"); updateClassInfo(); heroPortrait("createPortrait"); }
     };
-    row.append(info, btn);
+    // Borrado de UNA ranura: botón pequeño a la derecha (con confirmación inline).
+    if (s) {
+      const del = document.createElement("button");
+      del.className = "ghost danger small";
+      del.textContent = "✕";
+      del.title = "Borrar esta partida";
+      del.setAttribute("aria-label", "Borrar la partida de la ranura " + (i + 1));
+      del.onclick = () => {
+        if (del.dataset.confirm === "1") {
+          const slots = readSlots();
+          slots[i] = null;
+          writeSlots(slots);
+          renderSlots();
+          setLogMenu(`Ranura ${i + 1} borrada.`);
+        } else {
+          del.dataset.confirm = "1";
+          del.textContent = "¿✕?";
+          del.classList.add("sure");
+          setTimeout(() => { if (del.isConnected) { del.dataset.confirm = ""; del.textContent = "✕"; del.classList.remove("sure"); } }, 2500);
+        }
+      };
+      row.append(info, btn, del);
+    } else {
+      row.append(info, btn);
+    }
     box.append(row);
   });
   const legacy = readLegacy();
@@ -84,6 +132,24 @@ function renderSlots() {
     box.append(p);
   }
 }
+
+// Mensajes del menú (no hay #log visible fuera de la partida).
+function setLogMenu(t) {
+  const el = $("menuMsg");
+  if (el) el.textContent = t;
+}
+
+// Borrado total: ranuras + cementerio, con confirmación inline en dos pasos.
+$("btnWipe").onclick = () => { $("wipeConfirm").hidden = false; };
+$("btnWipeNo").onclick = () => { $("wipeConfirm").hidden = true; };
+$("btnWipeYes").onclick = () => {
+  writeSlots([null, null, null]);
+  safeStore(LEGACY_KEY, "[]");
+  $("wipeConfirm").hidden = true;
+  game = null;
+  renderSlots();
+  setLogMenu("Todo borrado: ranuras y cementerio.");
+};
 
 // ================= Creación =================
 function updateClassInfo() {
@@ -247,16 +313,52 @@ function move(dir) {
 
 function interact() {
   if (game.combat) return;
-  const chest = (PROPS[game.map] || []).find((p) => p.sprite === "chest" && Math.abs(p.x - game.pos.x) + Math.abs(p.y - game.pos.y) <= 1);
+  // Cofres: se abren (sprite abierto) y dan una poción.
+  const chest = (PROPS[game.map] || []).find((p) => p.sprite === "chest" && !p.open && Math.abs(p.x - game.pos.x) + Math.abs(p.y - game.pos.y) <= 1);
   if (chest) {
+    chest.open = true; // queda abierto para siempre: se ve el hueco vacío
     game.inventory.pocion_menor = (game.inventory.pocion_menor || 0) + 1;
-    setLog("Encuentras una poción en un cofre.");
-    PROPS[game.map] = PROPS[game.map].filter((p) => p !== chest);
-    lastMapDrawn = null; // el cofre desaparece: repintar sí o sí
+    setLog("El cofre se abre con un crujido: dentro hay una poción menor.");
+    lastMapDrawn = null; // el cofre cambia de sprite: repintar sí o sí
     saveSlot(false);
     return drawWorld();
   }
-  setLog("No hay nada aquí. Quizá en otra parte.");
+  // Descansar: recupera algo de vida y energía, pero pasa un turno (riesgo).
+  setLog("No hay nada aquí. Quizá en otra parte. (Puedes descansar desde las decisiones.)");
+}
+
+// Descanso: cura 25% de vida y recupera energía; consume un turno y puede atraer un encuentro.
+function rest() {
+  if (game.combat) return;
+  const s = game.stats;
+  const healV = Math.round(s.vitMax * 0.25);
+  const healE = Math.round(s.enMax * 0.4);
+  game.hp = Math.min(s.vitMax, game.hp + healV);
+  game.energy = Math.min(s.enMax, game.energy + healE);
+  game.turn += 1;
+  setLog(`Descansas junto al fuego: +${healV} de vida, +${healE} de energía. La noche pasa…`);
+  saveSlot(false);
+  renderHud();
+  // Dormir en terreno peligroso tiene riesgo: 30% de encuentro al despertar.
+  if (game.map === "ciudad" || Math.random() >= 0.3) { startScene(false); return; }
+  lastMapDrawn = null;
+  startCombat();
+}
+
+// Viajar al siguiente mapa (ciudad → bosque → mina → templo) si tienes nivel.
+function travel() {
+  const m = MAPS[game.map];
+  if (!m.next) return setLog("No hay más allá que explorar… por ahora.");
+  if (game.level < m.nextLevel) return setLog(`Ese camino es demasiado peligroso (nivel ${m.nextLevel} recomendado).`);
+  const prev = MAPS[game.map].name;
+  game.map = m.next;
+  game.pos = { x: 9, y: 11 };
+  lastMapDrawn = null;
+  saveSlot(false);
+  renderHud();
+  drawWorld();
+  setLog(`Caminas de ${prev} a ${MAPS[game.map].name}.`);
+  startScene(false);
 }
 
 // ================= Narración =================
@@ -321,7 +423,9 @@ function renderChoices(choices) {
     addChoice(box, "Lanzar dado de magia (1 vez al día)", () => rollDice());
   }
   if (game.level >= SUBCLASS_LEVEL && !game.subclass) addChoice(box, "Elegir subclase", chooseSubclass);
-  if (game.map !== "ciudad") addChoice(box, "Volver a la ciudad", () => { game.map = "ciudad"; game.pos = { x: 9, y: 11 }; drawWorld(); startScene(false); });
+  addChoice(box, "Descansar junto al fuego (cura 25%)", rest);
+  addChoice(box, `Viajar a ${MAPS[game.map].next ? MAPS[MAPS[game.map].next].name : "…"} (nivel ${MAPS[game.map].nextLevel}+)`, travel);
+  if (game.map !== "ciudad") addChoice(box, "Volver a la ciudad", () => { game.map = "ciudad"; game.pos = { x: 9, y: 11 }; lastMapDrawn = null; drawWorld(); startScene(false); });
   for (const k of Object.keys(game.inventory)) {
     if (game.inventory[k] > 0 && CONSUMABLES[k]) addChoice(box, `Usar ${CONSUMABLES[k].name} (${game.inventory[k]})`, () => useItem(k));
   }
@@ -392,7 +496,7 @@ function startCombat() {
   const rnd = Math.random();
   const startDist = e.id === "araña" || e.id === "quimera" ? (rnd < 0.6 ? 2 : 3) : (rnd < 0.5 ? 1 : 2);
   game.combat = {
-    enemy: { ...e, maxHp: e.hp, sprite: e.sprite || (e.id === "golem" ? "boss" : e.id === "bandido" ? "wolf" : "slime") },
+    enemy: { ...e, maxHp: e.hp, sprite: e.sprite || "slime" },
     dist: startDist, round: 1, intent: null, shield: 0,
   };
   saveSlot(false);

@@ -4,7 +4,7 @@ import { DIST_MAX } from "./world.js";
 
 const TILE = 16;
 const MAP_TILES = {
-  ciudad: { w: 20, h: 15, top: "#3a2f55", bottom: "#1d1730", floor: "#4a3d68", deco: "tree" },
+  ciudad: { w: 20, h: 15, top: "#3a2f55", bottom: "#1d1730", floor: "#4a3d68", deco: "sign" },
   bosque: { w: 20, h: 15, top: "#1b3a2b", bottom: "#0c1a13", floor: "#23402f", deco: "tree" },
   mina:   { w: 20, h: 15, top: "#2a2a3a", bottom: "#101018", floor: "#33334a", deco: "wall" },
   templo: { w: 20, h: 15, top: "#2e1f3d", bottom: "#0a0712", floor: "#3b2a50", deco: "wall" },
@@ -35,7 +35,9 @@ function drawSprite(g, name, x, y, scale = 1) {
   g.drawImage(spriteCanvas(name, m, scale), Math.round(x), Math.round(y));
 }
 
-// Fondo con gradiente y sombra en el suelo.
+// ================= Mapa del mundo =================
+// Fondo con gradiente, suelo a tiles con textura por bioma, muros de perímetro
+// sólidos y decoración. El héroe se dibuja a 2× (32 px) con sombra al pie.
 export function drawMap(canvas, mapId, player, props = []) {
   const g = canvas.getContext("2d");
   const map = MAP_TILES[mapId] || MAP_TILES.ciudad;
@@ -51,14 +53,31 @@ export function drawMap(canvas, mapId, player, props = []) {
     const even = (tx + ty) % 2 === 0;
     g.fillStyle = even ? map.floor : shade(map.floor, -0.08);
     g.fillRect(tx * TILE, ty * TILE, TILE, TILE);
+    // Vetas de tierra según bioma (semilla fija por tile: estable entre frames).
+    const v = ((tx * 31 + ty * 17) % 7) - 3;
+    if (v > 1) {
+      g.fillStyle = "rgba(0,0,0,0.10)";
+      g.fillRect(tx * TILE + (v * 3), ty * TILE + ((tx + ty) % 2 ? 4 : 9), 5, 2);
+    }
   }
-  // Bordes del mapa.
-  for (let tx = 0; tx < map.w; tx++) { drawSprite(g, "wall", tx * TILE, 0); drawSprite(g, "wall", tx * TILE, H - 4 * 4); }
-  // Props decorativos.
-  props.forEach((p) => drawSprite(g, p.sprite, p.x * TILE, p.y * TILE));
-  // Jugador con sombra.
-  shadow(g, player.x * TILE + 8, player.y * TILE + 14, 10);
-  drawSprite(g, "hero", player.x * TILE + 2, player.y * TILE - 4, 1);
+  // Perímetro: muro de piedra alrededor del mapa (fila arriba y abajo).
+  for (let tx = 0; tx < map.w; tx++) {
+    drawSprite(g, "wall", tx * TILE, 0);
+    drawSprite(g, "wall", tx * TILE, H - 8);
+  }
+  // Antorchas fijas en el interior para dar vida.
+  drawSprite(g, "torch", 3 * TILE, 4 * TILE + 4);
+  drawSprite(g, "torch", 16 * TILE, 4 * TILE + 4);
+  drawSprite(g, "torch", 3 * TILE, 10 * TILE + 4);
+  drawSprite(g, "torch", 16 * TILE, 10 * TILE + 4);
+  // Props decorativos (árboles, muros, piedras, cofres…).
+  props.forEach((p) => {
+    if (p.sprite === "chest" && p.open) drawSprite(g, "chestOpen", p.x * TILE, p.y * TILE);
+    else drawSprite(g, p.sprite, p.x * TILE, p.y * TILE);
+  });
+  // Jugador con sombra, a 2× de tamaño sobre el tile.
+  shadow(g, player.x * TILE + 8, player.y * TILE + 15, 10);
+  drawSprite(g, "hero", player.x * TILE - 8, player.y * TILE - 16, 1);
 }
 
 function shade(hex, amt) {
@@ -77,8 +96,7 @@ function shadow(g, x, y, r) {
 }
 
 // ================= Batalla táctica =================
-// Tamaño lógico fijo; el CSS lo escala. Se reajusta con devicePixelRatio para
-// que los sprites se vean nítidos en pantallas retina (iPad) sin coste por frame.
+// Tamaño lógico fijo; el CSS lo escala a ancho completo manteniendo proporción.
 const BW = 320, BH = 190;
 function ensureBattleCanvas(canvas) {
   if (canvas.width !== BW || canvas.height !== BH) { canvas.width = BW; canvas.height = BH; }
@@ -130,17 +148,17 @@ export function drawBattle(canvas, hero, enemy, state = {}) {
   const enemyShake = state.enemyHit ? (Math.random() - 0.5) * 6 : 0;
   const floorY = H * 0.72;
 
-  // Sombras y sprites. Boss y quimera son más grandes.
+  // Sombras y sprites. Golem y quimera son más grandes.
   const sp = enemy.sprite || "slime";
-  const big = sp === "boss" || sp === "chimera";
-  const escale = big ? 4 : 5;
-  const enemyW = (enemy.spriteW || (big ? 14 : 12)) * escale;
-  const enemyH = (enemy.spriteH || (big ? 10 : 8)) * escale;
-  const heroW = 12 * 4, heroH = 12 * 4;
+  const big = sp === "golem" || sp === "chimera";
+  const escale = big ? 3 : 4;
+  const eW = (SPRITES[sp] ? SPRITES[sp][0].length : 12) * escale;
+  const eH = (SPRITES[sp] ? SPRITES[sp].length : 8) * escale;
+  const heroW = 16 * 2, heroH = 16 * 2;
   shadow(g, heroPX + heroW / 2, floorY + 4, 24);
-  shadow(g, enemyPX + enemyW / 2, floorY + 4, 26);
-  drawSprite(g, "hero", heroPX + heroShake, floorY - heroH + 2, 4);
-  drawSprite(g, sp, enemyPX + enemyShake, floorY - enemyH + 2, escale);
+  shadow(g, enemyPX + eW / 2, floorY + 4, 26);
+  drawSprite(g, "hero", heroPX + heroShake, floorY - heroH + 4, 2);
+  drawSprite(g, sp, enemyPX + enemyShake, floorY - eH + 4, escale);
 
   // Escudo del héroe (barrera translúcida encima).
   if (hero.shield && hero.shield > 0) {
@@ -173,7 +191,7 @@ export function drawBattle(canvas, hero, enemy, state = {}) {
     g.font = "11px system-ui";
     const tw = g.measureText(text).width;
     const bx = Math.min(Math.max(8, enemyPX - 10), W - tw - 46);
-    const by = floorY - enemyH - 34;
+    const by = floorY - eH - 34;
     // globo
     g.fillStyle = "rgba(20,14,32,0.88)";
     g.strokeStyle = intent.telegraphColor || "#a99bc7";
@@ -183,9 +201,9 @@ export function drawBattle(canvas, hero, enemy, state = {}) {
     g.stroke();
     // colita del globo hacia el enemigo
     g.beginPath();
-    g.moveTo(Math.min(Math.max(bx + 16, enemyPX + enemyW / 2 - 6), bx + tw), by + 20);
-    g.lineTo(Math.min(Math.max(bx + 24, enemyPX + enemyW / 2), bx + tw + 6), by + 20);
-    g.lineTo(Math.min(Math.max(bx + 16, enemyPX + enemyW / 2 - 2), bx + tw - 4), by + 27);
+    g.moveTo(Math.min(Math.max(bx + 16, enemyPX + eW / 2 - 6), bx + tw), by + 20);
+    g.lineTo(Math.min(Math.max(bx + 24, enemyPX + eW / 2), bx + tw + 6), by + 20);
+    g.lineTo(Math.min(Math.max(bx + 16, enemyPX + eW / 2 - 2), bx + tw - 4), by + 27);
     g.fillStyle = "rgba(20,14,32,0.88)";
     g.fill();
     g.fillStyle = "#f1ebff";

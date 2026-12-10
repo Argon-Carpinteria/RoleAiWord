@@ -85,7 +85,7 @@ export const ENEMIES = [
       { intent: "Aullido escalofriante: se prepara para curarse.", telegraph: "Infla el pecho para aullar al cielo.", act: "buff-heal", heal: 12, telegraphColor: "#5ac98a" },
       { intent: "Retrocede y observa: busca tu punto débil.", telegraph: "Corre en círculos a tu alrededor.", act: "retreat-think", telegraphColor: "#a99bc7" },
     ] },
-  { id: "bandido", name: "Bandido bromista", hp: 80, atk: 13, level: 2, sprite: "wolf",
+  { id: "bandido", name: "Bandido bromista", hp: 80, atk: 13, level: 2, sprite: "bandido",
     brains: [
       { intent: "Daga venenosa: se acerca para apuñalar.", telegraph: "Gira la daga entre los dedos, sonriendo.", act: "approach-attack", power: 1.2, telegraphColor: "#d65a6a" },
       { intent: "Chiste cruel: intenta desorientarte.", telegraph: "Toma aire para soltar un chiste horrible.", act: "taunt", telegraphColor: "#e0b95a" },
@@ -97,7 +97,7 @@ export const ENEMIES = [
       { intent: "Trepa fuera de tu alcance.", telegraph: "Chasquea las patas y busca una pared.", act: "retreat-think", telegraphColor: "#a99bc7" },
       { intent: "Salta sobre ti de un brinco.", telegraph: "Encoge las patas traseras como un resorte.", act: "approach-attack", power: 1.3, telegraphColor: "#9b6bd6" },
     ] },
-  { id: "golem", name: "Golem de musgo", hp: 130, atk: 16, level: 3, sprite: "boss",
+  { id: "golem", name: "Golem de musgo", hp: 130, atk: 16, level: 3, sprite: "golem",
     brains: [
       { intent: "Puño de piedra: un golpe demoledor.", telegraph: "Levanta el brazo lento, muy lento…", act: "approach-attack", power: 1.6, telegraphColor: "#d65a6a" },
       { intent: "Piel de roca: se endurece.", telegraph: "El musgo se le endurece como corteza.", act: "defend", shield: 15, telegraphColor: "#6aa8e0" },
@@ -112,10 +112,10 @@ export const ENEMIES = [
 ];
 
 export const MAPS = {
-  ciudad: { name: "Ciudad de Brasaclara", desc: "Bulliciosa, con una taberna que vende consejos peores que sus cervezas." },
-  bosque: { name: "Bosque de Sombravieja", desc: "Los árboles susurran nombres que no son los tuyos." },
-  mina: { name: "Mina de Cristal Oscuro", desc: "Brillan pequeñas luces que parecen mirarte." },
-  templo: { name: "Templo del Vacío", desc: "Silencio absoluto. Y un reloj que va al revés." },
+  ciudad: { name: "Ciudad de Brasaclara", desc: "Bulliciosa, con una taberna que vende consejos peores que sus cervezas.", next: "bosque", nextLevel: 1 },
+  bosque: { name: "Bosque de Sombravieja", desc: "Los árboles susurran nombres que no son los tuyos.", next: "mina", nextLevel: 3 },
+  mina: { name: "Mina de Cristal Oscuro", desc: "Brillan pequeñas luces que parecen mirarte.", next: "templo", nextLevel: 5 },
+  templo: { name: "Templo del Vacío", desc: "Silencio absoluto. Y un reloj que va al revés.", next: null, nextLevel: 99 },
 };
 
 // Distancias de combate: melee = adyacente, ranged = a distancia.
