@@ -39,7 +39,23 @@
 
   <section id="screenGame" class="screen">
     <div id="hud" class="hud"></div>
-    <canvas id="world" width="320" height="240"></canvas>
+
+    <!-- Mundo y combate comparten sitio: el canvas activo se ve siempre arriba,
+         junto a sus controles, para no perseguir botones por la página. -->
+    <div class="stage">
+      <canvas id="world" width="320" height="240"></canvas>
+      <div id="combat" class="combat" hidden>
+        <canvas id="battle" width="320" height="190"></canvas>
+        <div class="combat-info">
+          <p id="enemyThought" class="thought"></p>
+          <p id="distLabel" class="dist"></p>
+        </div>
+        <div class="row" id="combatBtns"></div>
+        <div class="row" id="combatMove"></div>
+      </div>
+    </div>
+
+    <!-- Exploración: d-pad y botón de acción -->
     <div class="dpad">
       <button id="up" class="dir">▲</button>
       <div class="dpad-mid">
@@ -49,6 +65,8 @@
       </div>
       <button id="down" class="dir">▼</button>
     </div>
+
+    <!-- Narrativa y decisiones -->
     <article id="scene" class="scene"></article>
     <div id="freeAction" class="free-action" hidden>
       <input id="freeActionText" type="text" maxlength="200" placeholder="¿Qué haces? Escribe tu acción…">
@@ -56,10 +74,7 @@
       <button id="freeActionCancel" class="ghost">Cancelar</button>
     </div>
     <div id="choices" class="choices"></div>
-    <div id="combat" class="combat" hidden>
-      <canvas id="battle" width="320" height="160"></canvas>
-      <div class="row" id="combatBtns"></div>
-    </div>
+
     <div class="row">
       <button id="btnSave" class="ghost">Guardar</button>
       <button id="btnMenu" class="ghost">Menú</button>
