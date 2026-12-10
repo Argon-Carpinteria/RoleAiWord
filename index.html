@@ -209,6 +209,34 @@
     color:var(--ink-dim);
   }
 
+  /* ============ VÍDEO DE FONDO EN LA PANTALLA DE TÍTULO ============ */
+  /* Cubre toda la pantalla (object-fit:cover), en silencio y en bucle:
+     los navegadores solo permiten autoreproducir vídeos sin sonido,
+     así que arranca solo, sin botón de play ni controles.
+     El tinte oscuro mantiene legibles el título y los botones. */
+  #fondo-video{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    background:var(--bg);
+  }
+  #video-fondo{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  #video-tinte{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(180deg,
+      rgba(5,7,12,.30) 0%,
+      rgba(5,7,12,.44) 55%,
+      rgba(5,7,12,.62) 100%);
+  }
+
   .aviso-viejo{
     max-width:460px;
     border:1px solid rgba(255,184,107,.35);
@@ -994,6 +1022,17 @@
 <div id="vineta"></div>
 <div id="relampago"></div>
 <div id="haz"></div>
+
+<!-- ================= VÍDEO DE FONDO ================= -->
+<!-- Cubre la pantalla completa detrás del menú. Se muestra/oculta y
+     se pausa/reanuda automáticamente en mostrarPantalla().
+     Ruta del vídeo: video/intro.mp4 (cámbiala aquí si quieres). -->
+<div id="fondo-video">
+  <video id="video-fondo" src="video/intro.mp4" muted loop autoplay
+         playsinline preload="auto" disablepictureinpicture
+         aria-hidden="true" tabindex="-1"></video>
+  <div id="video-tinte"></div>
+</div>
 
 <!-- ================= TÍTULO ================= -->
 <section id="pantalla-titulo">
@@ -3335,6 +3374,19 @@ function mostrarPantalla(id) {
   );
   const enJuego = id === 'pantalla-juego';
   $('btn-celular').classList.toggle('oculta', !enJuego);
+  // El vídeo de fondo solo vive en la pantalla de título: al salir se pausa,
+  // al volver se reanuda donde estaba (los navegadores lo permiten porque
+  // está silenciado).
+  const fondo = $('fondo-video');
+  const vid = $('video-fondo');
+  if (fondo && vid) {
+    fondo.classList.toggle('oculta', id !== 'pantalla-titulo');
+    if (id === 'pantalla-titulo') {
+      if (vid.paused && vid.readyState >= 2) vid.play().catch(() => {});
+    } else if (!vid.paused) {
+      vid.pause();
+    }
+  }
 }
 
 function empezarJuego() {
@@ -3468,6 +3520,31 @@ $('onl-unirse').addEventListener('click', async () => {
 
 /* --- Título --- */
 $('btn-empezar').addEventListener('click', () => mostrarPantalla('pantalla-modo'));
+
+/* --- Vídeo de fondo (pantalla de título) ---
+   Autoreproduce en silencio y en bucle: sin botón de play ni controles.
+   Aquí solo se gestiona la pestaña del navegador; mostrar/ocultar y
+   pausar/reanudar al cambiar de pantalla lo hace mostrarPantalla(). */
+(() => {
+  const vid = $('video-fondo');
+  if (!vid) return;
+
+  document.addEventListener('visibilitychange', () => {
+    const enTitulo = !$('pantalla-titulo').classList.contains('oculta');
+    if (document.hidden) {
+      if (!vid.paused) vid.pause();
+    } else if (enTitulo && vid.paused && vid.readyState >= 2) {
+      vid.play().catch(() => {});
+    }
+  });
+
+  // Si el archivo no existe o falla la red, se quita el fondo sin romper
+  // la pantalla: queda el fondo oscuro de siempre detrás del menú.
+  vid.addEventListener('error', () => {
+    const fondo = $('fondo-video');
+    if (fondo) fondo.style.display = 'none';
+  });
+})();
 
 $('btn-continuar').addEventListener('click', () => {
   if (cargar()) empezarJuego();
