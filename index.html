@@ -1026,11 +1026,12 @@
 <!-- ================= VÍDEO DE FONDO ================= -->
 <!-- Cubre la pantalla completa detrás del menú. Se muestra/oculta y
      se pausa/reanuda automáticamente en mostrarPantalla().
-     Ruta del vídeo: video/intro.mp4 (cámbiala aquí si quieres). -->
+     Rutas del vídeo (en orden): si una falla prueba la siguiente.
+     Sirve dejando intro.mp4 en la raíz del repo o dentro de video/. -->
 <div id="fondo-video">
-  <video id="video-fondo" src="video/intro.mp4" muted loop autoplay
-         playsinline preload="auto" disablepictureinpicture
-         aria-hidden="true" tabindex="-1"></video>
+  <video id="video-fondo" data-fuentes="video/intro.mp4, intro.mp4"
+         muted loop autoplay playsinline preload="auto"
+         disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div id="video-tinte"></div>
 </div>
 
@@ -1039,6 +1040,7 @@
   <p class="subtitulo">Puerto Niebla · 21:40</p>
   <h1>El Faro<br>de las Voces</h1>
   <p class="subtitulo">Un misterio para dos · El faro cuenta nombres</p>
+  <p id="aviso-video" class="ayuda-centrada oculta"></p>
   <div class="btn-fila">
     <button class="btn" id="btn-empezar">Comenzar</button>
     <button class="btn" id="btn-noche2" style="display:none">Comenzar la segunda noche</button>
@@ -3523,12 +3525,61 @@ $('btn-empezar').addEventListener('click', () => mostrarPantalla('pantalla-modo'
 
 /* --- Vídeo de fondo (pantalla de título) ---
    Autoreproduce en silencio y en bucle: sin botón de play ni controles.
-   Aquí solo se gestiona la pestaña del navegador; mostrar/ocultar y
-   pausar/reanudar al cambiar de pantalla lo hace mostrarPantalla(). */
+   Prueba varias rutas en orden (data-fuentes): así funciona tanto si
+   intro.mp4 está en la raíz del repo como dentro de video/.
+   El sonido arranca mudo (los navegadores bloquean el autoplay con audio)
+   y se activa solo con el primer toque o tecla del jugador. */
 (() => {
   const vid = $('video-fondo');
-  if (!vid) return;
+  const fondo = $('fondo-video');
+  if (!vid || !fondo) return;
 
+  // 1) Cadena de rutas: si una da error (404), prueba la siguiente.
+  const fuentes = (vid.dataset.fuentes || '')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  let indice = 0;
+
+  const agotarFuentes = () => {
+    fondo.style.display = 'none'; // queda el fondo oscuro de siempre
+    const aviso = $('aviso-video');
+    if (aviso) {
+      aviso.textContent = 'El vídeo de fondo no está disponible (busqué ' +
+        fuentes.join(' y ') + '). El juego funciona igual: subí intro.mp4 ' +
+        'a la raíz del repositorio y recargá la página.';
+      aviso.classList.remove('oculta');
+    }
+  };
+
+  const intentarSiguiente = () => {
+    if (indice >= fuentes.length) { agotarFuentes(); return; }
+    vid.src = fuentes[indice++];
+    vid.load();
+    vid.play().catch(() => {}); // silenciado: el autoplay no debería bloquearse
+  };
+
+  vid.addEventListener('error', intentarSiguiente);
+  intentarSiguiente();
+
+  // 2) Sonido: el primer toque o tecla del jugador lo activa.
+  const EVENTOS_SONIDO = ['pointerdown', 'touchstart', 'keydown'];
+  const activarSonido = () => {
+    EVENTOS_SONIDO.forEach((ev) =>
+      window.removeEventListener(ev, activarSonido, true)
+    );
+    if (!vid.muted) return;
+    vid.muted = false;
+    vid.volume = 1;
+    const enTitulo = !$('pantalla-titulo').classList.contains('oculta');
+    if (enTitulo && vid.paused && vid.readyState >= 2) {
+      vid.play().catch(() => {});
+    }
+  };
+  EVENTOS_SONIDO.forEach((ev) =>
+    window.addEventListener(ev, activarSonido, true)
+  );
+
+  // 3) Pestaña oculta → pausa; visible y en el título → reanuda.
+  //    (Mostrar/ocultar y pausar al cambiar de pantalla lo hace mostrarPantalla.)
   document.addEventListener('visibilitychange', () => {
     const enTitulo = !$('pantalla-titulo').classList.contains('oculta');
     if (document.hidden) {
@@ -3536,13 +3587,6 @@ $('btn-empezar').addEventListener('click', () => mostrarPantalla('pantalla-modo'
     } else if (enTitulo && vid.paused && vid.readyState >= 2) {
       vid.play().catch(() => {});
     }
-  });
-
-  // Si el archivo no existe o falla la red, se quita el fondo sin romper
-  // la pantalla: queda el fondo oscuro de siempre detrás del menú.
-  vid.addEventListener('error', () => {
-    const fondo = $('fondo-video');
-    if (fondo) fondo.style.display = 'none';
   });
 })();
 
