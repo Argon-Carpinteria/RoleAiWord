@@ -54,6 +54,19 @@ canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; image-r
 .choices { display: grid; gap: 8px; margin: 12px 0; }
 .choices button { text-align: left; background: linear-gradient(#2a2145, #211a33); border: 1px solid var(--line); padding: 12px; }
 .log { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
+
+/* Retrato del héroe en menú y creación. */
+.hero-portrait { display: flex; justify-content: center; margin: 8px 0 4px; }
+.portrait { width: 128px; height: auto; image-rendering: pixelated; border-radius: 12px; border: 2px solid var(--gold); box-shadow: 0 4px 18px rgba(224, 185, 90, 0.25); }
+
+/* Botón de borrado por ranura: pequeño, se vuelve rojo al confirmar. */
+.slot button.small { min-height: 36px; min-width: 36px; padding: 0 8px; font-size: 15px; }
+.slot button.small.sure { background: var(--red); color: #fff; }
+
+/* Confirmación de borrado total. */
+.wipe-confirm { border: 1px solid var(--red); background: rgba(214, 90, 106, 0.08); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.wipe-confirm p { margin: 0 0 4px; color: var(--text); font-size: 14px; }
+button.danger.ghost { background: transparent; border: 1px solid var(--red); color: var(--red); }
 .free-action { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .free-action input { flex: 1; min-width: 200px; }
 /* En iPad, los toques rápidos seguidos del d-pad activan el zoom por doble toque.
