@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14101f">
+<title>RoleAiWord</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="top"><h1>RoleAiWord</h1><button id="btnSettings" class="ghost">Ajustes</button></header>
+
+<main>
+  <section id="screenMenu" class="screen is-active">
+    <p class="lead">Un mundo que cambia cada vez que empiezas. Tus decisiones escriben la historia, y la muerte es definitiva.</p>
+    <h2>Ranuras de guardado</h2>
+    <div id="slots"></div>
+  </section>
+
+  <section id="screenCreate" class="screen">
+    <h2>Crear personaje</h2>
+    <label>Nombre<input id="cName" maxlength="20" placeholder="Ej.: Lira"></label>
+    <label>Clase
+      <select id="cClass">
+        <option value="guerrero">Guerrero · Centinela de hierro</option>
+        <option value="mago">Mago · Arcanista</option>
+        <option value="curandero">Curandero · Sanadora del alba</option>
+        <option value="defensor">Defensor · Guardián de la muralla</option>
+        <option value="arquero">Arquero · Cazador del viento</option>
+      </select>
+    </label>
+    <p id="classInfo" class="hint"></p>
+    <div class="row">
+      <button id="btnCreate" class="primary">Empezar aventura</button>
+      <button id="btnBackMenu" class="ghost">Volver</button>
+    </div>
+  </section>
+
+  <section id="screenGame" class="screen">
+    <div id="hud" class="hud"></div>
+    <article id="scene" class="scene"></article>
+    <div id="choices" class="choices"></div>
+    <div id="combat" class="combat" hidden></div>
+    <div class="row">
+      <button id="btnSave" class="ghost">Guardar</button>
+      <button id="btnMenu" class="ghost">Menú</button>
+    </div>
+    <p id="log" class="log"></p>
+  </section>
+
+  <section id="screenSettings" class="screen">
+    <h2>Ajustes</h2>
+    <label>Clave de Gemini (solo en este dispositivo)<input id="apiKey" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <label>Modelo<input id="model" value="gemini-2.5-flash-lite"></label>
+    <div class="row">
+      <button id="btnSaveSettings" class="primary">Guardar</button>
+      <button id="btnBackSettings" class="ghost">Volver</button>
+    </div>
+    <p id="settingsStatus" class="hint"></p>
+  </section>
+</main>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
