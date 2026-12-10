@@ -27,11 +27,27 @@ function show(id) {
 }
 
 // ================= Almacenamiento =================
+// En Safari con "Navegación privada", localStorage.setItem lanza QuotaExceededError
+// y mataba la creación de personaje (no se podía hacer nada). Con safeStore los
+// fallos de guardado no rompen la partida, solo avisan una vez.
+let storageWarned = false;
+function safeStore(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    if (!storageWarned) {
+      storageWarned = true;
+      setLog("Aviso: el navegador no guarda (¿navegación privada?). La partida vive solo en esta sesión.");
+    }
+    return false;
+  }
+}
 function readSlots() {
   try { return JSON.parse(localStorage.getItem(SLOTS_KEY) || "[null,null,null]"); }
   catch { return [null, null, null]; }
 }
-function writeSlots(s) { localStorage.setItem(SLOTS_KEY, JSON.stringify(s)); }
+function writeSlots(s) { safeStore(SLOTS_KEY, JSON.stringify(s)); }
 function readLegacy() {
   try { return JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]"); } catch { return []; }
 }
@@ -121,20 +137,47 @@ function enterGame() {
   setTimeout(() => { if (game && !game.combat) drawWorld(); }, 60);
 }
 
+// iPadOS descarta los bitmaps del canvas cuando Safari pasa a segundo plano y
+// los devuelve en negro/blanco. Al volver a la app se repinta el mapa o la batalla.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !game) return;
+  if (game.combat) drawCombatCanvas();
+  else drawWorld();
+});
+
 $("btnSave").onclick = () => saveSlot(true);
 $("btnMenu").onclick = () => { saveSlot(false); game = null; renderSlots(); show("screenMenu"); };
+
+// Panel de acción libre (sustituye al prompt(), que no funciona en modo app de iPadOS).
+$("freeActionSend").onclick = () => {
+  const t = $("freeActionText").value.trim();
+  $("freeAction").hidden = true;
+  if (t) resolveChoice(-1, t.slice(0, 200));
+};
+$("freeActionCancel").onclick = () => { $("freeAction").hidden = true; };
+$("freeActionText").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") { ev.preventDefault(); $("freeActionSend").click(); }
+});
 
 function setLog(t) { $("log").textContent = t; }
 
 // Reloj: si el iPad va hacia atrás se activa la maldición del Sello del Tiempo Roto.
+// La fecha se toma LOCAL del iPad (toISODate usa la hora del dispositivo), no UTC:
+// a medianoche en España, toISOString().slice(0,10) ya decía "mañana" y el dado
+// se gastaba mal alrededor de las 00:00.
+function toISODate() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
 function checkDayAndCurse() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toISODate();
   const last = localStorage.getItem(DAY_KEY);
   if (last && today < last && !game.flags.curse_time) {
     game.flags.curse_time = true;
     setLog("El reloj retrocedió. Sientes el Sello del Tiempo Roto: progresas más lento y los dados cuestan más energía.");
   }
-  if (last === null || today > last) localStorage.setItem(DAY_KEY, today);
+  if (last === null || today > last) safeStore(DAY_KEY, today);
   if (game.diceUsedDay !== today) game.diceDoneToday = false;
 }
 
@@ -239,9 +282,15 @@ function renderChoices(choices) {
   const free = document.createElement("button");
   free.className = "ghost";
   free.textContent = "Escribir mi propia acción…";
+  // Antes se usaba prompt(); en iPadOS (modo app de pantalla de inicio) prompt()
+  // no se muestra y el botón parecía no hacer nada. Ahora la caja de texto vive
+  // en la propia página y funciona en Safari normal y en modo app.
   free.onclick = () => {
-    const t = prompt("¿Qué haces?");
-    if (t && t.trim()) resolveChoice(-1, t.trim().slice(0, 200));
+    const panel = $("freeAction");
+    panel.hidden = false;
+    const input = $("freeActionText");
+    input.value = "";
+    input.focus();
   };
   box.append(free);
   if (game.dice && !game.diceDoneToday) {
@@ -291,7 +340,7 @@ async function updateSummary() {
 
 // ================= Dados =================
 function rollDice() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toISODate();
   if (game.diceDoneToday && game.diceUsedDay === today) return setLog("El dado ya descansa hasta mañana.");
   const cost = game.flags.curse_time ? 25 : 10;
   if (game.energy < cost) return setLog(`Te faltan ${cost} de energía para lanzar el dado.`);
@@ -337,6 +386,10 @@ function renderCombat() {
 
 function drawCombatCanvas(flash) {
   const c = game.combat;
+  // El destello de la animación puede seguir pintando un frame después de que
+  // el combate terminó (game.combat = null en endCombat/flee/die). Sin esta
+  // guarda, Safari lanza "Cannot read properties of null" en consola.
+  if (!c) return;
   drawBattle(
     $("battle"),
     { hp: game.hp, max: game.stats.vitMax },
@@ -430,14 +483,24 @@ function checkLevel() {
 
 function chooseSubclass() {
   const opts = CLASSES[game.cls].subclasses;
-  const pick = prompt(`Elige subclase:\n${opts.map((o, i) => `${i + 1}. ${o}`).join("\n")}`);
-  const n = Number(pick);
-  if (n >= 1 && n <= opts.length) {
-    game.subclass = opts[n - 1];
-    saveSlot(false);
-    renderHud();
-    setLog(`Te conviertes en ${game.subclass}.`);
-  }
+  // Igual que la acción libre: prompt() no funciona en modo app de iPadOS.
+  // Se muestran botones en la propia página.
+  const box = $("choices");
+  box.innerHTML = "";
+  box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: "Elige tu subclase:" }));
+  opts.forEach((name) => {
+    const b = document.createElement("button");
+    b.className = "ghost";
+    b.textContent = name;
+    b.onclick = () => {
+      game.subclass = name;
+      saveSlot(false);
+      renderHud();
+      setLog(`Te conviertes en ${game.subclass}.`);
+      startScene(false);
+    };
+    box.append(b);
+  });
 }
 
 // ================= Objetos =================
@@ -458,13 +521,13 @@ function useItem(key) {
 function die() {
   game.alive = false;
   const legacy = readLegacy();
-  legacy.push({ name: game.name, cls: game.cls, level: game.level, date: new Date().toISOString() });
-  localStorage.setItem(LEGACY_KEY, JSON.stringify(legacy.slice(-50)));
+  legacy.push({ name: game.name, cls: game.cls, level: game.level, date: toISODate() });
+  safeStore(LEGACY_KEY, JSON.stringify(legacy.slice(-50)));
   const s = readSlots();
   s[slotIndex] = null;
   writeSlots(s);
   game = null;
-  alert("Has caído. La ranura se borra: la aventura termina aquí.");
+  setLog("Has caído. La ranura se borra: la aventura termina aquí.");
   renderSlots();
   show("screenMenu");
 }
@@ -487,11 +550,13 @@ $("model").value = settings().model || "gemini-2.5-flash-lite";
 $("btnSettings").onclick = () => show("screenSettings");
 $("btnBackSettings").onclick = () => show(game ? "screenGame" : "screenMenu");
 $("btnSaveSettings").onclick = () => {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+  const ok = safeStore(SETTINGS_KEY, JSON.stringify({
     apiKey: $("apiKey").value.trim(),
     model: $("model").value.trim() || "gemini-2.5-flash-lite",
   }));
-  $("settingsStatus").textContent = "Ajustes guardados en este dispositivo.";
+  $("settingsStatus").textContent = ok
+    ? "Ajustes guardados en este dispositivo."
+    : "El navegador no permite guardar (¿navegación privada?). La clave valdrá solo en esta sesión si la guardas de nuevo al reabrir.";
 };
 
 renderSlots();
