@@ -27,11 +27,24 @@ button:disabled { opacity: .4; }
 .bar.mana > i { background: linear-gradient(90deg, #3d7fc0, #6aa8e0); }
 .bar.stam > i { background: linear-gradient(90deg, #b8913a, #e0b95a); }
 canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; image-rendering: pixelated; border-radius: 12px; border: 1px solid var(--line); background: #0d0a16; }
+#battle { aspect-ratio: 32 / 19; }
 /* Corrección de visibilidad en Safari/iPadOS: sin esta regla, el CSS "display:block"
    de canvas puede ganarle al atributo hidden del DOM, y el canvas aparece como un
    rectángulo negro vacío (fondo del CSS) en lugar de ocultarse. Con [hidden]
    forzado, el navegador oculta el elemento aunque otra regla display: block exista. */
 [hidden] { display: none !important; }
+
+/* Escenario: mundo o batalla, siempre arriba y junto a sus controles. */
+.combat { background: linear-gradient(#2a1b3a, #1a1228); border: 1px solid var(--red); border-radius: 12px; padding: 10px; margin: 12px 0; }
+.combat-info { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 8px 0 2px; }
+.thought { margin: 0; font-size: 13px; color: var(--muted); font-style: italic; flex: 1 1 auto; min-width: 180px; }
+.thought::before { content: "💭 "; }
+.dist { margin: 0; font-size: 13px; color: var(--gold); white-space: nowrap; }
+#combatBtns { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+#combatBtns button { background: linear-gradient(#34295a, #241b3e); border: 1px solid var(--line); }
+#combatMove { display: flex; gap: 8px; }
+#combatMove button { flex: 1; background: linear-gradient(#22303f, #1a2430); border: 1px solid var(--line); }
+#combatMove .move-on { border-color: var(--gold); color: var(--gold); }
 .dpad { display: grid; justify-content: center; gap: 6px; margin: 12px 0; }
 .dpad-mid { display: flex; gap: 6px; justify-content: center; }
 .dir { width: 64px; height: 56px; font-size: 22px; background: linear-gradient(#2e2550, #1f1838); border: 1px solid var(--line); }
@@ -40,12 +53,13 @@ canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; image-r
 .scene { font-size: 16px; min-height: 80px; white-space: pre-wrap; }
 .choices { display: grid; gap: 8px; margin: 12px 0; }
 .choices button { text-align: left; background: linear-gradient(#2a2145, #211a33); border: 1px solid var(--line); padding: 12px; }
-.combat { background: linear-gradient(#2a1b3a, #1a1228); border: 1px solid var(--red); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
-#combatBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#combatBtns button { background: linear-gradient(#34295a, #241b3e); border: 1px solid var(--line); }
 .log { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
 .free-action { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .free-action input { flex: 1; min-width: 200px; }
 /* En iPad, los toques rápidos seguidos del d-pad activan el zoom por doble toque.
    touch-action: manipulation lo evita sin romper el scroll. */
 button, canvas, .dpad { touch-action: manipulation; }
+
+/* Combate: el d-pad de exploración no se usa mientras peleas; se oculta para
+   que el pulgar baje directo a los botones de acción. */
+body.in-combat .dpad { display: none; }
