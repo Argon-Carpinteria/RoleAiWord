@@ -114,6 +114,11 @@ function enterGame() {
     if (game.combat) { renderCombat(); }
     else { drawWorld(); startScene(false); }
   });
+  // Corrección de visibilidad para Safari/iPadOS: al volver de Ajustes o de otra
+  // pantalla, un canvas que quedó hidden en un turno anterior puede no repintarse.
+  // Se fuerza un repintado tras el cambio de sección, cuando el canvas ya es visible
+  // en el layout, para que el mapa aparezca siempre.
+  setTimeout(() => { if (game && !game.combat) drawWorld(); }, 60);
 }
 
 $("btnSave").onclick = () => saveSlot(true);

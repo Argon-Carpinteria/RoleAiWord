@@ -27,6 +27,11 @@ button:disabled { opacity: .4; }
 .bar.mana > i { background: linear-gradient(90deg, #3d7fc0, #6aa8e0); }
 .bar.stam > i { background: linear-gradient(90deg, #b8913a, #e0b95a); }
 canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; image-rendering: pixelated; border-radius: 12px; border: 1px solid var(--line); background: #0d0a16; }
+/* Corrección de visibilidad en Safari/iPadOS: sin esta regla, el CSS "display:block"
+   de canvas puede ganarle al atributo hidden del DOM, y el canvas aparece como un
+   rectángulo negro vacío (fondo del CSS) en lugar de ocultarse. Con [hidden]
+   forzado, el navegador oculta el elemento aunque otra regla display: block exista. */
+[hidden] { display: none !important; }
 .dpad { display: grid; justify-content: center; gap: 6px; margin: 12px 0; }
 .dpad-mid { display: flex; gap: 6px; justify-content: center; }
 .dir { width: 64px; height: 56px; font-size: 22px; background: linear-gradient(#2e2550, #1f1838); border: 1px solid var(--line); }
