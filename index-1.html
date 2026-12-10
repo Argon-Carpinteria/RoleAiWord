@@ -1,0 +1,3587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>El Faro de las Voces</title>
+<style>
+  :root{
+    --bg:#05070c;
+    --ink:#d9e2ec;
+    --ink-dim:#8b9bb0;
+    --accent:#7fd4ff;
+    --accent2:#ffb86b;
+    --voz:#8affc1;
+    --peligro:#ff6b6b;
+    --border:rgba(127,212,255,.18);
+    --panel:rgba(13,21,32,.85);
+    --niebla:0;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ height:100%; }
+
+  body{
+    margin:0;
+    min-height:100dvh;
+    background-color:var(--bg);
+    background-image:radial-gradient(circle at 50% 0%, #0d1c2a 0%, #05070c 65%);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+    overflow-x:hidden;
+  }
+
+  /* ============ CAPAS ATMOSFÉRICAS ============ */
+  /* Grano de película */
+  #grano{
+    position:fixed; inset:-60px;
+    pointer-events:none;
+    z-index:90;
+    opacity:.07;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+    animation:grano .6s steps(4) infinite;
+  }
+  @keyframes grano{
+    0%{ transform:translate(0,0); }
+    25%{ transform:translate(-18px,10px); }
+    50%{ transform:translate(12px,-14px); }
+    75%{ transform:translate(-8px,-8px); }
+    100%{ transform:translate(0,0); }
+  }
+
+  /* Viñeta que se cierra con la niebla */
+  #vineta{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:91;
+    box-shadow:inset 0 0 calc(140px + var(--niebla) * 2.2px) rgba(0,0,6,calc(.35 + var(--niebla) * .004));
+    background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(2,4,9,calc(.25 + var(--niebla) * .003)) 100%);
+    transition:box-shadow 2s ease;
+  }
+
+  /* Niebla ambiental */
+  body::after{
+    content:'';
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:2;
+    background:radial-gradient(circle at 50% 130%, rgba(127,212,255,.10), transparent 60%);
+    animation:fog 14s ease-in-out infinite alternate;
+  }
+  @keyframes fog{
+    from{ opacity:.45; transform:translateY(0); }
+    to  { opacity:1;    transform:translateY(-12px); }
+  }
+
+  /* Relámpago */
+  #relampago{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:92;
+    opacity:0;
+    background:radial-gradient(circle at 72% 8%, rgba(210,235,255,.95), rgba(127,212,255,.28) 38%, transparent 68%);
+    transition:opacity .5s ease;
+  }
+  #relampago.flash{ opacity:1; transition:none; }
+
+  /* Susurros flotantes */
+  .susurro{
+    position:fixed;
+    pointer-events:none;
+    z-index:93;
+    font-style:italic;
+    font-size:.95rem;
+    color:rgba(127,212,255,.55);
+    text-shadow:0 0 14px rgba(127,212,255,.5);
+    animation:susurroAnim 7s ease forwards;
+    white-space:nowrap;
+  }
+  @keyframes susurroAnim{
+    0%  { opacity:0; transform:translateY(6px) scale(.98); letter-spacing:.4em; }
+    18% { opacity:.9; }
+    70% { opacity:.7; }
+    100%{ opacity:0; transform:translateY(-14px) scale(1.02); letter-spacing:.55em; }
+  }
+
+  /* Haz del faro (final) */
+  #haz{
+    position:fixed;
+    top:-42vh; left:50%;
+    width:190vmax; height:190vmax;
+    margin-left:-95vmax;
+    pointer-events:none;
+    z-index:1;
+    opacity:0;
+    background:conic-gradient(from 0deg at 50% 0%,
+      transparent 0deg 152deg,
+      rgba(127,212,255,.22) 168deg,
+      rgba(232,242,255,.34) 180deg,
+      rgba(127,212,255,.22) 192deg,
+      transparent 208deg 360deg);
+    filter:blur(6px);
+    transition:opacity 3s ease;
+  }
+  body.fin-haz #haz{ opacity:1; animation:girarHaz 7s linear infinite; }
+  @keyframes girarHaz{ to{ transform:rotate(360deg); } }
+
+  body.temblo{ animation:temblor .5s ease; }
+  @keyframes temblor{
+    0%,100%{ transform:translate(0,0); }
+    20%{ transform:translate(-4px,2px); }
+    40%{ transform:translate(4px,-2px); }
+    60%{ transform:translate(-3px,-1px); }
+    80%{ transform:translate(2px,2px); }
+  }
+
+  .oculta{ display:none !important; }
+
+  /* Accesibilidad: foco visible */
+  .btn:focus-visible,
+  .opcion:focus-visible,
+  .cel-input input:focus-visible,
+  .con-codigo textarea:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  /* ============ BOTONES BASE ============ */
+  .btn{
+    font-family:inherit;
+    font-size:1rem;
+    padding:.8rem 1.6rem;
+    color:var(--ink);
+    background:rgba(127,212,255,.06);
+    border:1px solid var(--border);
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:.05em;
+    transition:.25s;
+  }
+  .btn:hover{
+    background:rgba(127,212,255,.14);
+    border-color:var(--accent);
+    box-shadow:0 0 18px rgba(127,212,255,.25);
+  }
+  .btn:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+  .btn-fila{ display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
+  .btn-activo{ background:rgba(255,184,107,.16); border-color:var(--accent2); }
+
+  /* ============ PANTALLA DE TÍTULO ============ */
+  #pantalla-titulo{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.4rem;
+    padding:2rem;
+    text-align:center;
+    position:relative;
+    z-index:3;
+  }
+  #pantalla-titulo h1{
+    margin:0;
+    font-size:clamp(1.9rem,6vw,3.4rem);
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#e8f2ff;
+    text-shadow:0 0 28px rgba(127,212,255,.35);
+    animation:titileo 6s ease-in-out infinite;
+  }
+  @keyframes titileo{
+    0%,100%{ opacity:1; }
+    92%{ opacity:1; }
+    93%{ opacity:.55; }
+    94%{ opacity:1; }
+    96%{ opacity:.7; }
+    97%{ opacity:1; }
+  }
+  .subtitulo{
+    margin:0;
+    font-size:.72rem;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+
+  .aviso-viejo{
+    max-width:460px;
+    border:1px solid rgba(255,184,107,.35);
+    background:rgba(255,184,107,.06);
+    border-radius:4px;
+    padding:.95rem 1.15rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.8rem;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .aviso-viejo p{ margin:0 0 .7rem; }
+  .aviso-viejo .btn{ font-family:system-ui,sans-serif; font-size:.75rem; padding:.45rem .8rem; }
+
+  /* ============ TARJETAS GENÉRICAS (modo / roles / conexión) ============ */
+  .pantalla-centrada{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.6rem;
+    padding:2rem 1.2rem;
+    position:relative;
+    z-index:3;
+  }
+  .pantalla-centrada h2{
+    margin:0;
+    font-size:clamp(1.25rem,4vw,1.9rem);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#e8f2ff;
+    text-shadow:0 0 22px rgba(127,212,255,.3);
+    text-align:center;
+  }
+  .tarjetas-fila{
+    display:flex;
+    gap:1.2rem;
+    flex-wrap:wrap;
+    justify-content:center;
+    width:100%;
+    max-width:840px;
+  }
+  .tarjeta{
+    flex:1 1 240px;
+    max-width:380px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:1.3rem 1.15rem;
+    background:rgba(13,21,32,.72);
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:.55rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    cursor:pointer;
+    transition:.25s;
+  }
+  .tarjeta:hover{
+    border-color:var(--accent);
+    box-shadow:0 0 22px rgba(127,212,255,.18);
+    transform:translateY(-2px);
+  }
+  .tarjeta .tag{
+    margin:0;
+    font-size:.62rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .tarjeta .nombre-t{ margin:0; font-size:1.25rem; letter-spacing:.04em; color:#e8f2ff; }
+  .tarjeta .desc{
+    margin:0 0 .3rem;
+    font-size:.83rem;
+    line-height:1.6;
+    color:var(--ink-dim);
+    font-style:italic;
+  }
+  .tarjeta-a{ border-top:2px solid var(--accent); }
+  .tarjeta-b{ border-top:2px solid var(--accent2); }
+
+  .ayuda-centrada{
+    margin:0;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.74rem;
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    text-align:center;
+    max-width:560px;
+    line-height:1.65;
+  }
+
+  label.campo{
+    display:block;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.68rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  input[type="text"], input[type="password"]{
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.95rem;
+    color:var(--ink);
+    background:rgba(5,7,12,.6);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.6rem .8rem;
+    width:100%;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  input[type="text"]:focus, input[type="password"]:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 12px rgba(127,212,255,.18);
+  }
+
+  .bloque-nombre{
+    width:100%;
+    max-width:360px;
+    display:flex;
+    flex-direction:column;
+    gap:.45rem;
+  }
+
+  /* ============ CONEXIÓN ONLINE ============ */
+  .con-caja{
+    width:100%;
+    max-width:560px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:rgba(13,21,32,.72);
+    padding:1.2rem;
+    display:flex;
+    flex-direction:column;
+    gap:.8rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.83rem;
+  }
+  .con-caja h3{
+    margin:0;
+    font-size:.7rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .con-caja p{ margin:0; color:var(--ink-dim); line-height:1.55; }
+  .con-codigo{
+    width:100%;
+    min-height:84px;
+    resize:vertical;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:.68rem;
+    line-height:1.4;
+    color:var(--ink);
+    background:rgba(5,7,12,.75);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.6rem;
+  }
+  .con-estado{
+    margin:0;
+    font-size:.78rem;
+    color:var(--voz);
+    letter-spacing:.06em;
+    min-height:1.2em;
+  }
+  .con-estado.mal{ color:var(--peligro); }
+
+  /* ============ PANTALLA DE JUEGO ============ */
+  #pantalla-juego{
+    min-height:100dvh;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    position:relative;
+    z-index:3;
+  }
+
+  main{
+    padding:clamp(1.5rem,5vw,4rem);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    max-width:74ch;
+    margin:0 auto;
+    width:100%;
+  }
+
+  #barra-turno{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin-bottom:1.5rem;
+    padding-bottom:.9rem;
+    border-bottom:1px solid var(--border);
+  }
+  #indicador-turno{
+    margin:0;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.8rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  #indicador-turno::before{
+    content:'';
+    display:inline-block;
+    width:8px; height:8px;
+    border-radius:50%;
+    background:currentColor;
+    margin-right:.55rem;
+    box-shadow:0 0 10px currentColor;
+    vertical-align:middle;
+    animation:latidoTurno 2.6s ease-in-out infinite;
+  }
+  @keyframes latidoTurno{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.45); opacity:.6; }
+  }
+  #indicador-turno.turno-A{ color:var(--accent); }
+  #indicador-turno.turno-B{ color:var(--accent2); }
+  #indicador-turno.destello{ animation:destello .8s ease both; }
+  @keyframes destello{
+    0%  { opacity:0; transform:translateY(-7px); filter:brightness(2.2); text-shadow:0 0 26px currentColor; }
+    100%{ opacity:1; transform:translateY(0);    filter:brightness(1);   text-shadow:none; }
+  }
+  #btn-pasar-turno{
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.75rem;
+    padding:.5rem .95rem;
+  }
+
+  .lugar{
+    margin:0 0 1.6rem;
+    font-size:.72rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--accent);
+    opacity:.8;
+  }
+
+  #texto{
+    margin:0 0 2.2rem;
+    font-size:clamp(1.02rem,1.6vw,1.18rem);
+    line-height:1.85;
+    white-space:pre-wrap;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  #texto.fade{ animation:aparecer .6s ease both; }
+  @keyframes aparecer{
+    from{ opacity:0; transform:translateY(8px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
+  body.parpadeo #texto{ animation:parpadeoTexto 5.5s ease-in-out infinite; }
+  @keyframes parpadeoTexto{
+    0%,100%{ opacity:1; }
+    88%{ opacity:1; }
+    89%{ opacity:.5; }
+    90%{ opacity:1; }
+    93%{ opacity:.65; }
+    94%{ opacity:1; }
+  }
+  .cursor-escritura{ animation:cursorParpadea .8s steps(1) infinite; }
+  @keyframes cursorParpadea{ 50%{ opacity:0; } }
+
+  #pista-saltar{
+    margin:-1.6rem 0 1.6rem;
+    font-family:system-ui,sans-serif;
+    font-size:.66rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    opacity:.55;
+  }
+
+  #opciones{ display:flex; flex-direction:column; gap:.6rem; }
+  .sin-acciones{
+    margin:0;
+    color:var(--ink-dim);
+    font-style:italic;
+    opacity:.65;
+  }
+  .opcion{
+    font-family:inherit;
+    font-size:.98rem;
+    text-align:left;
+    padding:.85rem 1.1rem;
+    color:var(--ink);
+    background:rgba(127,212,255,.03);
+    border:1px solid var(--border);
+    border-left:3px solid transparent;
+    border-radius:3px;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .opcion:hover{
+    background:rgba(127,212,255,.09);
+    border-left-color:var(--accent);
+    padding-left:1.35rem;
+  }
+  .opcion::before{ content:'›'; margin-right:.6rem; color:var(--accent); }
+  .opcion.pasaturno::after{
+    content:'⟲ cede el turno';
+    float:right;
+    font-family:system-ui,sans-serif;
+    font-size:.62rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent2);
+    opacity:.75;
+  }
+
+  /* ============ PANEL LATERAL ============ */
+  aside{
+    border-left:1px solid var(--border);
+    background:var(--panel);
+    padding:1.5rem 1.2rem;
+    display:flex;
+    flex-direction:column;
+    gap:1.2rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.85rem;
+    z-index:4;
+  }
+  .panel h3{
+    margin:0 0 .6rem;
+    font-size:.68rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+  }
+  .nota-comp{
+    font-size:.56rem;
+    font-weight:400;
+    letter-spacing:.1em;
+    text-transform:none;
+    color:var(--ink-dim);
+    opacity:.75;
+    margin-left:.25rem;
+  }
+  .panel ul{
+    margin:0;
+    padding:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:.35rem;
+    color:var(--ink);
+  }
+  .panel li{
+    padding:.4rem .55rem;
+    background:rgba(127,212,255,.05);
+    border-left:2px solid var(--border);
+    border-radius:2px;
+    line-height:1.35;
+  }
+  .vacio{ color:var(--ink-dim); font-style:italic; opacity:.6; padding:.2rem 0; }
+
+  .fila-partida{
+    display:flex;
+    justify-content:space-between;
+    gap:.5rem;
+    padding:.35rem 0;
+    color:var(--ink-dim);
+    font-size:.74rem;
+    letter-spacing:.05em;
+  }
+  .fila-partida strong{ color:var(--ink); font-weight:600; }
+  #estado-red{ color:var(--voz); }
+  #estado-red.caido{ color:var(--peligro); }
+
+  .ficha{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:.2rem;
+    padding:.5rem .65rem;
+    background:rgba(127,212,255,.04);
+    border-left:2px solid var(--border);
+    border-radius:2px;
+    line-height:1.3;
+    transition:background .3s, border-color .3s, box-shadow .3s;
+  }
+  .ficha strong{ font-size:.88rem; letter-spacing:.02em; color:var(--ink); font-weight:600; }
+  .ficha-rol{
+    font-size:.66rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.85;
+  }
+  .ficha-a .ficha-rol{ color:var(--accent); }
+  .ficha-b .ficha-rol{ color:var(--accent2); }
+  .ficha.activa{
+    background:rgba(127,212,255,.12);
+    border-left-color:var(--accent);
+    box-shadow:0 0 16px rgba(127,212,255,.14);
+  }
+  .turno-tag{
+    position:absolute;
+    top:.4rem; right:.5rem;
+    font-size:.56rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+
+  .fog-barra{
+    height:8px;
+    background:rgba(127,212,255,.1);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  #fog-fill{
+    height:100%;
+    width:0%;
+    border-radius:99px;
+    background:linear-gradient(90deg,#7fd4ff,#ffb86b,#ff6b6b);
+    transition:width .8s ease;
+  }
+  #fog-texto{
+    margin-top:.45rem;
+    font-size:.72rem;
+    color:var(--ink-dim);
+    letter-spacing:.08em;
+  }
+
+  .botones-panel{ margin-top:auto; display:flex; flex-direction:column; gap:.5rem; }
+  .botones-panel .btn{ font-family:system-ui,sans-serif; font-size:.8rem; padding:.55rem; }
+
+  /* ============ BOTÓN FLOTANTE DEL TELÉFONO ============ */
+  #btn-celular{
+    position:fixed;
+    right:1.1rem;
+    bottom:1.1rem;
+    z-index:60;
+    width:54px; height:54px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:rgba(13,21,32,.92);
+    color:var(--accent);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 18px rgba(127,212,255,.15);
+    transition:.25s;
+  }
+  #btn-celular:hover{ box-shadow:0 0 26px rgba(127,212,255,.4); border-color:var(--accent); }
+  #btn-celular vibrando{ display:none; }
+  #btn-celular.vibrando{ animation:vibrar .12s linear 6; }
+  @keyframes vibrar{
+    0%,100%{ transform:translate(0,0) rotate(0deg); }
+    25%{ transform:translate(-2px,1px) rotate(-3deg); }
+    75%{ transform:translate(2px,-1px) rotate(3deg); }
+  }
+  #badge-celular{
+    position:absolute;
+    top:-4px; right:-4px;
+    min-width:19px; height:19px;
+    border-radius:99px;
+    background:var(--peligro);
+    color:#fff;
+    font-family:system-ui,sans-serif;
+    font-size:.64rem;
+    font-weight:700;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:0 4px;
+    box-shadow:0 0 10px rgba(255,107,107,.6);
+  }
+  #badge-celular.visible{ display:flex; }
+
+  /* ============ TELÉFONO (estilo Duskwood) ============ */
+  #overlay-celular{
+    position:fixed;
+    inset:0;
+    z-index:80;
+    background:rgba(3,5,9,.82);
+    backdrop-filter:blur(3px);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:1rem;
+  }
+  @media (min-width:640px){
+    #overlay-celular{ align-items:center; justify-content:flex-end; padding:2rem; }
+  }
+  #celular{
+    width:100%;
+    max-width:380px;
+    height:min(78dvh,640px);
+    border-radius:22px;
+    border:1px solid rgba(127,212,255,.28);
+    background:#0a0f16;
+    box-shadow:0 0 46px rgba(127,212,255,.16), inset 0 0 34px rgba(0,0,0,.6);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    animation:celEntra .35s ease both;
+  }
+  @keyframes celEntra{
+    from{ opacity:0; transform:translateY(26px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
+  .cel-statusbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:.55rem .9rem .3rem;
+    font-size:.66rem;
+    letter-spacing:.14em;
+    color:var(--ink-dim);
+  }
+  .cel-bateria{ display:flex; align-items:center; gap:.3rem; }
+  .cel-bateria .barras{
+    display:inline-block;
+    width:34px; height:12px;
+    border:1px solid var(--ink-dim);
+    border-radius:2px;
+    position:relative;
+  }
+  .cel-bateria .barras::after{
+    content:'';
+    position:absolute; inset:1px;
+    width:calc(var(--bat) - 2px);
+    background:var(--accent);
+    border-radius:1px;
+  }
+  .cel-bateria.agotada .barras::after{ background:var(--peligro); width:2px; }
+
+  .cel-cabecera{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.6rem .9rem;
+    border-bottom:1px solid rgba(127,212,255,.14);
+    background:rgba(13,21,32,.85);
+  }
+  .cel-btn-atras{
+    background:none;
+    border:none;
+    color:var(--accent);
+    font-size:1.05rem;
+    cursor:pointer;
+    padding:.2rem .5rem;
+    font-family:inherit;
+  }
+  .cel-avatar{
+    width:34px; height:34px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:.72rem;
+    font-weight:700;
+    color:#05070c;
+    flex-shrink:0;
+  }
+  .cel-nombre{ flex:1; min-width:0; }
+  .cel-nombre strong{ display:block; font-size:.85rem; color:var(--ink); }
+  .cel-nombre span{ font-size:.62rem; color:var(--voz); letter-spacing:.08em; }
+
+  .cel-lista{ flex:1; overflow-y:auto; }
+  .cel-contacto{
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    border-bottom:1px solid rgba(127,212,255,.08);
+    padding:.75rem .9rem;
+    cursor:pointer;
+    font-family:inherit;
+    color:var(--ink);
+    transition:background .2s;
+  }
+  .cel-contacto:hover{ background:rgba(127,212,255,.06); }
+  .cel-contacto .datos{ flex:1; min-width:0; }
+  .cel-contacto .datos strong{ display:block; font-size:.85rem; }
+  .cel-contacto .datos em{
+    display:block;
+    font-size:.7rem;
+    color:var(--ink-dim);
+    font-style:normal;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .cel-contacto .no-leidos{
+    min-width:18px; height:18px;
+    border-radius:99px;
+    background:var(--peligro);
+    color:#fff;
+    font-size:.62rem;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 5px;
+  }
+
+  .cel-chat{ flex:1; overflow-y:auto; padding:.9rem; display:flex; flex-direction:column; gap:.55rem; }
+  .cel-msg{
+    max-width:82%;
+    padding:.5rem .75rem;
+    border-radius:14px;
+    font-size:.82rem;
+    line-height:1.45;
+    animation:msgEntra .3s ease both;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  @keyframes msgEntra{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  .cel-msg.el{
+    align-self:flex-start;
+    background:rgba(127,212,255,.09);
+    border:1px solid rgba(127,212,255,.14);
+    border-bottom-left-radius:4px;
+    color:var(--ink);
+  }
+  .cel-msg.yo{
+    align-self:flex-end;
+    background:rgba(255,184,107,.12);
+    border:1px solid rgba(255,184,107,.22);
+    border-bottom-right-radius:4px;
+    color:#ffe6c7;
+  }
+  .cel-msg.voz-el{ background:rgba(138,255,193,.07); border-color:rgba(138,255,193,.2); color:#c9ffe2; }
+  .cel-msg.sistema{
+    align-self:center;
+    background:none;
+    border:none;
+    color:var(--ink-dim);
+    font-size:.68rem;
+    letter-spacing:.1em;
+    text-align:center;
+    max-width:95%;
+  }
+  .cel-hora{
+    display:block;
+    margin-top:.3rem;
+    font-size:.58rem;
+    color:var(--ink-dim);
+    text-align:right;
+    opacity:.8;
+  }
+  .cel-escribiendo{ display:flex; gap:4px; align-self:flex-start; padding:.5rem .8rem; }
+  .cel-escribiendo i{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--voz);
+    animation:puntoEscribe 1.1s ease-in-out infinite;
+  }
+  .cel-escribiendo i:nth-child(2){ animation-delay:.18s; }
+  .cel-escribiendo i:nth-child(3){ animation-delay:.36s; }
+  @keyframes puntoEscribe{
+    0%,100%{ opacity:.25; transform:translateY(0); }
+    50%{ opacity:1; transform:translateY(-3px); }
+  }
+
+  .cel-input{
+    display:flex;
+    gap:.5rem;
+    padding:.6rem .8rem;
+    border-top:1px solid rgba(127,212,255,.14);
+    background:rgba(13,21,32,.85);
+  }
+  .cel-input input{
+    flex:1;
+    background:rgba(5,7,12,.7);
+    border:1px solid rgba(127,212,255,.16);
+    border-radius:99px;
+    padding:.55rem .9rem;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:.82rem;
+  }
+  .cel-input input:focus{ outline:none; border-color:var(--voz); }
+  .cel-input button{
+    border-radius:99px;
+    background:rgba(138,255,193,.14);
+    border:1px solid rgba(138,255,193,.3);
+    color:var(--voz);
+    padding:.5rem 1rem;
+    cursor:pointer;
+    font-family:inherit;
+    font-size:.78rem;
+  }
+  .cel-input button:disabled{ opacity:.35; cursor:not-allowed; }
+  .cel-muerto{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:.6rem;
+    color:var(--ink-dim);
+    font-size:.8rem;
+    letter-spacing:.1em;
+    text-align:center;
+    padding:2rem;
+  }
+
+  /* ============ MODAL AJUSTES IA ============ */
+  #overlay-ajustes{
+    position:fixed; inset:0;
+    z-index:85;
+    background:rgba(3,5,9,.85);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1.2rem;
+  }
+  .ajustes-caja{
+    width:100%;
+    max-width:480px;
+    max-height:88dvh;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#0a0f16;
+    padding:1.4rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    display:flex;
+    flex-direction:column;
+    gap:.9rem;
+  }
+  .ajustes-caja h2{
+    margin:0;
+    font-size:.95rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .ajustes-caja p{ margin:0; font-size:.76rem; color:var(--ink-dim); line-height:1.55; }
+  .ajustes-caja select{
+    font-family:inherit;
+    font-size:.85rem;
+    color:var(--ink);
+    background:rgba(5,7,12,.7);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.55rem .6rem;
+  }
+  #ia-estado{ min-height:1.2em; font-size:.76rem; color:var(--voz); margin:0; }
+  #ia-estado.mal{ color:var(--peligro); }
+
+  /* ============ CAJA DE REINTENTO DE CONEXIÓN ============ */
+  #reintentar-caja{
+    max-width:560px;
+    margin:1rem auto 0;
+    border:1px solid var(--peligro);
+    border-radius:8px;
+    padding:1rem 1.2rem;
+    background:rgba(43,8,12,.35);
+    text-align:left;
+  }
+  #reintentar-caja p{ margin:0 0 .5rem; color:var(--peligro); font-size:.82rem; }
+  #reintentar-caja ol{ margin:.4rem 0 .8rem 1.2rem; color:var(--ink-dim); font-size:.78rem; line-height:1.7; }
+  #reintentar-caja .btn{ margin-top:.2rem; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:820px){
+    #pantalla-juego{ grid-template-columns:1fr; }
+    aside{ border-left:none; border-top:1px solid var(--border); }
+    main{ justify-content:flex-start; padding-top:2.5rem; }
+    .tarjetas-fila{ flex-direction:column; align-items:stretch; max-width:420px; }
+    .tarjeta{ max-width:none; }
+    #btn-celular{ right:.8rem; bottom:.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Capas atmosféricas -->
+<div id="grano"></div>
+<div id="vineta"></div>
+<div id="relampago"></div>
+<div id="haz"></div>
+
+<!-- ================= TÍTULO ================= -->
+<section id="pantalla-titulo">
+  <p class="subtitulo">Puerto Niebla · 21:40</p>
+  <h1>El Faro<br>de las Voces</h1>
+  <p class="subtitulo">Un misterio para dos · El faro cuenta nombres</p>
+  <div class="btn-fila">
+    <button class="btn" id="btn-empezar">Comenzar</button>
+    <button class="btn" id="btn-noche2" style="display:none">Comenzar la segunda noche</button>
+    <button class="btn" id="btn-continuar">Continuar partida</button>
+    <button class="btn" id="btn-ajustes-ia">Ajustes IA</button>
+  </div>
+  <div id="aviso-viejo" class="aviso-viejo oculta" role="note">
+    <p>Se encontró una partida guardada de la versión anterior (un jugador por teclado). Ese formato ya no es compatible: el juego ahora guarda en <strong>faro_voces_save_v3</strong>.</p>
+    <button class="btn" id="btn-borrar-viejo">Borrar la partida antigua</button>
+  </div>
+  <p class="ayuda-centrada">Dos investigadores. Un faro apagado cuarenta años. Un pueblo que miente.<br />Móvil con teclado completo, sincronizado en tiempo real entre dispositivos.</p>
+</section>
+
+<!-- ================= MODO DE JUEGO ================= -->
+<section id="pantalla-modo" class="oculta pantalla-centrada">
+  <p class="subtitulo">Elige cómo jugar</p>
+  <h2>¿Con quién entras en la niebla?</h2>
+  <div class="tarjetas-fila">
+    <div class="tarjeta" id="modo-local" role="button" tabindex="0">
+      <p class="tag">Un solo teclado</p>
+      <p class="nombre-t">Modo Local</p>
+      <p class="desc">Los dos jugadores comparten el mismo dispositivo y se pasan el turno. Ideal para jugar cara a cara, con la tablet o el portátil entre los dos.</p>
+    </div>
+    <div class="tarjeta" id="modo-online" role="button" tabindex="0">
+      <p class="tag">Dos dispositivos conectados</p>
+      <p class="nombre-t">Multijugador Real</p>
+      <p class="desc">Cada jugador entra desde su propio teléfono u ordenador. Uno crea la sala, el otro se une con un código, y la partida viaja entre los dos en directo: turnos, teléfono y pistas sincronizados.</p>
+    </div>
+  </div>
+  <button class="btn" id="btn-modo-volver">Volver</button>
+</section>
+
+<!-- ================= ROLES ================= -->
+<section id="pantalla-roles" class="oculta pantalla-centrada">
+  <p class="subtitulo">Dos investigadores · Roles distintos</p>
+  <h2>¿Quién entra en Puerto Niebla?</h2>
+  <div class="tarjetas-fila">
+    <div class="tarjeta tarjeta-a" id="tarj-a" role="button" tabindex="0" aria-pressed="true">
+      <p class="tag">Jugador A</p>
+      <p class="nombre-t">La Periodista</p>
+      <p class="desc">Llega a cubrir el aniversario del apagón. Hace las preguntas que nadie en el pueblo quiere responder. De ojo clínico para papeles y mentiras.</p>
+      <input type="text" id="nombre-a" maxlength="24" autocomplete="off" placeholder="Nombre de la periodista" aria-label="Nombre del jugador A, la periodista" />
+    </div>
+    <div class="tarjeta tarjeta-b" id="tarj-b" role="button" tabindex="0" aria-pressed="false">
+      <p class="tag">Jugador B</p>
+      <p class="nombre-t">El Mecánico</p>
+      <p class="desc">Cobra una noche de trabajo por encargo de Ordóñez: reparar el generador del faro. Sabe escuchar lo que dicen las máquinas. De manos francas y pocas palabras.</p>
+      <input type="text" id="nombre-b" maxlength="24" autocomplete="off" placeholder="Nombre del mecánico" aria-label="Nombre del jugador B, el mecánico" />
+    </div>
+  </div>
+  <div class="btn-fila">
+    <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Niebla</button>
+  </div>
+  <button class="btn" id="btn-roles-volver">Volver</button>
+  <p class="ayuda-centrada">Cada rol ve cosas distintas en el mismo lugar y recibe llamadas y mensajes distintos. <span id="roles-extra">Se juega por turnos: cuando termines tu acción, cede el turno con «Pasar turno».</span></p>
+</section>
+
+<!-- ================= CONEXIÓN ONLINE (un nombre por dispositivo) ================= -->
+<section id="pantalla-rol-online" class="oculta pantalla-centrada">
+  <p class="subtitulo">Multijugador real · Dos dispositivos conectados</p>
+  <h2>Conectar los dos teléfonos</h2>
+  <p class="ayuda-centrada" id="onl-estado">Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.</p>
+  <div class="tarjetas-fila">
+    <div class="con-caja">
+      <h3>1 · Crear sala · La Periodista</h3>
+      <label class="campo" for="onl-nombre-a">Tu nombre</label>
+      <input type="text" id="onl-nombre-a" maxlength="24" autocomplete="off" placeholder="Ej.: Vera" aria-label="Tu nombre como anfitrión" />
+      <button class="btn" id="onl-crear">Crear sala y generar código</button>
+      <textarea id="salida-codigo" class="con-codigo" readonly placeholder="Aquí aparecerá tu CÓDIGO DE INVITACIÓN. Cópialo y envíalo a tu compañero por WhatsApp, correo o como sea." aria-label="Código de invitación generado"></textarea>
+      <div id="aceptar-resp-caja" class="oculta">
+        <label class="campo" for="entrada-resp">Código de respuesta del invitado</label>
+        <textarea id="entrada-resp" class="con-codigo" placeholder="Cuando tu compañero se una, te devolverá un CÓDIGO DE RESPUESTA. Pégalo aquí para completar la conexión." aria-label="Código de respuesta del invitado"></textarea>
+        <button class="btn" id="onl-aceptar-resp">Aceptar respuesta y conectar</button>
+      </div>
+      <p class="con-estado" id="con-estado-a">Sin sala.</p>
+    </div>
+    <div class="con-caja">
+      <h3>2 · Unirse · El Mecánico</h3>
+      <label class="campo" for="onl-nombre-b">Tu nombre</label>
+      <input type="text" id="onl-nombre-b" maxlength="24" autocomplete="off" placeholder="Ej.: Souto" aria-label="Tu nombre como invitado" />
+      <label class="campo" for="entrada-codigo">Código de invitación</label>
+      <textarea id="entrada-codigo" class="con-codigo" placeholder="Pega aquí el código que te haya enviado el anfitrión…" aria-label="Código de invitación recibido"></textarea>
+      <button class="btn" id="onl-unirse">Unirme y generar mi respuesta</button>
+      <textarea id="salida-resp" class="con-codigo oculta" readonly placeholder="Aquí aparecerá tu CÓDIGO DE RESPUESTA. Envíaselo de vuelta al anfitrión." aria-label="Código de respuesta generado"></textarea>
+      <p class="con-estado" id="con-estado-b">Sin conectar.</p>
+    </div>
+  </div>
+  <button class="btn" id="btn-onl-volver">Volver</button>
+  <div id="reintentar-caja" class="oculta" role="alert">
+    <p id="reintentar-txt"></p>
+    <ol>
+      <li>Anfitrión: pulsá «Reintentar conexión» y copiá el código de sala nuevo.</li>
+      <li>Envíaselo a tu compañero.</li>
+      <li>Invitado: pegalo en «Unirse» y mandale de vuelta tu código de respuesta.</li>
+    </ol>
+    <button class="btn" id="btn-reintentar">Reintentar conexión</button>
+  </div>
+  <p class="ayuda-centrada">La conexión es directa entre los dos navegadores (WebRTC): la partida viaja entre vosotros, sin servidores del juego. Solo se usa internet para abrir el túnel y un servicio público de directorio (STUN de Google). Si la red de alguno es muy restrictiva, probad con un punto de acceso móvil compartido.</p>
+</section>
+
+<!-- ================= JUEGO ================= -->
+<section id="pantalla-juego" class="oculta">
+  <main>
+    <div id="barra-turno">
+      <p id="indicador-turno" aria-live="polite"></p>
+      <button class="btn" id="btn-pasar-turno">Pasar turno</button>
+    </div>
+    <p class="lugar" id="lugar"></p>
+    <p id="texto" aria-live="polite"></p>
+    <p id="pista-saltar" class="oculta">Pulsa el texto para acelerar</p>
+    <div id="opciones"></div>
+  </main>
+
+  <aside>
+    <div class="panel">
+      <h3>Jugadores</h3>
+      <ul id="lista-jugadores"></ul>
+      <div class="fila-partida"><span>Modo</span><strong id="info-modo">—</strong></div>
+      <div class="fila-partida"><span>Red</span><strong id="estado-red">sin conexión</strong></div>
+    </div>
+
+    <div class="panel">
+      <h3>Niebla</h3>
+      <div class="fog-barra"><div id="fog-fill"></div></div>
+      <p id="fog-texto">0 %</p>
+    </div>
+
+    <div class="panel">
+      <h3>Inventario<span class="nota-comp">· compartido</span></h3>
+      <ul id="lista-inventario"></ul>
+    </div>
+
+    <div class="panel">
+      <h3>Pistas<span class="nota-comp">· compartido</span></h3>
+      <ul id="lista-pistas"></ul>
+    </div>
+
+    <div class="botones-panel">
+      <button class="btn" id="btn-telefono-lateral">Teléfono</button>
+      <button class="btn" id="btn-teclas" title="Sonido de teclas (M)">Teclas: sí</button>
+      <button class="btn" id="btn-guardar">Guardar</button>
+      <button class="btn" id="btn-cargar">Cargar</button>
+      <button class="btn" id="btn-reiniciar">Reiniciar</button>
+    </div>
+  </aside>
+</section>
+
+<!-- ================= TELÉFONO ================= -->
+<button id="btn-celular" class="oculta" aria-label="Abrir el teléfono">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="7" y="2.5" width="10" height="19" rx="2.5"/>
+    <line x1="10.5" y1="19" x2="13.5" y2="19"/>
+    <line x1="10.8" y1="5.4" x2="13.2" y2="5.4"/>
+  </svg>
+  <span id="badge-celular">1</span>
+</button>
+
+<div id="overlay-celular" class="oculta" role="dialog" aria-label="Teléfono">
+  <div id="celular">
+    <div class="cel-statusbar">
+      <span id="cel-hora">23:00</span>
+      <span class="cel-bateria" id="cel-bateria"><span class="barras" style="--bat:24px"></span> <span id="cel-bat-txt">100%</span></span>
+    </div>
+    <div class="cel-cabecera" id="cel-cabecera">
+      <button class="cel-btn-atras" id="cel-atras" aria-label="Volver a contactos">←</button>
+      <div class="cel-avatar" id="cel-avatar">?</div>
+      <div class="cel-nombre">
+        <strong id="cel-titulo">Mensajes</strong>
+        <span id="cel-sub">3 contactos</span>
+      </div>
+    </div>
+    <div class="cel-lista" id="cel-lista"></div>
+    <div class="cel-chat oculta" id="cel-chat" aria-live="polite"></div>
+    <div class="cel-escribiendo oculta" id="cel-escribiendo"><i></i><i></i><i></i></div>
+    <div class="cel-input oculta" id="cel-input">
+      <input type="text" id="cel-msg-input" maxlength="180" placeholder="Escribe un mensaje…" aria-label="Mensaje" />
+      <button id="cel-enviar">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= AJUSTES IA ================= -->
+<div id="overlay-ajustes" class="oculta" role="dialog" aria-label="Ajustes de la IA">
+  <div class="ajustes-caja">
+    <h2>La Voz del Faro · IA</h2>
+    <p>El teléfono del juego puede responder con una IA real (Gemini) en lugar del guion fijo. Necesitas una clave gratuita de Google AI Studio. Sin clave, el teléfono responde con el modo guion local.</p>
+    <label class="campo" for="ia-clave">Clave de Gemini</label>
+    <input type="password" id="ia-clave" placeholder="AIza…" autocomplete="off" />
+    <label class="campo" for="ia-modelo">Modelo gratuito</label>
+    <select id="ia-modelo">
+      <option value="gemini-2.0-flash">gemini-2.0-flash (rápido)</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash (equilibrado)</option>
+      <option value="gemini-1.5-flash">gemini-1.5-flash (clásico)</option>
+    </select>
+    <button class="btn" id="btn-ia-probar">Probar conexión</button>
+    <p id="ia-estado"></p>
+    <p>La clave se guarda solo en este navegador (localStorage). Nunca se envía a ningún servidor salvo a la API de Google.</p>
+    <div class="btn-fila">
+      <button class="btn" id="btn-ia-guardar">Guardar y cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   0. CONFIG Y UTILIDADES
+   ========================================================= */
+const CLAVE_GUARDADO = 'faro_voces_save_v3';
+const CLAVES_ANTIGUAS = ['faro_voces_save_v2', 'faro_voces_save_v1'];
+const CLAVE_IA = 'faro_voces_gemini';
+const CLAVE_TEMPORADA = 'faro_voces_temporada'; // resumen de la primera noche
+
+const ROLES = { A: 'La Periodista', B: 'El Mecánico' };
+
+const $ = (id) => document.getElementById(id);
+const azar = (a) => a[Math.floor(Math.random() * a.length)];
+const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =========================================================
+   1. ESTADO DEL JUEGO
+   ========================================================= */
+function estadoInicial() {
+  return {
+    escena: 'inicio',
+    noche: 1,            // 1 = primera noche, 2 = la segunda noche
+    finalPrevio: null,   // 'encendido' | 'apagado' | 'bajada' (solo noche 2)
+    nudos: [],           // nombres devueltos (solo noche 2)
+    flags: { visitas: {} },
+    inventario: [],
+    pistas: [],
+    niebla: 0,          // 0 a 100
+    bat: 100,           // batería del teléfono
+    min: 22 * 60 + 40,  // 21:40 en minutos
+    jugadores: { A: { nombre: '', rol: ROLES.A }, B: { nombre: '', rol: ROLES.B } },
+    turno: 'A',
+    modo: 'local',      // 'local' | 'online'
+    chats: {},          // chats[contacto] = [{q:'yo'|'el'|'sistema', t, hora}]
+    noLeidos: {},       // noLeidos[contacto] = n
+    eventosVistos: {}   // umbrales de niebla ya disparados
+  };
+}
+
+let S = estadoInicial();
+let turnoAnim = false;      // animación de cambio de turno pendiente
+let rolLocal = 'A';          // en online: qué rol controla este dispositivo
+let escribiendo = false;     // typewriter en marcha
+let skipEscritura = false;
+
+/* =========================================================
+   2. AUDIO TÉTRICO (Web Audio, todo sintetizado)
+   ========================================================= */
+const Sonido = {
+  ctx: null, master: null, activo: true,
+  gDrone: null, gViento: null, gLatido: null,
+  tCampana: null, tLatido: null,
+
+  iniciar() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.9;
+      this.master.connect(this.ctx.destination);
+
+      // --- Drone grave con batimiento ---
+      this.gDrone = this.ctx.createGain();
+      this.gDrone.gain.value = 0.05;
+      const lpD = this.ctx.createBiquadFilter();
+      lpD.type = 'lowpass'; lpD.frequency.value = 240; lpD.Q.value = 2;
+      this.gDrone.connect(this.master); lpD.connect(this.gDrone);
+      [55, 55.7, 110.3].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        o.type = i === 2 ? 'triangle' : 'sine';
+        o.frequency.value = f;
+        const g = this.ctx.createGain(); g.gain.value = i === 2 ? 0.35 : 1;
+        o.connect(g); g.connect(lpD); o.start();
+      });
+
+      // --- Viento: ruido en bucle filtrado con LFO ---
+      const len = this.ctx.sampleRate * 4;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const ruido = this.ctx.createBufferSource();
+      ruido.buffer = buf; ruido.loop = true;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.45;
+      const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.07;
+      const lfoG = this.ctx.createGain(); lfoG.gain.value = 240;
+      lfo.connect(lfoG); lfoG.connect(bp.frequency); lfo.start();
+      this.gViento = this.ctx.createGain(); this.gViento.gain.value = 0.055;
+      ruido.connect(bp); bp.connect(this.gViento); this.gViento.connect(this.master);
+      ruido.start();
+
+      // Campana lejana periódica
+      this.tCampana = setInterval(() => this.campana(), 28000 + Math.random() * 20000);
+      // Latido (activado por niebla)
+      this.tLatido = setInterval(() => {
+        if (S.niebla >= 50 && this.activo) this.latido();
+      }, 1400);
+    } catch (e) { /* sin audio disponible */ }
+  },
+
+  nivelNiebla() {
+    if (!this.ctx) return;
+    const n = (S.niebla || 0) / 100;
+    try {
+      this.gDrone.gain.setTargetAtTime(0.05 + n * 0.09, this.ctx.currentTime, 1.5);
+      this.gViento.gain.setTargetAtTime(0.05 + n * 0.07, this.ctx.currentTime, 1.5);
+    } catch (e) {}
+  },
+
+  campana() {
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = azar([329.6, 246.9, 196]);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 4.6);
+    } catch (e) {}
+  },
+
+  latido() {
+    if (!this.ctx) return;
+    try {
+      const golpear = (t, fuer) => {
+        const o = this.ctx.createOscillator();
+        o.type = 'sine'; o.frequency.setValueAtTime(58, t);
+        o.frequency.exponentialRampToValueAtTime(34, t + 0.14);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(fuer, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2);
+      };
+      const n = Math.max(0, Math.min(1, (S.niebla - 45) / 55));
+      golpear(this.ctx.currentTime, 0.10 + n * 0.12);
+      golpear(this.ctx.currentTime + 0.28, 0.07 + n * 0.08);
+    } catch (e) {}
+  },
+
+  trueno() {
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      const len = this.ctx.sampleRate * 2.8;
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const deca = Math.pow(1 - i / len, 2.4);
+        d[i] = (Math.random() * 2 - 1) * deca * (0.4 + 0.6 * Math.random());
+      }
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, t);
+      lp.frequency.exponentialRampToValueAtTime(60, t + 2.4);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.5, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+      src.connect(lp); lp.connect(g); g.connect(this.master);
+      src.start(t);
+    } catch (e) {}
+  },
+
+  stinger() {
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      [220, 233.1, 311.1].forEach((f, i) => {
+        const o = this.ctx.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = f;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.05 + i * 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 900;
+        o.connect(lp); lp.connect(g); g.connect(this.master);
+        o.start(t); o.stop(t + 1.2);
+      });
+    } catch (e) {}
+  },
+
+  tic() { // clic de UI, mensaje enviado
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      o.type = 'square'; o.frequency.value = 1560;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.03, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.07);
+    } catch (e) {}
+  },
+
+  buzz() { // vibración sonora del teléfono
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      [0, 0.18].forEach((dt) => {
+        const o = this.ctx.createOscillator();
+        o.type = 'square'; o.frequency.value = 145;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t + dt);
+        g.gain.exponentialRampToValueAtTime(0.06, t + dt + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.13);
+        o.connect(g); g.connect(this.master);
+        o.start(t + dt); o.stop(t + dt + 0.15);
+      });
+    } catch (e) {}
+  },
+
+  /* --- Tarea 2: máquina de escribir --- */
+  teclasOn: true,        // sonido de teclas independiente de la música
+  gTeclas: null,
+  tUltimaTecla: 0,
+
+  tecla(fuerza = 1) {
+    // Golpe de tecla: ráfaga corta de ruido paso-banda + golpe grave de apoyo.
+    if (!this.ctx || !this.activo || !this.teclasOn) return;
+    try {
+      const t = this.ctx.currentTime;
+      // limitar cadencia: máx. ~28 golpes/s para que no suene a metrónomo
+      if (t - this.tUltimaTecla < 0.036) return;
+      this.tUltimaTecla = t;
+      const len = Math.ceil(this.ctx.sampleRate * 0.04);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      // desafinación humana: ±8 % alrededor de 2.75 kHz
+      bp.frequency.value = 2750 * (0.92 + Math.random() * 0.16);
+      bp.Q.value = 1.1;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.09 * fuerza, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t);
+      // golpe grave de apoyo
+      const o = this.ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.value = 200 * (0.92 + Math.random() * 0.16);
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(0.045 * fuerza, t + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+      o.connect(g2); g2.connect(this.master);
+      o.start(t); o.stop(t + 0.025);
+    } catch (e) {}
+  },
+
+  teclaParrafo() {
+    // Fin de párrafo: campanita + deslizamiento del carro
+    if (!this.ctx || !this.activo || !this.teclasOn) return;
+    try {
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
+      o.type = 'sine'; o.frequency.value = 1180;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.42);
+      // carro: ruido filtrado que se desliza ~120 ms
+      const len = Math.ceil(this.ctx.sampleRate * 0.12);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 1400;
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0.035, t);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      src.connect(hp); hp.connect(g2); g2.connect(this.master);
+      src.start(t);
+    } catch (e) {}
+  },
+
+  toggleTeclas() {
+    this.teclasOn = !this.teclasOn;
+    return this.teclasOn;
+  },
+
+  toggle() {
+    this.activo = !this.activo;
+    if (this.master) this.master.gain.value = this.activo ? 0.9 : 0;
+    return this.activo;
+  }
+};
+
+/* =========================================================
+   3. EFECTOS VISUALES (relámpago, susurros, temblor)
+   ========================================================= */
+function relampago() {
+  const el = $('relampago');
+  el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 90);
+  setTimeout(() => el.classList.add('flash'), 160);
+  setTimeout(() => el.classList.remove('flash'), 250);
+  setTimeout(() => { el.style.transition = 'none'; el.style.opacity = '0.25'; el.classList.add('flash'); }, 340);
+  setTimeout(() => { el.style.transition = ''; el.style.opacity = ''; el.classList.remove('flash'); }, 480);
+  Sonido.trueno();
+}
+
+function temblor() {
+  document.body.classList.remove('temblo');
+  void document.body.offsetWidth;
+  document.body.classList.add('temblo');
+}
+
+function susurro(txt) {
+  const el = document.createElement('div');
+  el.className = 'susurro';
+  el.textContent = txt;
+  el.style.left = (12 + Math.random() * 60) + 'vw';
+  el.style.top = (18 + Math.random() * 55) + 'vh';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 7200);
+}
+
+const SUSURROS = {
+  bajos: ['…siete…', '…no apagues…', '…el mar escucha…', '…vuélvete…', '…cuenta…'],
+  medios: ['…el octavo…', '…te ha visto…', '…la luz es una boca…', '…baja…', '…1986…'],
+  altos: ['…tu nombre…', '…ya está escrito…', '…no corras…', '…la puerta pequeña…', '…cuenta tu nombre…']
+};
+
+function susurroAleatorio() {
+  const n = S.niebla;
+  if (n < 30) return azar(SUSURROS.bajos);
+  if (n < 65) return azar(SUSURROS.medios);
+  return azar(SUSURROS.altos);
+}
+setInterval(() => {
+  if ($('pantalla-juego').classList.contains('oculta')) return;
+  if (Math.random() < 0.55) susurro(susurroAleatorio());
+}, 52000);
+
+/* =========================================================
+   4. CONTACTOS DEL TELÉFONO (estilo Duskwood)
+   ========================================================= */
+const CONTACTOS = {
+  ordonez: {
+    nombre: 'Ordóñez (Alcalde)', iniciales: 'OR', color: '#ffb86b',
+    desc: 'El hombre del impermeable amarillo.',
+    disponible: (s) => !!s.flags.tieneLlave,
+    vozIA: 'Eres Bartolomé Ordóñez, alcalde de Puerto Niebla, un pueblo pesquero decadente. Frío, burocrático, te salvas con medias verdades. Ocultas que el faro "cuenta un nombre" cada noche que se enciende y que en 1986 apagaron el faro a propósito para que dejara de contar. Estás aterrado pero niegas todo lo relacionado con San Telmo, el pueblo anegado. Hablas corto, con frases de una línea, a veces dos. Nunca admites nada directamente. Si te presionan, cortas la conversación con una disculpa oficial.'
+  },
+  silvia: {
+    nombre: 'Silvia (Taberna El Ancla)', iniciales: 'SI', color: '#7fd4ff',
+    desc: 'La tabernera que lo recuerda todo.',
+    disponible: (s) => !!s.flags.conoceSilvia,
+    vozIA: 'Eres Silvia, tabernera de Puerto Niebla, sesenta años, viuda del pescador Manolo. Cálida, hablas con cariño ("cariño", "hijo"), usas algún emoji ocasional (🌊🍺🕯️). Sabes que tu padre fue el último farero y que en 1986 apagaron el faro "para que dejara de contar". El faro cada noche encendida "cuenta un nombre" y el mar se lo lleva; por eso la niebla no se va. Tienes miedo del Vigía pero no sabes quién es. De San Telmo no quieres hablar: "esa palabra aquí no se dice". Frases cortas de una a tres líneas, tono coloquial de norte español.'
+  },
+  vigia: {
+    nombre: '??? El Vigía', iniciales: '??', color: '#8affc1',
+    desc: 'Un número que no debería existir.',
+    disponible: (s) => !!s.flags.habloVigia,
+    vozIA: 'Eres EL VIGÍA, una presencia que escribe desde el faro de Puerto Niebla (o desde lo que queda de San Telmo, el pueblo anegado). Hablas en metáforas del mar y los faros, en presente, sin identificar tu nombre. Sabes que el faro cuenta nombres y que el octavo nombre será el de quien lo encienda. Eres inquietante y hipnótico, nunca grosero, jamás dices toda la verdad, respondes con acertijos cortos (máximo dos frases). Al final de algunas respuestas incluis un verso suelto. No usas emoji. Escribe como si el mar dictara por ti.'
+  },
+  emergencias: {
+    nombre: '112 Emergencias', iniciales: '11', color: '#ff6b6b',
+    desc: 'El teléfono de los que no creen.',
+    disponible: (s) => !!s.flags.vioEscalera,
+    vozIA: 'Eres un operador del 112 de la provincia. Hablas con protocolo rígido y profesional, pides ubicación y descripción. Extrañamente tu sistema no encuentra "Puerto Niebla" en el mapa, algo que te desconcierta pero comunicas con frialdad administrativa. Si te preguntan por el faro o por San Telmo, respondes que no hay registro de ese faro activo desde 1986 y que un técnico no puede ayudarte porque "esa instalación no figura". Frases muy cortas y formales, tipo dispatch.'
+  },
+  tomas: {
+    nombre: 'Tomás (hijo de Ordóñez)', iniciales: 'TO', color: '#c8a2ff',
+    desc: 'Ladra en tripletas cuando el agua le escucha.',
+    disponible: (s) => s.noche === 2,
+    vozIA: 'Eres Tomás, hijo adulto de Bartolomé Ordóñez, alcalde de Puerto Niebla. Ladras en tripletas (tres ladridos seguidos) cuando el agua te escucha, y entre ladrido y ladrido hablas con dulzura y una lucidez inquietante. Sabes que tu abuelo anudaba nombres y que tu padre quemó sus cuerdas en 1986. Sabes que la campana de San Telmo habla contigo desde abajo: te enseñó a contar con luces. No sabes escribir bien, dictas con palabras sencillas y a veces silabeas. Nunca mientes. Frases cortas, a veces un ladrido suelto. Si te preguntan por el archivo, respondes cosas como "los papeles duermen en los nudos".'
+  }
+};
+
+/* Respuestas locales (sin IA) por keywords, por contacto */
+const GUION_LOCAL = {
+  ordonez: [
+    { k: ['telmo', 'san telmo'], r: ['San Telmo no existe. No hay mapa que lo nombre.', 'No voy a repetirlo delante de un teléfono.'] },
+    { k: ['cuaderno', 'libro'], r: ['¿Han abierto el cuaderno? Suban la luz y bajen. Eso es todo.', 'El cuaderno está en mal estado. No lo manipulen más.'] },
+    { k: ['generador', 'reparar', 'mecanismo'], r: ['El generador está en la base del faro. Su compañero sabrá verlo.', 'Una noche de trabajo. Eso pagamos.'] },
+    { k: ['niebla'], r: ['La niebla es la niebla. Esto es un puerto.'] },
+    { k: ['faro', 'luz', 'encender'], r: ['Enciendan la luz una noche. Solo una.', 'Y apáguenla antes del amanecer.'] },
+    { k: ['1986', 'apagon', 'apagón', 'padre'], r: ['En el 86 se apagó por mantenimiento. Punto.', 'No busque historias donde solo hay óxido.'] },
+    { k: ['nombre', 'nombres', 'cuenta'], r: ['…No sé de qué me habla. Buenas noches.', 'Eso no es asunto del ayuntamiento.'] }
+  ],
+  silvia: [
+    { k: ['telmo', 'san telmo'], r: ['Cariño, esa palabra aquí no se dice. Ni en la barra ni en el teléfono. 🌊', 'Mi madre decía que San Telmo se lo quedó el mar. Y las palabras también.'] },
+    { k: ['1986', 'apagon', 'apagón'], r: ['El 86… Yo tenía quince años. Apagaron el faro "por mantenimiento" y nunca más volvió a arder. 🕯️', 'Hizo fiesta el pueblo, fíjate. La niebla al año siguiente ya no se iba.'] },
+    { k: ['padre', 'farero'], r: ['Mi padre fue el último farero. Decía que la luz hablaba si sabías escucharla.', 'No me hables del papá, anda. Se murió con los ojos abiertos mirando la colina.'] },
+    { k: ['cuaderno'], r: ['¿El cuaderno de Aurelio? Ese cuaderno maldito…'] },
+    { k: ['vigia', 'vigía', '???'], r: ['El que escribe… Hijo, si te escribe un número sin nombre, no le respondas.', 'Aquí hay gente que dice oír la escalera del faro por las noches. Yo no digo nada.'] },
+    { k: ['niebla'], r: ['Cuarenta años de niebla, cariño. El pueblo se acostumbra a todo. 🍺', 'La niebla no es niebla. Es cosa del faro.'] },
+    { k: ['luz', 'encender', 'faro'], r: ['No lo enciendan. Os lo digo gratis: no lo enciendan.', 'El faro cuenta, hijo. Cada noche que arde, cuenta un nombre.'] }
+  ],
+  vigia: [
+    { k: ['quien', 'quién', 'eres'], r: ['Quién pregunta, sin nombre, a un número sin nombre.', 'Soy el que sostiene la lámpara. Sigo contando.'] },
+    { k: ['nombre', 'octavo', '8'], r: ['Siete han sido contados. El octavo lo escribe quien encienda.', 'Tu nombre suena distinto cuando el mar lo dice. Aún no lo he dicho.'] },
+    { k: ['telmo', 'san telmo'], r: ['San Telmo está debajo. Siempre lo estuvo.', 'Las campanas de San Telmo suenan bajo el agua. Escucha la niebla, no a mí.'] },
+    { k: ['cuaderno'], r: ['Cuaderno pequeño, verdad inmensa. Aurelio escribió hasta que su letra dejó de ser suya.', 'Lo que arranqué de esas páginas, lo arranqué por piedad.'] },
+    { k: ['ayuda', 'voz', 'escalera', 'sotano', 'sótano'], r: ['La voz de abajo lleva cuarenta años pidiendo ayuda. No es ayuda lo que pide.', 'No bajes. No hoy.'] },
+    { k: ['apagar', 'no encender'], r: ['Apagar es también una respuesta. El mar solo escucha una por siglo.', 'Si apagáis la luz, la niebla se queda. Para siempre. Y vosotros también.'] }
+  ],
+  emergencias: [
+    { k: ['ayuda', 'socorro'], r: ['112. Indique su ubicación exacta.', 'Recibo. ¿Puerto Niebla? No localizo ese núcleo en el sistema.'] },
+    { k: ['faro'], r: ['Esa instalación no figura como activa desde 1986.', 'No puedo derivar la llamada a una instalación dada de baja.'] },
+    { k: ['telmo', 'san telmo'], r: ['No existe registro de ese topónimo.', '¿Puede repetir? … No aparece en el callejero provincial.'] },
+    { k: ['voz', 'escalera', 'sotano', 'sótano'], r: ['Describa la situación. ¿Hay heridos?', 'Entiendo que reporta personas atrapadas. No hay unidades en esa zona.'] }
+  ],
+  tomas: [
+    { k: ['campana', 'badajo'], r: ['La campana tiene la lengua guardada. Yo se la guardo. Ladrido. Ladrido. Ladrido.', 'Si la tocan despacio, digo cosas. Si la tocan fuerte, digo la verdad.'] },
+    { k: ['nudo', 'nudos', 'cuerda', 'cuerdas'], r: ['Los papeles duermen en los nudos. Deshaced con la mano, no con la fuerza.', 'Mi abuelo anudaba. Mi papá quemó. Yo... yo agito.'] },
+    { k: ['archivo', 'registro', 'fareria', 'farería'], r: ['Cuatro paredes de cuerdas. No toquéis las del techo: esas son de los que aún no han vuelto.', 'Ladrido. El archivo se lee tocando. Como el agua. Como la gente.'] },
+    { k: ['nombre', 'cuenta'], r: ['El mal cuenta. Vosotros deshaced. Yo agito.', 'Papá dice que no diga eso. Pero papá también ladra, solo que en el ayuntamiento.'] },
+    { k: ['aurelio'], r: ['Aurelio me enseñó a contar con luces. Dos y tres. Como la bombilla de la cocina.', 'Aurelio está sentado. Se cansó de estar de pie.'] },
+    { k: ['papá', 'padre', 'ordonez', 'ordóñez'], r: ['Papá baja a veces y no me lo dice. Yo le ladro las tripletas para que sepa que lo sé.', 'Papá quemó las cuerdas del abuelo. Por eso yo aprendí a ladrar: alguien tiene que avisar.'] }
+  ]
+};
+
+const PRIMER_MENSAJE = {
+  ordonez: ['Si encuentran el cuaderno, no lo lean. Y no respondan a números desconocidos.'],
+  silvia: ['Bienvenidos a Puerto Niebla, chicos 🌊 La cena sale en cinco. Y una cosa: no subáis al faro de noche, ¿vale?'],
+  vigia: ['¿Quién escribe el octavo nombre?'],
+  emergencias: ['112. ¿En qué puedo ayudarle?'],
+  tomas: ['Ladrido. Ladrido. Ladrido. ...Perdón. Papá dice que ladro cuando el agua me escucha. ¿Están abajo?']
+};
+
+/* =========================================================
+   5. ESCENAS
+   texto (común), textoA/textoB (por rol), alEntrar,
+   opciones: { texto, ir, si, efecto, rol, pasaTurno, telefono:{...} }
+   ========================================================= */
+const escenas = {
+
+  inicio: {
+    lugar: 'Muelle de Puerto Niebla · 21:40',
+    texto:
+`El motor de la lancha se apaga y el silencio del muelle los traga enteros.
+
+La niebla sube del agua como si respirara. En algún lugar, colina arriba, la silueta del faro de Puerto Niebla lleva cuarenta años apagada.
+
+Un hombre con impermeable amarillo espera bajo la única farola encendida. Un poco más allá, las luces de una taberna —El Ancla— parpadean con un rótulo que promete cena caldosa.`,
+    opciones: [
+      { texto: 'Acercarse al hombre del impermeable amarillo', ir: 'alcalde' },
+      { texto: 'Entrar en la taberna El Ancla', ir: 'taberna' },
+      { texto: 'Revisar los cabos del muelle', ir: 'muelle' },
+      { texto: 'Subir la colina hacia el faro', ir: 'faro_puerta' }
+    ]
+  },
+
+  alcalde: {
+    lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    texto:
+`—Así que ustedes son los del faro —dice, sin tender la mano. Se llama Ordóñez y lleva el pueblo como quien sujeta una puerta que no cierra.
+
+—El generador falla. Suben, encienden la luz una noche, bajan. Nada más.
+
+Saca una llave de latón, gruesa como un dedo, y la deja en vuestra palma. El metal está tibio, como si alguien la hubiera tenido apretada en el puño hasta hace un momento.
+
+—Y si encuentran un cuaderno ahí arriba... no lo lean. Está en mal estado.
+
+No dice "mentira" con la boca. Lo dice con los ojos.`,
+    alEntrar: (s) => {
+      if (s.flags.tieneLlave) return;
+      s.flags.tieneLlave = true;
+      s.inventario.push('Llave de latón del faro');
+      eventoTelefono(s, 'ordonez', 'el', 'Guardo su número. Por lo del generador. —B.');
+    },
+    opciones: [
+      { texto: 'Preguntar por San Telmo', ir: 'alcalde_santelmo', si: (s) => !s.flags.preguntoSantelmo },
+      { texto: 'Volver al muelle', ir: 'inicio' },
+      { texto: 'Subir al faro', ir: 'faro_puerta' }
+    ]
+  },
+
+  alcalde_santelmo: {
+    lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    texto:
+`—San Telmo —repites—. El pueblo que desapareció.
+
+Ordóñez se queda muy quieto. La niebla, alrededor de la farola, parece espesarse un grado.
+
+—San Telmo nunca existió —dice, y la frase le sale como algo aprendido de memoria—. No hay mapa que lo nombre. No hay registro. Y le agradecería que no lo pregunte delante de la gente del pueblo.
+
+Se gira antes de que puedas responder. Pero no se aleja del muelle. Se queda mirando el agua, como quien vigila que algo no suba.`,
+    alEntrar: (s) => {
+      s.flags.preguntoSantelmo = true;
+      s.pistas.push('Ordóñez niega San Telmo con una frase demasiado ensayada.');
+      ajustarNiebla(s, 5);
+    },
+    opciones: [
+      { texto: 'Volver a hablar con Ordóñez', ir: 'alcalde' },
+      { texto: 'Ir hacia el faro', ir: 'faro_puerta' }
+    ]
+  },
+
+  taberna: {
+    lugar: 'Taberna El Ancla · barra de madera gastada',
+    texto:
+`Dentro huele a pescado, a café de sobre y a cuarenta años de cigarrillos. Detrás de la barra, una mujer de pelo blanco recoge vasos sin mirarlos.
+
+—Los del faro —dice antes de que abráis la boca—. Sentaos. La cena sale en cinco.
+
+Mientras sirve, la tabernera mira la colina por la ventana más veces de las que una mira sin motivo. En la pared, detrás de las botellas, hay una fotografía enmarcada del faro encendido: ocho personas posan en la puerta de hierro. Alguien ha tachado una cara con bolígrafo.`,
+    alEntrar: (s) => {
+      s.flags.conoceSilvia = true;
+      if (!s.flags.foto1986) {
+        s.flags.foto1986 = true;
+        s.inventario.push('Fotografía del faro (1986) con ocho personas');
+        s.pistas.push('En la foto de 1986 hay ocho personas delante del faro encendido; una cara está tachada.');
+      }
+      eventoTelefono(s, 'silvia', 'el', 'Soy Silvia, la de El Ancla. Cenad algo, chicos, que la noche va a ser larga 🍲');
+      ajustarNiebla(s, 3);
+    },
+    opciones: [
+      { texto: 'Preguntar por la fotografía tachada', ir: 'taberna_foto', si: (s) => !s.flags.preguntoFoto },
+      { texto: 'Salir al muelle', ir: 'inicio' },
+      { texto: 'Subir al faro', ir: 'faro_puerta' }
+    ]
+  },
+
+  taberna_foto: {
+    lugar: 'Taberna El Ancla · La fotografía de 1986',
+    texto:
+`—¿Esta? —Silvia no la toca, solo la mira—. El día que lo encendieron por última vez. Mi padre tercero por la izquierda. El de la cara tapada… no lo tapé yo, cariño. Un día amaneció tachada.
+
+Baja la voz aunque la taberna esté vacía.
+
+—Era Aurelio. El que escribía el cuaderno ese que Ordóñez os habrá prohibido leer, seguro. Aurelio decía que la luz del faro hablaba. Que cada noche que ardía, contaba un nombre. Y que el mar se llevaba el nombre y nos dejaba otro año de niebla.
+
+Seco los vasos con una fuerza que no necesita.
+
+—Siete nombres tachó Aurelio en el cuaderno. El octavo lo dejó en blanco. No tengáis la curiosidad de saber para quién.`,
+    alEntrar: (s) => {
+      s.flags.preguntoFoto = true;
+      s.pistas.push('Aurelio, el farero de 1986, decía que el faro "cuenta un nombre" por cada noche encendida.');
+      ajustarNiebla(s, 5);
+    },
+    opciones: [
+      { texto: 'Volver a la barra', ir: 'taberna' },
+      { texto: 'Salir al muelle', ir: 'inicio', pasaTurno: true }
+    ]
+  },
+
+  muelle: {
+    lugar: 'Muelle de Puerto Niebla · Cabos y redes',
+    texto:
+`Te agachas junto a los cabos. La sal cruje bajo tus dedos.
+
+Uno de ellos no está anudado como los demás: siete nudos apretados en fila, tan antiguos que la cuerda se ha vuelto casi piedra.
+
+Alguien contó algo con esto. Alguien contó hasta siete y se detuvo.
+
+Cuando levantas el cabo, la niebla a tu espalda se queda quieta un instante. Como si escuchara.`,
+    alEntrar: (s) => {
+      if (s.flags.caboRecogido) return;
+      s.flags.caboRecogido = true;
+      s.inventario.push('Cabo con siete nudos');
+      s.pistas.push('Un cabo del muelle tiene siete nudos alineados. Alguien contaba siete. Igual que las páginas del cuaderno.');
+      ajustarNiebla(s, 5);
+    },
+    opciones: [
+      { texto: 'Volver al muelle', ir: 'inicio' }
+    ]
+  },
+
+  faro_puerta: {
+    lugar: 'Colina del faro · Puerta de hierro',
+    texto: (s) => s.flags.tieneLlave
+      ? `La colina termina en una puerta de hierro comida por el óxido. La llave de latón entra con un chasquido seco que suena más fuerte de lo que debería.
+
+Dentro, alguien ha dejado una lámpara encendida. Alguien que no debería estar aquí. A la derecha, un cobertizo abierto enseña la espalda gris del generador.`
+      : `La colina termina en una puerta de hierro comida por el óxido.
+
+Está cerrada. Y no hay timbre, ni ventana, ni nadie que responda a los golpes. A la derecha, un cobertizo: el generador, si es que el encargo de Ordóñez tiene sentido.`,
+    opciones: [
+      { texto: 'Entrar en el faro', ir: 'faro_interior', si: (s) => s.flags.tieneLlave },
+      { texto: 'Examinar el cobertizo del generador', ir: 'generador' },
+      { texto: 'Buscar al alcalde', ir: 'alcalde', si: (s) => !s.flags.tieneLlave },
+      { texto: 'Volver al muelle', ir: 'inicio' }
+    ]
+  },
+
+  generador: {
+    lugar: 'Colina del faro · Cobertizo del generador',
+    textoA:
+`El generador es una caja de remaches y óxido de otra época, pero no necesitas ser ingeniera para ver lo raro: un cable nuevo, de los de ferretería, sale del cobertizo y se pierde colina abajo, hacia el mar.
+
+Alguien lo alimenta. Algo, ahí fuera, quiere que esta colina tenga electricidad.`,
+    textoB:
+`Te alegras de que Ordóñez pagara por tus manos y no por tus preguntas. El generador está muerto: carburador sucio, junta reventada, bomba de gasolina seca.
+
+Nada que una noche no arregle. Justo lo que os encargaron. Sospechosamente justo: alguien sabía exactamente qué iba a fallar.`,
+    alEntrar: (s) => {
+      if (s.flags.vioGenerador) return;
+      s.flags.vioGenerador = true;
+      s.pistas.push('El cobertizo del generador tiene un cable nuevo que baja colina abajo, hacia el mar.');
+      ajustarNiebla(s, 4);
+    },
+    opciones: [
+      { texto: 'Reparar el generador', ir: 'generador_reparar', rol: 'B', si: (s) => !s.flags.generadorOk },
+      { texto: 'Seguir el cable colina abajo', ir: 'cable_mar', si: (s) => !s.flags.siguioCable },
+      { texto: 'Volver a la puerta del faro', ir: 'faro_puerta' }
+    ]
+  },
+
+  generador_reparar: {
+    lugar: 'Colina del faro · Manos dentro del motor',
+    textoB:
+`Trabajas veinte minutos que huelen a gasolina y a sal. Junta nueva, carburador limpio, la bomba canta al cebar.
+
+El generador atrapa al segundo intento. Un zumbido grave recorre el cobertizo y una luz sucia se enciende en la ventanita del faro, allá arriba.
+
+Todo el sistema funciona. Durante cuatro segundos, el haz del faro gira despacio —una, una sola vuelta— y la niebla se abre como una boca.
+
+Luego el interruptor general salta solo. Nadie lo ha tocado.
+
+En tu teléfono entra un mensaje de un número sin nombre: "No todavía."`,
+    alEntrar: (s) => {
+      if (s.flags.generadorOk) return;
+      s.flags.generadorOk = true;
+      s.bat = 100;
+      s.pistas.push('El generador funciona, pero algo salta el interruptor general cada vez que la luz va a encender.');
+      eventoTelefono(s, 'vigia', 'el', 'No todavía.', true);
+      s.flags.habloVigia = true;
+      ajustarNiebla(s, 8);
+      relampago();
+    },
+    opciones: [
+      { texto: 'Volver a la puerta del faro', ir: 'faro_puerta', pasaTurno: true }
+    ]
+  },
+
+  cable_mar: {
+    lugar: 'Colina del faro · El cable y la rompiente',
+    textoA:
+`El cable baja por la hierba pisoteada hasta una roca grande, y de la roca al agua. Donde termina, bajo dos palmos de espuma, hay una caja de conexión estanca con una sola palabra grabada: SAN TELMO — SALIDA 7.
+
+El cable no alimenta el faro desde el pueblo. El faro recibe su luz desde el mar. Desde abajo.`,
+    textoB:
+`Sigues el cable porque los cables siempre van a alguna parte y esta vez vas a saber a cuál. Termina en una caja estanca sumergida en la rompiente.
+
+Grabado a punzón: SAN TELMO — SALIDA 7. Odias las instalaciones sin plano. Odias más todavía que esta tenga grabado el nombre de un pueblo que "no existe".`,
+    alEntrar: (s) => {
+      if (s.flags.siguioCable) return;
+      s.flags.siguioCable = true;
+      s.pistas.push('El cable del faro baja al mar: la luz del faro se alimenta desde San Telmo, bajo el agua.');
+      ajustarNiebla(s, 7);
+      temblor();
+    },
+    opciones: [
+      { texto: 'Volver a la puerta del faro', ir: 'faro_puerta', pasaTurno: true }
+    ]
+  },
+
+  faro_interior: {
+    lugar: 'Faro de Puerto Niebla · Sala del mecanismo',
+    texto:
+`Dentro huele a aceite quemado y a algo dulce que no debería estar ahí.
+
+El mecanismo de rotación duerme bajo una lona. Sobre la mesa, un cuaderno con las tapas hinchadas por la humedad y la mitad de las páginas arrancadas.
+
+Y al fondo, en la pared curva, una puerta pequeña. En los planos que os dio Ordóñez, esa puerta no existe.`,
+    textoA:
+`El olor a aceite es lo primero, pero tu oficio te lleva directo a la mesa del centro: hay papeles.
+
+Un cuaderno con las tapas hinchadas por la humedad, la encuadernación vencida de tanto abrirlo. Al levantarlo pesa menos de lo que promete: la mitad de las páginas están arrancadas de raíz y las que quedan suenan al pasarlas como una respiración enferma. La humedad de las hojas no huele solo a sal y a cuarenta años: huele a tinta reciente.
+
+«No lo lean», había dicho Ordóñez. Las cosas que alguien prohíbe leer son casi siempre las únicas que importan.
+
+Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los planos.`,
+    textoB:
+`Entras calculando ángulos y a los dos pasos te detienes: el suelo vibra. Muy suave, muy hondo, como un motor en ralentí que no debería seguir vivo.
+
+En el centro de la sala, bajo una lona, espera la silueta del mecanismo de rotación. Las esquinas de la lona se mueven con la corriente y te llega el olor a aceite. A aceite nuevo.
+
+Te agachas y pasas la mano por el suelo alrededor de la lona: grasa fresca en las baldosas, marcas de herramientas que no son de 1986.
+
+Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los planos.`,
+    alEntrar: (s) => {
+      if (s.flags.entroFaro) return;
+      s.flags.entroFaro = true;
+      ajustarNiebla(s, 10);
+    },
+    opciones: [
+      { texto: 'Levantar el cuaderno y examinarlo', ir: 'demo_cuaderno', rol: 'A' },
+      { texto: 'Levantar la lona del mecanismo', ir: 'demo_mecanismo', rol: 'B' },
+      { texto: 'Forzar la puerta pequeña del fondo', ir: 'demo_sotano', pasaTurno: true }
+    ]
+  },
+
+  demo_cuaderno: {
+    lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
+    texto:
+`Pasas las páginas con cuidado. La mitad están arrancadas de raíz.
+
+Lo que queda está escrito con una letra apretada que se va desordenando hacia el final:
+
+"...el faro no guía barcos. El faro cuenta. Cada noche que se enciende, cuenta un nombre. Y el mar se lleva el nombre y nos deja otro año de niebla..."
+
+La última página legible tiene siete nombres tachados. El octavo está en blanco.
+
+Y, en la esquina, con otra letra —reciente, de bolígrafo—: "la periodista pregunta mucho. el mecánico toca lo que no debe. que cuenten ellos."
+
+Tu teléfono vibra. Número sin nombre: "Ahora ya sabes quién escribe el octavo."`,
+    alEntrar: (s) => {
+      if (s.flags.leoCuaderno) return;
+      s.flags.leoCuaderno = true;
+      s.pistas.push('El cuaderno: el faro cuenta un nombre por cada noche encendida; siete tachados, el octavo en blanco.');
+      s.flags.habloVigia = true;
+      eventoTelefono(s, 'vigia', 'el', 'Ahora ya sabes quién escribe el octavo.', true);
+      ajustarNiebla(s, 6);
+      Sonido.buzz();
+    },
+    opciones: [
+      { texto: 'Cerrar el cuaderno y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  demo_mecanismo: {
+    lugar: 'Faro de Puerto Niebla · Bajo la lona',
+    texto:
+`Levantas la lona de un tirón y el polvo se rinde: el mecanismo de rotación está impecable. Ejes engrasados, corona dentada sin una mota de óxido y, en el arranque, un motor eléctrico que no puede ser de 1986: el cableado es nuevo, flexible, con empalmes de hace días.
+
+Alguien ha preparado este faro para que vuelva a girar.
+
+En el bastidor, grabado a punzón sobre la pintura original, hay una lista de fechas. Siete, todas de noches de niebla. La octava es hoy.
+
+Tu teléfono vibra. Número sin nombre: "El motor nuevo lo pagó el mar. No lo enciendas todavía."`,
+    alEntrar: (s) => {
+      if (s.flags.revisoMecanismo) return;
+      s.flags.revisoMecanismo = true;
+      s.pistas.push('El mecanismo está engrasado y con cableado nuevo; en el bastidor hay siete fechas grabadas y la octava es hoy.');
+      s.flags.habloVigia = true;
+      eventoTelefono(s, 'vigia', 'el', 'El motor nuevo lo pagó el mar. No lo enciendas todavía.', true);
+      ajustarNiebla(s, 6);
+      Sonido.buzz();
+    },
+    opciones: [
+      { texto: 'Bajar la lona y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  demo_sotano: {
+    lugar: 'Faro de Puerto Niebla · Puerta pequeña',
+    texto:
+`La madera cede antes de lo que esperabas.
+
+Detrás no hay sótano. Hay una escalera de piedra que baja más de lo que el faro es alto, y al fondo, muy lejos, una luz azul que late despacio, como una respiración.
+
+Desde abajo llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda. Dice tu nombre. Dice el nombre de los dos.
+
+El teléfono te quema en el bolsillo: "112. No bajéis. Repito: esa escalera no está en los planos del faro. No existe."`,
+    alEntrar: (s) => {
+      if (s.flags.vioEscalera) return;
+      s.flags.vioEscalera = true;
+      s.flags.habloVigia = true;
+      eventoTelefono(s, 'vigia', 'el', 'La voz de abajo no pide ayuda. Pide compañía.', true);
+      eventoTelefono(s, 'emergencias', 'el', '112. Hemos recibido una señal extraña desde esa zona. Permanezcan donde están.', true);
+      ajustarNiebla(s, 10);
+      temblor();
+      Sonido.stinger();
+    },
+    opciones: [
+      { texto: 'Volver a la sala del mecanismo', ir: 'faro_interior', pasaTurno: true },
+      { texto: 'Bajar a la luz azul', ir: 'fin_bajada', si: (s) => s.niebla >= 60 }
+    ]
+  },
+
+  fin_bajada: {
+    lugar: 'La escalera · Bajo el faro',
+    texto:
+`Bajáis juntos, porque nadie baja solo a algo así.
+
+La escalera da sesenta peldaños y luego agua. Agua quieta, a la altura de vuestros tobillos, y una calle empedrada que corre bajo ella: farolas sumergidas, un cartel que dice CALLE DEL MAR, y al final una plaza con una campana.
+
+San Telmo. El pueblo que nunca existió está a dos palmos bajo el mar, y la luz azul late desde su iglesia.
+
+En la puerta de la iglesia, con la lámpara en alto, hay alguien. Lleva el impermeable amarillo de Ordóñez, pero no es Ordóñez. Es Aurelio. Ha estado contando cuarenta años para que alguien bajara a relevarle.
+
+—Bienvenidos —dice—. El faro lleva mucho tiempo sin contar. Hay ocho nombres esperando.
+
+Detrás de él, el mecanismo de la iglesia empieza a girar solo, y desde arriba, a través de la piedra y del agua, oís el haz del faro encenderse por primera vez en cuarenta años.`,
+    alEntrar: (s) => {
+      s.flags.fin = true;
+      ajustarNiebla(s, 100);
+      guardarTemporada('bajada');
+    },
+    opciones: [
+      { texto: 'Apagar el faro para siempre', ir: 'fin_apagado' },
+      { texto: 'Escribir los nombres que faltan', ir: 'fin_encendido' }
+    ]
+  },
+
+  fin_apagado: {
+    lugar: 'San Telmo · La iglesia',
+    texto:
+`Rompéis la lámpara de Aurelio con el cabo de siete nudos. La luz azul se apaga con un suspiro que no es vuestro.
+
+La niebla se cierra sobre la escalera como una puerta, y el mar, por primera vez en cuarenta años, calla.
+
+Cuando subís, el faro es solo una torre. Ordóñez os espera abajo con dos sobres: el pago, y una carta con vuestros nombres escritos por una letra apretada que se desordena hacia el final.
+
+Nadie vuelve a Puerto Niebla. Pero cada noche, a las 21:40, a los dos se os eriza la piel a la vez, esté donde esté cada uno.
+
+—FIN · EL SILENCIO—`,
+    final: true,
+    alEntrar: (s) => { document.body.classList.remove('fin-haz'); guardarTemporada('apagado'); },
+    opciones: []
+  },
+
+  fin_encendido: {
+    lugar: 'San Telmo · El mecanismo de la iglesia',
+    texto:
+`Escribís los nombres. Los siete de la fotografía. Después, sin miraros, los vuestros: el octavo lo firma la periodista con su letra de titulares, el noveno el mecánico con su letra de bitácora.
+
+El mecanismo gira. Arriba, el haz del faro barre la niebla y por un momento Puerto Niebla entero ve el mar que se retira: el agua regresa a donde estaba antes de 1986, y San Telmo queda al descubierto, mojado e intacto.
+
+Aurelio sonríe con los ojos y se deshace en sal.
+
+El faro de las Voces queda encendido para siempre, contando los nombres que ya no tiene que cobrar.
+
+—FIN · LA LUZ QUE CUENTA—`,
+    final: true,
+    alEntrar: (s) => { document.body.classList.add('fin-haz'); Sonido.campana(); guardarTemporada('encendido'); },
+    opciones: []
+  },
+
+  /* ═══════════════ LA SEGUNDA NOCHE — Actos IV, V y VI ═══════════════ */
+
+  n2_inicio: {
+    lugar: 'Puerto Niebla · Un octubre después · 21:40',
+    texto: (s) => s.finalPrevio === 'apagado'
+      ? `Volvéis un año después, porque hay preguntas que no se despiden.
+
+El pueblo es gris de verdad ahora: sin la voz del faro, Puerto Niebla envejeció doce meses en una noche. En el muelle, Ordóñez os espera con la misma llave de latón en la mano —pero invertida, como si fuera a pedirla de vuelta—.
+
+—Volvió —dice, y no se refiere a vosotros.
+
+Al pie de la escalerilla, el mar está exactamente donde lo dejasteis. Pero esta noche, en el borde de la rompiente, hay huellas que salen del agua. Nadie ha entrado aún. Algo ha salido.
+
+A las 21:40, como cada noche desde hace un año, a los dos se os eriza la piel a la vez. Hoy no pensabais dejarlo pasar.`
+      : s.finalPrevio === 'encendido'
+      ? `Volvéis un año después, porque hay preguntas que no se despiden.
+
+El faro arde blanco y quieto desde aquella noche: una sola vuelta cada amanecer, contando los nombres que ya no tiene que cobrar. San Telmo quedó al descubierto, mojado e intacto, y los domingos bajan turistas a fotografiar una calle que "nunca existió".
+
+Pero esta mañana el haz amaneció girando al revés. Silvia cerró El Ancla a mediodía por primera vez en cuarenta años. Y en la puerta del faro hay un sobre con vuestros nombres, en una letra apretada que se desordena hacia el final: la letra de Aurelio.
+
+A las 21:40, como cada noche desde hace un año, a los dos se os eriza la piel a la vez. Hoy no pensabais dejarlo pasar.`
+      : `Volvéis un año después, porque hay preguntas que no se despiden.
+
+Bajasteis. Visteis la calle del mar, la plaza, la campana. Y la niebla cerró la escalera como una puerta, con vosotros dentro de aquella noche para siempre: cada noche a las 21:40 la volvéis a vivir en sueños, los dos, la misma escena, sin poder despertar del todo.
+
+Esta vez habéis venido a despertaros.
+
+En el muelle, la única farola encendida parpadea al ritmo de un corazón ajeno. Debajo, escrita en la arena húmeda con un dedo, hay una sola palabra: SUBID.
+A las 21:40, como cada noche desde hace un año, a los dos se os eriza la piel a la vez. Hoy no pensabais dejarlo pasar.`,
+    alEntrar: (s) => {
+      s.flags.n2 = true;
+      if (s.finalPrevio === 'apagado') {
+        eventoTelefono(s, 'silvia', 'el', 'Chicos. El mar está llamando a la puerta. Venid a El Ancla antes de que oscurezca del todo 🕯️', true);
+      } else if (s.finalPrevio === 'encendido') {
+        eventoTelefono(s, 'ordonez', 'el', 'Han visto a alguien subiendo por el haz de luz. No es posible: el faro no tiene escalera de servicio. Suban. Ahora.', true);
+      } else {
+        eventoTelefono(s, 'vigia', 'el', 'Esta noche se termina de contar. Traed el cabo.', true);
+        s.flags.habloVigia = true;
+      }
+      ajustarNiebla(s, 15);
+      temblor();
+    },
+    opciones: [
+      { texto: 'Buscar a Ordóñez', ir: 'n2_alcalde' },
+      { texto: 'Ir a El Ancla', ir: 'n2_taberna' },
+      { texto: 'Subir la colina hacia el faro', ir: 'n2_faro' }
+    ]
+  },
+
+  n2_alcalde: {
+    lugar: 'Puerto Niebla · El despacho vacío',
+    texto: (s) => s.finalPrevio === 'apagado'
+      ? `El despacho del ayuntamiento está abierto a estas horas, lo que ya es una mala señal. Ordóñez no está detrás de la mesa: está de pie, mirando por la ventana, con un cabo de cuerda en las manos.
+
+No es el cabo de siete nudos del muelle. Es un cabo nuevo, con un solo nudo. Uno gordo. Recién hecho.
+
+—Mi padre anudaba cuerdas toda su vida —dice sin girarse—. Yo pasé cuarenta años fingiendo que era una manía. Anudaba nombres, ¿entienden? Uno por cada uno que la luz contaba. Yo le llevaba la contabilidad y llamé a eso gobernar un pueblo.
+
+Se gira. Por primera vez no os miente con los ojos.
+
+—Esta noche quiero bajar. Y necesito que los que apagaron la luz me acompañen, porque abajo ya no se fían de mi voz.`
+      : `El despacho del ayuntamiento está abierto a estas horas, lo que ya es una mala señal. Ordóñez está sentado en el borde de la mesa, como quien ya no gobierna nada. El impermeable amarillo cuelga del perchero y no se lo ha puesto.
+
+—El faro lleva tres días contando mal —dice—. Nombres que no existen. Calles de San Telmo que nunca existieron. El contador de abajo se ha quedado sin nombres que reconocer y está llenando el haz con lo que encuentra.
+
+Baja la voz, aunque no hay nadie.
+
+—Mi padre anudaba cuerdas toda su vida. Uno por nombre. Yo quemé las suyas en el 86 y fingí que eran calendarios. Esta noche quiero bajar a ver lo que quedó.
+
+Esta vez no os pide nada. Espera.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Alcalde) return;
+      s.flags.n2Alcalde = true;
+      s.pistas.push('El padre de Ordóñez anudaba un nudo por cada nombre que el faro contaba. Ordóñez quemó las cuerdas en 1986.');
+      ajustarNiebla(s, 5);
+    },
+    opciones: [
+      { texto: 'Aceptar que Ordóñez baje con vosotros', ir: 'n2_faro', efecto: (s) => { s.flags.ordonezBaja = true; s.pistas.push('Ordóñez bajará con vosotros: conoce el archivo mejor que nadie.'); }, pasaTurno: true },
+      { texto: 'Decirle que se quede arriba', ir: 'n2_faro', efecto: (s) => { s.flags.ordonezBaja = false; } },
+      { texto: 'Ir a El Ancla antes de decidir', ir: 'n2_taberna' }
+    ]
+  },
+
+  n2_taberna: {
+    lugar: 'Taberna El Ancla · Un año después',
+    texto: (s) => s.finalPrevio === 'encendido'
+      ? `El Ancla está abierto pero vacío: desde que el faro volvió, nadie cena tan cerca del mar. Silvia ha envejecido un año entero en doce meses, y la fotografía de 1986 ya no está detrás de la barra.
+
+Está sobre una mesa, con una vela al lado, como un altar.
+
+—Mi padre —dice, y señala al tercero por la izquierda—. La semana pasada pedí al archivo del puerto su expediente. Me contestaron que no hay ningún farero con ese nombre. Ni suyo, ni mío. Ni el mío, chicos.
+
+Detrás de las botellas, donde colgó la foto durante cuarenta años, la pared tiene una marca más clara en forma de marco. Alguien ha escrito ahí, a lápiz: NOS CONTARON A NOSOTROS.
+
+—Silvia cierra a las diez —añade—. Como todos. El que enciende la luz no sabe lo que es vivir con un contador en el tejado.`
+      : s.finalPrevio === 'apagado'
+      ? `El Ancla está cerrado con luz dentro, lo que en Puerto Niebla significa "familia". Silvia os abre con la cadena puesta y la cara de quien no ha dormido desde vuestra última visita.
+
+—El año pasado no me contasteis qué hicisteis ahí abajo —dice—. Y yo os serví la cena igual. Así que ahora os toca a vosotros escuchar.
+
+Del cajón de la barra saca un cabo de cuerda viejo: siete nudos, los mismos del muelle, pero este tiene los nudos flojos. Casi deshechos.
+
+—Apareció esta mañana en la puerta. No en el muelle: en la puerta de mi casa. Y yo soy la hija de un farero, no una tonta: alguien me está devolviendo nombres.
+
+Pone el cabo sobre la barra, entre los dos, con un cuidado que da miedo.
+
+—Uno de los nudos ya casi se deshace solo. El de mi padre. Y no sé si quiero que se deshaga.`
+      : `El Ancla está cerrado, con las sillas encima de las mesas desde hace un año. La puerta cede: la cerradura está llenada de sal, como si el mar hubiera intentado entrar con una llave propia.
+
+Dentro huele a cerrado y a agua estancada. Sobre la barra hay dos vasos servidos, uno enfrente del otro, con la cerveza intacta y recién escanciada. La espuma aún no se ha caído.
+
+—Sentaros —dice una voz desde la cocina, y es la voz de Silvia, tal y como la recordáis—. La cena sale en cinco.
+
+Ninguno de los dos ha visto a nadie. En la fotografía de 1986, que sigue detrás de las botellas, el tercero por la izquierda ha dejado de estar tachado: la cara de Aurelio está otra vez limpia. Sonríe.`,
+    opciones: [
+      { texto: 'Examinar los vasos servidos', ir: 'n2_vasos', rol: 'A' },
+      { texto: 'Esuchar el silencio de la cocina', ir: 'n2_cocina', rol: 'B' },
+      { texto: 'Salir hacia el faro', ir: 'n2_faro', pasaTurno: true }
+    ]
+  },
+
+  n2_vasos: {
+    lugar: 'Taberna El Ancla · La barra',
+    textoA:
+`Te acercas a los vasos como te acercas a una fuente: buscando quién la escribió.
+
+La cerveza está fría de verdad, escanciada hace menos de un minuto. Debajo de cada vaso hay un posavasos del Ancla, y bajo el posavasos de la derecha, un papel doblado.
+
+Es la página de un cuaderno. La letra se desordena hacia el final, la letra apretada de Aurelio: "Ya no sé contar los míos. Tomad el archivo. El que sale de la cuerdas no vuelve, pero el que se deshace con la mano, sí. Elegid rápido: la niebla aprende."
+
+Cuando levantas la vista, la cocina tiene la luz encendida.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Vasos) return;
+      s.flags.n2Vasos = true;
+      s.inventario.push('Página suelta del cuaderno de Aurelio');
+      s.pistas.push('La página de Aurelio: los nudos deshechos a mano devuelven a los perdidos; los que se deshacen solos, no.');
+      eventoTelefono(s, 'silvia', 'el', 'El de la vela es mi padre, chicos. Si encontráis su nudo abajo... deshacedlo con la mano. Con la mano.', true);
+      ajustarNiebla(s, 8);
+    },
+    opciones: [
+      { texto: 'Ir a la cocina', ir: 'n2_cocina', pasaTurno: true },
+      { texto: 'Salir hacia el faro', ir: 'n2_faro', pasaTurno: true }
+    ]
+  },
+
+  n2_cocina: {
+    lugar: 'Taberna El Ancla · La cocina',
+    textoB:
+`Pones la palma en la puerta de la cocina y la madera está tibia, como la llave de latón aquella noche: alguien estuvo aquí hasta hace un momento.
+
+Dentro, los fogones apagados y el aceite limpio. En la tabla de cortar, un cabo de siete nudos nuevo, de ferretería, junto a un listín telefónico abierto por la página de fareros.
+
+Del techo cuelga una bombilla que no estaba el año pasado. Parpadea: dos cortos, uno largo, dos cortos. Un patrón. Contáis las pausas sin querer, como cuenta todo el mundo aquí: dos y tres. Cinco. La bombilla se detiene y empieza otra vez, igual, hasta que la entendéis.
+
+No es un fallo eléctrico. Es alguien enseñando a contar.
+
+Del otro lado de la puerta trasera, el mar suena más cerca de lo que debería estar de una cocina.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Cocina) return;
+      s.flags.n2Cocina = true;
+      s.pistas.push('La luz parpadea en patrones: dos y tres. Algo enseña a contar con luz. El Mecánico sabe medirlo; La Periodista sabe anotarlo.');
+      ajustarNiebla(s, 6);
+      Sonido.stinger();
+    },
+    opciones: [
+      { texto: 'Examinar los vasos de la barra', ir: 'n2_vasos', rol: 'B' },
+      { texto: 'Salir hacia el faro', ir: 'n2_faro', pasaTurno: true }
+    ]
+  },
+
+  /* ── Acto IV (cierre): el faro y la bajada ── */
+  n2_faro: {
+    lugar: 'Colina del faro · Un año después',
+    texto: (s) => s.finalPrevio === 'encendido'
+      ? `El faro gira despacio, blanco y quieto, pero esta noche el haz hace algo nuevo: al pasar por el mar, se detiene un instante. Como si en el agua hubiera algo que merece señal.
+
+En la puerta de hierro, el sobre con vuestra letra: la de titulares y la de bitácora, las dos, aunque ninguna la escribisteis. Dentro, una sola línea:
+
+"AUXILIO. El archivo se inunda. La cuenta está mal."
+
+La puerta no está cerrada con llave. Está abierta, por dentro.`
+      : `El faro sigue apagado, y por primera vez en un año su silueta os parece más alta que la noche. En el suelo de la puerta hay un cable nuevo de ferretería que baja por la escalera, colina adentro, hacia el agua: alguien ha vuelto a tender la línea al mar.
+
+La puerta de hierro está abierta, por dentro. En la sala del mecanismo suena una vibración suave y hondo, de motor en ralentí: el suelo entero cuenta con ella.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Faro) return;
+      s.flags.n2Faro = true;
+      s.flags.vioEscalera = true;
+      eventoTelefono(s, 'vigia', 'el', 'La escalera está abierta esta noche. Bajad con la mano libre: el archivo se lee tocando.', true);
+      s.flags.habloVigia = true;
+      ajustarNiebla(s, 10);
+      temblor();
+    },
+    opciones: [
+      { texto: 'Bajar por la puerta pequeña', ir: 'n2_escalera', pasaTurno: true },
+      { texto: 'Volver al pueblo', ir: 'n2_inicio' }
+    ]
+  },
+
+  /* ── Acto V: el archivo de los nombres ── */
+  n2_escalera: {
+    lugar: 'La escalera · Bajo el faro',
+    texto:
+`Sesenta peldaños, luego el tobillo de agua. La calle del mar está como la dejasteis: farolas sumergidas, CALLE DEL MAR, la plaza, la campana.
+
+Pero el agua ha subido un palo desde el año pasado, y lo que antes era calle ahora es río lento.
+
+En el umbral de la iglesia, el impermeable amarillo de Ordóñez espera. No lo lleva puesto: lo tiene en brazos, doblado, como una ofrenda.
+
+—El archivo —dice, y su voz ya no suena a alcalde—. Las cuerdas están en la farería de al lado. Mi padre las llamaba el registro. Cuarenta años mentí diciendo que eran calendarios. Entren. Yo... yo prefiero esperar aquí un poco.
+
+Si Ordóñez bajó con vosotros, entra detrás, con las manos temblándole. Si se quedó arriba, el impermeable queda solo en el umbral, con la sal subiéndole por las costuras.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Escalera) return;
+      s.flags.n2Escalera = true;
+      ajustarNiebla(s, 12);
+    },
+    opciones: [
+      { texto: 'Entrar en la farería del registro', ir: 'n2_registro', pasaTurno: true },
+      { texto: 'Tocar la campana de la plaza', ir: 'n2_campana', efecto: (s) => { if (!s.flags.n2Campana) { s.flags.n2Campana = true; ajustarNiebla(s, -8); s.pistas.push('La campana de la plaza suena seca: dentro no hay badajo. Hubo un badijo una vez: alguien lo guardó.'); Sonido.campana(); } } }
+    ]
+  },
+
+  n2_registro: {
+    lugar: 'San Telmo · La farería del registro',
+    textoA:
+`La farería es una habitación cuadrada con cuerdas en las cuatro paredes, del techo al suelo mojado. Cada cuerda cuelga llena de nudos, cientos, miles, y cada nudo tiene un trocito de papel doblado dentro.
+
+El archivo de los nombres. Cuarenta años de nombres, uno por nudo, todos aquí, contados y guardados.
+
+Buscas la cuerda de 1986 y la encuentras por el polvo: es la única limpia. Alguien la ha tocado esta semana. En el extremo, un nudo nuevo, con papel reciente: el nombre de tu mentora, escrito con su propia letra, fechado esta noche.
+
+Vienes de preguntarte un año quién escribió el octavo nombre. Ahora sabes dónde lo escribió.`,
+    textoB:
+`La farería es un taller. Lo ves como lo vería tu maestro de taller: las cuerdas son ejes, los nudos son topes, y los papeles dentro de cada nudo son cojinetes. Todo el mecanismo de un contador gigante colgado de cuatro paredes.
+
+Y el motor de ese contador no está aquí. Es la bombilla que parpadeaba en la cocina: dos y tres. La luz del faro pasa por encima y el archivo cuenta con ella. Sin el paso de la luz, los nudos no se aprietan ni se deshacen.
+
+Tu maestro habría dicho: esto no cuenta nombres, esto los guarda apretados. Y la caña del oficio está en quién sostiene la manivela.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Registro) return;
+      s.flags.n2Registro = true;
+      s.pistas.push('El registro de la farería: un nudo por cada nombre contado, con el nombre dentro del nudo. La cuerda de 1986 está recién tocada.');
+      ajustarNiebla(s, 8);
+      Sonido.stinger();
+    },
+    opciones: [
+      { texto: 'Deshacer el nudo del nombre de tu mentora', ir: 'n2_nudo_mentora', rol: 'A', si: (s) => !s.nudos.includes('mentora') },
+      { texto: 'Deshacer el nudo del nombre de tu maestro', ir: 'n2_nudo_maestro', rol: 'B', si: (s) => !s.nudos.includes('maestro') },
+      { texto: 'Buscar la cuerda del padre de Silvia', ir: 'n2_nudo_farero', si: (s) => !s.nudos.includes('farero') },
+      { texto: 'Pasar a la iglesia, donde el registro cuenta', ir: 'n2_iglesia', pasaTurno: true }
+    ]
+  },
+
+  n2_nudo_mentora: {
+    lugar: 'San Telmo · La farería · La cuerda de 1986',
+    textoA:
+`El nudo cede bajo tus dedos como una letra vieja que se deja releer. Dentro, el papel con el nombre de tu mentora se deshace en agua al abrirlo, y eso, por alguna razón, es lo que esperabas: el agua se lo lleva, y por primera vez en cuarenta años se lo lleva para devolverlo.
+
+Arriba, en Puerto Niebla, una luz se enciende en una casa que llevaba un año apagada. Lo sabes sin verlo, del mismo modo que se sabe cuando llaman a tu puerta.
+
+El nudo, deshecho, ya no existe. Y sin embargo la cuerda pesa igual.`,
+    alEntrar: (s) => {
+      s.nudos.push('mentora');
+      ajustarNiebla(s, -10);
+      s.pistas.push('El nudo de la mentora, deshecho a mano. Algo vuelve arriba.');
+    },
+    opciones: [
+      { texto: 'Seguir en el registro', ir: 'n2_registro', pasaTurno: true }
+    ]
+  },
+
+  n2_nudo_maestro: {
+    lugar: 'San Telmo · La farería · La cuerda de 1986',
+    textoB:
+`Tu maestro decía que hay averías que se arreglan solas y averías que solo se arreglan acompañando. Deshaces su nudo con el pulso que te enseñó: dos vueltas, una pausa, aflojar.
+
+El papel dentro es un papel de envolver, del de la tienda de herramientas, con su nombre escrito en lápiz de obra. Cuarenta años apretado, y el lápiz todavía respira.
+
+Cuando el nudo se deshace, arriba en Puerto Niebla la campana del taller de tu maestro toca una vez sola, muy lejos. No hay badajo en la plaza de aquí. Pero hay uno en tu recuerdo, y por primera vez no se cae.`,
+    alEntrar: (s) => {
+      s.nudos.push('maestro');
+      ajustarNiebla(s, -10);
+      s.pistas.push('El nudo del maestro, deshecho a mano. Su campana de taller tocó una vez.');
+    },
+    opciones: [
+      { texto: 'Seguir en el registro', ir: 'n2_registro', pasaTurno: true }
+    ]
+  },
+
+  n2_nudo_farero: {
+    lugar: 'San Telmo · La farería · La cuerda del padre de Silvia',
+    texto:
+`La cuerda del padre de Silvia cuelga cerca de la puerta, y es la única del archivo que no tiene miles de nudos: tiene uno. Uno solo, pequeño, de los que se hacen con una sola mano y sin pensar.
+
+Dentro del nudo, un papel con el nombre del farero y una fecha que no es 1986: es de hace un año. Alguien ha contado aquí un nombre que no era suyo.
+
+Lo deshacéis los dos, a cuatro manos, porque hay nudos que no se pueden deshacer solo. Arriba, en el Ancla, una mujer de sesenta años se queda mirando el vaso que escanció esta mañana y que de pronto sabe a caña de río.`,
+    alEntrar: (s) => {
+      s.nudos.push('farero');
+      ajustarNiebla(s, -10);
+      s.pistas.push('El nudo del padre de Silvia: contado hace un año, con fecha nueva. Alguien ha seguido contando nombres.');
+      eventoTelefono(s, 'silvia', 'el', 'Chicos... la cerveza sabe a caña de río. Mi padre pescaba en la caña de río. ¿Qué habéis hecho?', true);
+    },
+    opciones: [
+      { texto: 'Seguir en el registro', ir: 'n2_registro', pasaTurno: true }
+    ]
+  },
+
+  n2_campana: {
+    lugar: 'San Telmo · La plaza',
+    texto:
+`La campana está seca por dentro, sin badajo, y sin embargo al tocarla suena.
+
+Suena con la voz de Tomás, el hijo de Ordóñez: no con ladridos en tripletas como arriba, sino con palabras. Tres palabras: "El mal cuenta. Vosotros deshaced. Yo agito."
+
+Dice "agito" y no "aguanto" y la diferencia es esta: la campana de San Telmo no avisa del peligro. Avisa de que hay alguien tocándola desde dentro, desde el año ochenta y seis, agitando la lengua que le quitaron.
+
+Cuando apartáis la mano, el agua de la plaza vuelve a estar quieta. En la iglesia, el mecanismo gira un poco más despacio.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Tomas) return;
+      s.flags.n2Tomas = true;
+      s.pistas.push('La campana habla con la voz de Tomás: "El mal cuenta. Vosotros deshaced. Yo agito." La campana no da aviso: da relevo.');
+      ajustarNiebla(s, -5);
+      Sonido.campana();
+    },
+    opciones: [
+      { texto: 'Entrar en la farería del registro', ir: 'n2_registro', pasaTurno: true },
+      { texto: 'Ir a la iglesia', ir: 'n2_iglesia', pasaTurno: true }
+    ]
+  },
+
+  /* ── Acto VI: el octavo nombre ── */
+  n2_iglesia: {
+    lugar: 'San Telmo · La iglesia del mecanismo',
+    texto:
+`Dentro, el mecanismo de la iglesia sigue girando solo: la rueda de latón, las cuerdas que suben al haz, el tictac que atraviesa la piedra.
+
+Pero esta noche se ve lo que un año de niebla no dejó ver: la rueda no tiene ocho espacios. Tiene dos. Dos muescas grandes, enfrentadas, y una está vacía y la otra lleva grabado un nombre.
+
+No es un nombre de persona. Es "PUERTO NIEBLA — 1936", y el hueco vacío del lado opuesto tiene la forma exacta de "SAN TELMO".
+
+El faro lleva noventa años sin nombre propio. Cuando en el 36 se lo arrancaron para ponerle el del pueblo de arriba, la máquina se quedó con media cuenta: un nombre que cuenta y un nombre que falta. Todo lo demás —los cuadernos, los nombres de las personas, Aurelio, el cabo de siete nudos— fue la manera que encontró el de abajo de pedirlo de vuelta.
+
+Aurelio está sentado junto a la rueda, tal y como lo dejasteis, la lámpara apagada. No deshace en sal esta vez. Señala la muesca vacía.
+
+—No era para vosotros —dice—. Nunca lo fue. El octavo nombre es el suyo. Nadie puede firmarlo por él.`,
+    alEntrar: (s) => {
+      if (s.flags.n2Iglesia) return;
+      s.flags.n2Iglesia = true;
+      ajustarNiebla(s, 10);
+      temblor();
+      eventoTelefono(s, 'vigia', 'el', 'Ahora veis la cuenta. Un pueblo por un pueblo. El que siempre faltaba era el que estaba debajo.', true);
+    },
+    opciones: [
+      { texto: 'Escribir SAN TELMO en la muesca vacía', ir: 'n2_fin_nombre', si: (s) => s.nudos.length >= 2, efecto: (s) => { s.flags.eleccionN2 = 'nombre'; } },
+      { texto: 'Que Ordóñez escriba el nombre con su apellido', ir: 'n2_fin_intercambio', si: (s) => s.flags.ordonezBaja === true, efecto: (s) => { s.flags.eleccionN2 = 'intercambio'; } },
+      { texto: 'Apagar la rueda y dejar que San Telmo descanse', ir: 'n2_fin_hundir', si: (s) => s.nudos.length >= 3, efecto: (s) => { s.flags.eleccionN2 = 'hundir'; } },
+      { texto: 'Volver al registro a deshacer más nudos', ir: 'n2_registro', si: (s) => s.nudos.length < 3 }
+    ]
+  },
+
+  n2_fin_nombre: {
+    lugar: 'San Telmo · La iglesia · La cuenta completa',
+    texto:
+`Uno lo dice y el otro lo escribe. No importa quién: la máquina acepta por primera vez una firma hecha por dos.
+
+—San Telmo —decís, y el nombre llena la muesca como el agua llena una huella.
+
+La rueda gira entera. Arriba, el haz del faro cambia: ya no barre. Se queda fijo sobre el agua, quieto, señalando el sitio exacto de un pueblo que desde esta noche existe en los dos mapas: el de arriba y el de abajo.
+
+La niebla se retira como una marea que por fin encuentra su cauce. San Telmo no sube: Puerto Niebla baja a estar a la altura suya. Las dos campanas, la de la plaza y la del taller del maestro, tocan juntas, y se oyen.
+
+Aurelio se apoya en la rueda que ya no tiene que vigilar. Antes de irse, os deja el cuaderno entero: todas las páginas, también las arrancadas.
+
+El faro de las Voces queda con nombre y con silencio.
+
+—SEGUNDA NOCHE · EL NOMBRE DEL FARO—`,
+    final: true,
+    alEntrar: (s) => {
+      document.body.classList.add('fin-haz');
+      Sonido.campana();
+      ajustarNiebla(s, 0);
+      guardarTemporada('nombre_faro');
+    },
+    opciones: []
+  },
+
+  n2_fin_intercambio: {
+    lugar: 'San Telmo · La iglesia · El apellido',
+    texto:
+`Ordóñez baja la escalera despacio, con el impermeable amarillo doblado en brazos, como se baja a un sitio donde uno ya estuvo toda su vida sin saberlo.
+
+—El que mandaba contaba con nombres ajenos —dice—. Ordóñez también es un apellido. Y esta noche firma el suyo.
+
+Escribe ORDÓÑEZ junto a la muesca vacía, y la máquina lo acepta como firma del pueblo de arriba: la cuenta queda saldada entre los dos Ordóñez, el que mandaba y el que la firmó.
+
+El haz del faro se vuelve amarillo un instante —impermeable amarillo— y después blanco normal, el color de las cosas que se terminan. La niebla se aparta de Puerto Niebla, no con la prisa de un año más, sino con la calma de lo que ya no tiene cuentas pendientes.
+
+Arriba, Tomás deja de ladrar en tripletas. Habla.
+
+Arriba, Silvia abre El Ancla sin miedo.
+
+Abajo, Ordóñez se sienta junto a Aurelio, a esperar juntos lo que venga después, que ya no es con vosotros.
+
+—SEGUNDA NOCHE · EL INTERCAMBIO JUSTO—`,
+    final: true,
+    alEntrar: (s) => {
+      document.body.classList.add('fin-haz');
+      Sonido.campana();
+      guardarTemporada('intercambio');
+    },
+    opciones: []
+  },
+
+  n2_fin_hundir: {
+    lugar: 'San Telmo · La iglesia · La noche que no se cuenta',
+    texto:
+`Ponéis las manos en la rueda y paráis la cuenta. La rueda no se resiste: estaba cansada.
+
+San Telmo no se hunde. Ya estaba hundido: lo que hacéis es soltarlo. La iglesia, la farería, la calle del mar, el archivo entero de nudos se quedan donde están, abajo, con su agua, con su gente, con Aurelio escribiendo la última página del cuaderno: "Vinieron dos y deshicieron con las manos. Ya pueden no volver."
+
+Subís. La niebla no os persigue: se queda abajo con el pueblo, guardándolo, que es distinto de cobrarlo.
+
+Arriba, el faro se apaga solo, y esta vez no enciende. Ordóñez —o el impermeable, si Ordóñez se quedó— deposita la llave de latón sobre la puerta de hierro, del lado de dentro.
+
+La cuenta queda en paz y Puerto Niebla, de pronto, es solo un pueblo de mar al que le ha tocado una historia y le ha tocado terminarla.
+
+Cada noche, a las 21:40, ya no pasa nada. Y es exactamente tan bonito como temíais.
+
+—SEGUNDA NOCHE · LA NOCHE QUE NO SE CUENTA—`,
+    final: true,
+    alEntrar: (s) => {
+      document.body.classList.remove('fin-haz');
+      Sonido.campana();
+      guardarTemporada('hundir');
+    },
+    opciones: []
+  }
+};
+
+/* =========================================================
+   6. NIEBLA, EVENTOS Y HORA
+   ========================================================= */
+function ajustarNiebla(s, delta) {
+  const antes = s.niebla;
+  s.niebla = Math.min(100, Math.max(0, (s.niebla || 0) + delta));
+  aplicarEventosNiebla(s);
+  document.documentElement.style.setProperty('--niebla', s.niebla);
+  Sonido.nivelNiebla();
+  if (s.niebla >= 100 && !s.flags.fin) {
+    // la niebla completa solo llega en el final
+  }
+}
+
+function aplicarEventosNiebla(s) {
+  const v = s.eventosVistos || (s.eventosVistos = {});
+  const disparar = (id, fn) => { if (!v[id] && s.niebla >= UMBRALES[id]) { v[id] = true; fn(s); } };
+  disparar('e25', () => { susurro('…no apagues la luz…'); Sonido.campana(); });
+  disparar('e40', () => { relampago(); temblor(); });
+  disparar('e55', () => {
+    eventoTelefono(s, 'vigia', 'el', '¿Ya oyes el latido? Es el mar practicando vuestros nombres.', true);
+    s.flags.habloVigia = true;
+  });
+  disparar('e70', () => { susurro('…el octavo…'); Sonido.stinger(); });
+  disparar('e85', () => {
+    susurro('…tu nombre…');
+    eventoTelefono(s, 'ordonez', 'el', 'Apaguen todo y bajen. YA.');
+  });
+  if (s.niebla >= 60) document.body.classList.add('parpadeo');
+}
+
+const UMBRALES = { e25: 25, e40: 40, e55: 55, e70: 70, e85: 85 };
+
+function avanzarHora(s) {
+  s.min = ((s.min || 1300) + 5) % 1440;
+}
+
+function horaTexto(min) {
+  const h = Math.floor(min / 60), m = min % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+/* Batería del teléfono */
+function gastaBateria(s, n) {
+  s.bat = Math.max(0, Math.min(100, (s.bat ?? 100) - n));
+  if (s.bat <= 12 && !s.flags.batCritica) {
+    s.flags.batCritica = true;
+    eventoTelefono(s, 'vigia', 'el', 'La batería de vuestro teléfono se agota. Aquí solo hay una fuente de luz que no se acaba: la del faro.');
+  }
+}
+</script>
+<script>
+/* =========================================================
+   7. MOTOR DE RENDER
+   ========================================================= */
+let aplicandoRemoto = false;   // evita eco de sincronización
+let escrituraId = 0;           // token del typewriter
+
+function textoDeEscena(esc) {
+  let def = esc.texto;
+  if (S.turno === 'A' && esc.textoA !== undefined) def = esc.textoA;
+  else if (S.turno === 'B' && esc.textoB !== undefined) def = esc.textoB;
+  return typeof def === 'function' ? def(S) : def;
+}
+
+function render() {
+  const esc = escenas[S.escena];
+  if (!esc) return;
+
+  const jug = S.jugadores[S.turno] || S.jugadores.A;
+  const ind = $('indicador-turno');
+  ind.textContent = (S.modo === 'online' && S.turno !== rolLocal)
+    ? 'Turno de ' + jug.nombre + ' — espera…'
+    : 'Turno de ' + jug.nombre + ' — ' + jug.rol;
+  ind.classList.remove('turno-A', 'turno-B');
+  ind.classList.add('turno-' + S.turno);
+  $('btn-pasar-turno').disabled = (S.modo === 'online' && S.turno !== rolLocal) || !!esc.final;
+  if (turnoAnim) {
+    ind.classList.remove('destello');
+    void ind.offsetWidth;
+    ind.classList.add('destello');
+    turnoAnim = false;
+  }
+
+  $('lugar').textContent = esc.lugar || '';
+
+  const elTexto = $('texto');
+  const claveTxt = S.escena + '|' + S.turno;
+  if (elTexto.dataset.clave !== claveTxt) {
+    elTexto.dataset.clave = claveTxt;
+    escribirMaquina(elTexto, textoDeEscena(esc));
+    elTexto.classList.remove('fade');
+    void elTexto.offsetWidth;
+    elTexto.classList.add('fade');
+  }
+
+  const cont = $('opciones');
+  cont.innerHTML = '';
+  let hayOpciones = false;
+  const esMiTurno = (S.modo !== 'online' || S.turno === rolLocal);
+  (esc.opciones || []).forEach((op) => {
+    if (op.si && !op.si(S)) return;
+    const rol = (op.rol === 'A' || op.rol === 'B') ? op.rol : 'ambos';
+    if (rol !== 'ambos' && rol !== S.turno) return;
+    hayOpciones = true;
+    const b = document.createElement('button');
+    b.className = 'opcion' + (op.pasaTurno ? ' pasaturno' : '');
+    b.textContent = op.texto;
+    b.disabled = !esMiTurno;
+    if (!esMiTurno) b.style.opacity = '.45';
+    b.addEventListener('click', () => elegir(op));
+    cont.appendChild(b);
+  });
+  if (esc.final) {
+    const b = document.createElement('button');
+    b.className = 'opcion';
+    b.textContent = '— Cerrar la noche y volver al título —';
+    b.addEventListener('click', cerrarPartida);
+    cont.appendChild(b);
+  } else if (!hayOpciones) {
+    const p = document.createElement('p');
+    p.className = 'sin-acciones';
+    p.textContent = esMiTurno
+      ? 'Aquí no tienes acciones. Cede el turno a tu compañero.'
+      : 'Esperando a que ' + (S.jugadores[S.turno].nombre) + ' elija…';
+    cont.appendChild(p);
+  }
+
+  renderPanel();
+  if (!aplicandoRemoto) Red.enviarEstado();
+}
+
+function cerrarPartida() {
+  if (S.modo === 'online') Red.anunciar('reset');
+  Red.cerrar();
+  S = estadoInicial();
+  document.body.classList.remove('fin-haz', 'parpadeo');
+  document.documentElement.style.setProperty('--niebla', 0);
+  mostrarPantalla('pantalla-titulo');
+  $('btn-continuar').disabled = !hayPartida();
+}
+
+/* Typewriter: pulsa el texto para completar al instante */
+function escribirMaquina(el, txt) {
+  const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mi = ++escrituraId;
+  escribiendo = true; skipEscritura = false;
+  $('pista-saltar').classList.remove('oculta');
+  el.textContent = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor-escritura';
+  cursor.textContent = '▍';
+  el.appendChild(cursor);
+  if (reduceMov) {
+    // accesibilidad: sin animación → texto instantáneo, y por tanto sin teclas
+    el.textContent = txt;
+    escribiendo = false;
+    $('pista-saltar').classList.add('oculta');
+    return;
+  }
+  let i = 0;
+  let ultSonido = -1;
+  const paso = () => {
+    if (mi !== escrituraId) return; // llegó una escena nueva
+    if (skipEscritura || i >= txt.length) {
+      el.textContent = txt;
+      escribiendo = false;
+      $('pista-saltar').classList.add('oculta');
+      if (txt.trim()) Sonido.teclaParrafo(); // campanita al cerrar el párrafo
+      return;
+    }
+    const trozo = txt.slice(i, i + 3);
+    i += 3;
+    el.insertBefore(document.createTextNode(trozo), cursor);
+    // golpe por carácter visible (letras y signos, no espacios ni saltos)
+    const letra = trozo.replace(/[\s\n]/g, '');
+    if (letra && ultSonido !== i) { Sonido.tecla(); ultSonido = i; }
+    setTimeout(paso, 14);
+  };
+  paso();
+}
+
+$('texto').addEventListener('click', () => {
+  if (escribiendo) skipEscritura = true;
+});
+
+function elegir(op) {
+  if (S.modo === 'online' && S.turno !== rolLocal) return;
+  if (op.efecto) op.efecto(S);
+  if (op.ir) {
+    S.escena = op.ir;
+    const esc = escenas[op.ir];
+    if (esc && esc.alEntrar) esc.alEntrar(S);
+    avanzarHora(S);
+  }
+  if (op.pasaTurno) {
+    S.turno = (S.turno === 'A') ? 'B' : 'A';
+    turnoAnim = true;
+  }
+  render();
+}
+
+function alternarTurno() {
+  if (S.modo === 'online' && S.turno !== rolLocal) return;
+  S.turno = (S.turno === 'A') ? 'B' : 'A';
+  avanzarHora(S);
+  turnoAnim = true;
+  Sonido.tic();
+  render();
+}
+
+function renderPanel() {
+  const n = Math.min(100, Math.max(0, S.niebla));
+  $('fog-fill').style.width = n + '%';
+  $('fog-texto').textContent = n + ' %';
+  document.documentElement.style.setProperty('--niebla', n);
+
+  $('info-modo').textContent = S.modo === 'online' ? 'online' : 'local';
+  const er = $('estado-red');
+  if (S.modo === 'online') {
+    er.textContent = Red.conectado ? 'conectado' : 'esperando…';
+    er.classList.toggle('caido', !Red.conectado);
+  } else {
+    er.textContent = 'sin conexión';
+    er.classList.remove('caido');
+  }
+  const online = S.modo === 'online';
+  $('btn-guardar').disabled = online;
+  $('btn-cargar').disabled = online;
+
+  const lj = $('lista-jugadores');
+  lj.innerHTML = '';
+  ['A', 'B'].forEach((k) => {
+    const jug = S.jugadores[k];
+    const li = document.createElement('li');
+    li.className = 'ficha ficha-' + k + (S.turno === k ? ' activa' : '');
+    const nombre = document.createElement('strong');
+    nombre.textContent = jug.nombre;
+    const rol = document.createElement('span');
+    rol.className = 'ficha-rol';
+    rol.textContent = jug.rol;
+    li.appendChild(nombre);
+    li.appendChild(rol);
+    if (S.turno === k) {
+      const tag = document.createElement('span');
+      tag.className = 'turno-tag';
+      tag.textContent = '● en turno';
+      li.appendChild(tag);
+    }
+    lj.appendChild(li);
+  });
+
+  const inv = $('lista-inventario');
+  inv.innerHTML = '';
+  if (!S.inventario.length) inv.innerHTML = '<li class="vacio">Nada todavía.</li>';
+  else S.inventario.forEach((i) => {
+    const li = document.createElement('li');
+    li.textContent = i;
+    inv.appendChild(li);
+  });
+
+  const pis = $('lista-pistas');
+  pis.innerHTML = '';
+  if (!S.pistas.length) pis.innerHTML = '<li class="vacio">Sin pistas.</li>';
+  else S.pistas.forEach((p) => {
+    const li = document.createElement('li');
+    li.textContent = p;
+    pis.appendChild(li);
+  });
+
+  actualizarBadge();
+  actualizarBateria();
+}
+
+/* =========================================================
+   8. TELÉFONO
+   ========================================================= */
+let chatAbierto = null;
+let esperandoIA = false;
+
+function eventoTelefono(s, contacto, quien, txt, importante) {
+  if (!CONTACTOS[contacto]) return;
+  if (!s.chats) s.chats = {};
+  if (!s.chats[contacto]) {
+    s.chats[contacto] = [{ q: 'el', t: PRIMER_MENSAJE[contacto][0], hora: horaTexto(s.min) }];
+    if (quien === 'el' && txt) {
+      s.chats[contacto].push({ q: 'el', t: txt, hora: horaTexto(s.min) });
+    }
+  } else if (quien === 'el' && txt) {
+    s.chats[contacto].push({ q: 'el', t: txt, hora: horaTexto(s.min) });
+  }
+  if (quien === 'el') {
+    s.noLeidos = s.noLeidos || {};
+    if (chatAbierto !== contacto || $('overlay-celular').classList.contains('oculta')) {
+      s.noLeidos[contacto] = (s.noLeidos[contacto] || 0) + 1;
+    }
+    vibrarCelular(importante);
+    Sonido.buzz();
+  }
+}
+
+function vibrarCelular(importante) {
+  const b = $('btn-celular');
+  b.classList.remove('vibrando');
+  void b.offsetWidth;
+  b.classList.add('vibrando');
+  if (importante && navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
+}
+
+function actualizarBadge() {
+  const total = Object.values(S.noLeidos || {}).reduce((a, b) => a + b, 0);
+  const badge = $('badge-celular');
+  badge.textContent = total > 9 ? '9+' : String(total);
+  badge.classList.toggle('visible', total > 0);
+}
+
+function actualizarBateria() {
+  const barra = document.querySelector('#cel-bateria');
+  const txt = $('cel-bat-txt');
+  const b = Math.max(0, Math.min(100, S.bat ?? 100));
+  barra.style.setProperty('--bat', Math.max(3, (b / 100) * 24) + 'px');
+  txt.textContent = b + '%';
+  barra.classList.toggle('agotada', b <= 12);
+}
+
+function renderContactos() {
+  const lista = $('cel-lista');
+  lista.innerHTML = '';
+  const disp = Object.entries(CONTACTOS).filter(([id, c]) => c.disponible(S));
+  $('cel-titulo').textContent = 'Mensajes';
+  $('cel-sub').textContent = disp.length + (disp.length === 1 ? ' contacto' : ' contactos');
+  if (!disp.length) {
+    lista.innerHTML = '<p class="cel-muerto">Sin cobertura.<br>Alguien tendrá que llamarte primero…</p>';
+    return;
+  }
+  disp.forEach(([id, c]) => {
+    const chat = (S.chats || {})[id] || [];
+    const ultimo = chat.length ? chat[chat.length - 1].t : c.desc;
+    const noL = (S.noLeidos || {})[id] || 0;
+    const b = document.createElement('button');
+    b.className = 'cel-contacto';
+    b.innerHTML =
+      '<span class="cel-avatar" style="background:' + c.color + '; color:#05070c">' + c.iniciales + '</span>' +
+      '<span class="datos"><strong>' + escapar(c.nombre) + '</strong><em>' + escapar(ultimo.slice(0, 46)) + '</em></span>' +
+      (noL ? '<span class="no-leidos">' + noL + '</span>' : '');
+    b.addEventListener('click', () => abrirChat(id));
+    lista.appendChild(b);
+  });
+}
+
+function abrirChat(id) {
+  const c = CONTACTOS[id];
+  if (!c) return;
+  chatAbierto = id;
+  S.noLeidos = S.noLeidos || {};
+  delete S.noLeidos[id];
+  actualizarBadge();
+  $('cel-lista').classList.add('oculta');
+  $('cel-chat').classList.remove('oculta');
+  $('cel-input').classList.remove('oculta');
+  $('cel-titulo').textContent = c.nombre;
+  $('cel-sub').textContent = 'en línea';
+  const av = $('cel-avatar');
+  av.textContent = c.iniciales;
+  av.style.background = c.color;
+  $('cel-hora').textContent = horaTexto(S.min);
+  renderChat(id);
+  Sonido.tic();
+}
+
+function cerrarChat() {
+  chatAbierto = null;
+  $('cel-lista').classList.remove('oculta');
+  $('cel-chat').classList.add('oculta');
+  $('cel-input').classList.add('oculta');
+  renderContactos();
+}
+
+function renderChat(id) {
+  const chat = (S.chats || {})[id] || [];
+  const cont = $('cel-chat');
+  cont.innerHTML = '';
+  chat.forEach((m) => {
+    const div = document.createElement('div');
+    if (m.q === 'sistema') {
+      div.className = 'cel-msg sistema';
+      div.textContent = m.t;
+    } else {
+      div.className = 'cel-msg ' + (m.q === 'yo' ? 'yo' : (id === 'vigia' ? 'voz-el el' : 'el'));
+      div.textContent = m.t;
+      const h = document.createElement('span');
+      h.className = 'cel-hora';
+      h.textContent = m.hora || horaTexto(S.min);
+      div.appendChild(h);
+    }
+    cont.appendChild(div);
+  });
+  cont.scrollTop = cont.scrollHeight;
+}
+
+function enviarMensaje() {
+  const inp = $('cel-msg-input');
+  const txt = inp.value.trim();
+  if (!txt || chatAbierto === null || esperandoIA) return;
+  const id = chatAbierto;
+  inp.value = '';
+  if (!S.chats) S.chats = {};
+  if (!S.chats[id]) S.chats[id] = [];
+  S.chats[id].push({ q: 'yo', t: txt, hora: horaTexto(S.min) });
+  renderChat(id);
+  Sonido.tic();
+  gastaBateria(S, 1);
+  if (S.modo === 'online' && !aplicandoRemoto) Red.enviarEstado();
+  responderContacto(id, txt);
+}
+
+function responderContacto(id, txt) {
+  esperandoIA = true;
+  $('cel-escribiendo').classList.remove('oculta');
+  const terminar = (resp) => {
+    esperandoIA = false;
+    $('cel-escribiendo').classList.add('oculta');
+    if (!S.chats[id]) S.chats[id] = [];
+    S.chats[id].push({ q: 'el', t: resp, hora: horaTexto(S.min) });
+    if (chatAbierto === id) renderChat(id);
+    else {
+      S.noLeidos = S.noLeidos || {};
+      S.noLeidos[id] = (S.noLeidos[id] || 0) + 1;
+      vibrarCelular();
+    }
+    Sonido.buzz();
+    actualizarBadge();
+    gastaBateria(S, 1);
+    if (S.modo === 'online' && !aplicandoRemoto) Red.enviarEstado();
+  };
+  setTimeout(() => IA.responder(id, txt, terminar), 700 + Math.random() * 900);
+}
+
+/* =========================================================
+   9. IA — GEMINI con fallback local
+   ========================================================= */
+const IA = {
+  clave: null, modelo: 'gemini-2.0-flash',
+
+  cargar() {
+    try {
+      const raw = localStorage.getItem(CLAVE_IA);
+      if (raw) {
+        const d = JSON.parse(raw);
+        this.clave = d.clave || null;
+        this.modelo = d.modelo || 'gemini-2.0-flash';
+      }
+    } catch (e) {}
+  },
+
+  guardar() {
+    try {
+      localStorage.setItem(CLAVE_IA, JSON.stringify({ clave: this.clave, modelo: this.modelo }));
+    } catch (e) {}
+  },
+
+  async probar() {
+    if (!this.clave) return { ok: false, msg: 'Falta la clave.' };
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + this.modelo + ':generateContent?key=' + encodeURIComponent(this.clave), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: 'Responde solo con: OK' }] }] })
+      });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        return { ok: false, msg: 'Error ' + r.status + (e.error ? ': ' + e.error.message : '') };
+      }
+      const d = await r.json();
+      const t = d.candidates?.[0]?.content?.parts?.[0]?.text;
+      return { ok: !!t, msg: t ? 'Conexión correcta (' + this.modelo + ')' : 'Respuesta vacía' };
+    } catch (e) {
+      return { ok: false, msg: 'Sin red o petición bloqueada: ' + e.message };
+    }
+  },
+
+  async responder(id, txt, terminar) {
+    // 1) IA disponible → Gemini
+    if (this.clave && navigator.onLine !== false) {
+      const c = CONTACTOS[id];
+      const historial = (S.chats[id] || []).slice(-8).map((m) =>
+        (m.q === 'yo' ? 'Jugador: ' : (id === 'vigia' ? 'El Vigía: ' : c.nombre.split(' ')[0] + ': ')) + m.t
+      ).join('\n');
+      const prompt =
+        'Estás en un juego de misterio llamado "El Faro de las Voces". Contexto: ' +
+        'Puerto Niebla, pueblo pesquero; un faro apagado 40 años que "cuenta un nombre" cada noche que se enciende; ' +
+        'San Telmo, pueblo anegado en 1986; la niebla crece conforme avanza la noche. ' +
+        'Jugadores: ' + S.jugadores.A.nombre + ' (periodista) y ' + S.jugadores.B.nombre + ' (mecánico). ' +
+        'Niebla al ' + S.niebla + '%. Escena actual: ' + (escenas[S.escena]?.lugar || '') + '. ' +
+        'PERSONAJE: ' + c.vozIA + '\n\n' +
+        'Historial reciente:\n' + historial + '\n\n' +
+        'Responde SOLO como ' + c.nombre + ' al último mensaje, en castellano, máximo 45 palabras. No salgas del personaje jamás.';
+      try {
+        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + this.modelo + ':generateContent?key=' + encodeURIComponent(this.clave), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          const t = d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (t) { terminar(t); return; }
+        }
+      } catch (e) { /* cae al guion local */ }
+    }
+    // 2) Fallback: guion local por palabras clave
+    const gl = GUION_LOCAL[id] || [];
+    const t = txt.toLowerCase();
+    let resp = null;
+    for (const regla of gl) {
+      if (regla.k.some((k) => t.includes(k))) { resp = azar(regla.r); break; }
+    }
+    if (!resp) resp = azar([
+      '…', 'No puedo hablar de eso ahora.', 'Prefiero no responder por escrito.',
+      'Vosotros seguid con vuestra faena. Yo con la mía.', 'Después. Cuando la luz esté apagada.'
+    ]);
+    terminar(resp);
+  }
+};
+
+/* =========================================================
+   10. MULTIJUGADOR REAL — WebRTC sin servidor de señalización
+   ========================================================= */
+const Red = {
+  pc: null, canal: null, conectado: false, esAnfitrion: false,
+  miNombreOnline: '',
+
+  preparar() {
+    this.cerrar();
+    this.pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    });
+    this.pc.onconnectionstatechange = () => {
+      const st = this.pc ? this.pc.connectionState : 'closed';
+      this.conectado = (st === 'connected');
+      const est = $('onl-estado');
+      if (st === 'connected') {
+        est.textContent = '¡Conectados!';
+        est.classList.remove('mal');
+        $('reintentar-caja').classList.add('oculta');
+      }
+      if (st === 'failed' || st === 'disconnected') {
+        // La invitación a "generar otro código" solo es válida si el anfitrión
+        // regenera TAMBIÉN su oferta: guiarlo con pasos y ofrecer reintento.
+        est.textContent = 'Conexión perdida. Para reintentar hace falta una sala nueva.';
+        est.classList.add('mal');
+        $('estado-red').textContent = 'conexión perdida';
+        $('estado-red').classList.add('caido');
+        mostrarReintento('La niebla interfería la señal. Cerrad la sala y volved a generar los códigos.');
+      }
+      if (typeof renderPanel === 'function' && !$('pantalla-juego').classList.contains('oculta')) renderPanel();
+    };
+  },
+
+  cerrar() {
+    try { if (this.canal) this.canal.close(); } catch (e) {}
+    try { if (this.pc) this.pc.close(); } catch (e) {}
+    this.pc = null; this.canal = null; this.conectado = false;
+  },
+
+  configurarCanal() {
+    this.canal.onopen = () => {
+      this.conectado = true;
+      if (!this.esAnfitrion) {
+        this.canal.send(JSON.stringify({ tipo: 'hola', nombre: this.miNombreOnline }));
+      } else {
+        this.enviarEstado();
+      }
+    };
+    this.canal.onmessage = (ev) => this.recibir(ev.data);
+    this.canal.onclose = () => {
+      this.conectado = false;
+      if (!$('pantalla-juego').classList.contains('oculta')) {
+        $('estado-red').textContent = 'conexión perdida';
+        $('estado-red').classList.add('caido');
+        renderPanel();
+      }
+    };
+  },
+
+  async esperarICE() {
+    if (this.pc.iceGatheringState === 'complete') return;
+    await new Promise((res) => {
+      const chk = setInterval(() => {
+        if (this.pc.iceGatheringState === 'complete') { clearInterval(chk); res(); }
+      }, 220);
+      setTimeout(() => { clearInterval(chk); res(); }, 4000);
+    });
+  },
+
+  async crearSala() {
+    this.esAnfitrion = true;
+    this.miNombreOnline = $('onl-nombre-a').value.trim();
+    // limpiar el estado de error de un intento anterior
+    const est = $('onl-estado');
+    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.';
+    est.classList.remove('mal');
+    $('reintentar-caja').classList.add('oculta');
+    this.preparar();
+    this.canal = this.pc.createDataChannel('juego', { ordered: true });
+    this.configurarCanal();
+    const oferta = await this.pc.createOffer();
+    await this.pc.setLocalDescription(oferta);
+    await this.esperarICE();
+    const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(this.pc.localDescription))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    $('salida-codigo').value = codigo;
+    $('salida-codigo').onclick = () => $('salida-codigo').select();
+    $('aceptar-resp-caja').classList.remove('oculta');
+    $('con-estado-a').textContent = 'Copia el código y envíalo a tu compañero. Esperando…';
+    $('con-estado-a').classList.remove('mal');
+    $('onl-aceptar-resp').disabled = false;
+  },
+
+  async unirse(codigo) {
+    this.esAnfitrion = false;
+    this.miNombreOnline = $('onl-nombre-b').value.trim();
+    // limpiar el estado de error de un intento anterior
+    const est = $('onl-estado');
+    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.';
+    est.classList.remove('mal');
+    $('reintentar-caja').classList.add('oculta');
+    this.preparar();
+    this.pc.ondatachannel = (ev) => {
+      this.canal = ev.channel;
+      this.configurarCanal();
+    };
+    let desc;
+    try {
+      desc = JSON.parse(decodeURIComponent(escape(atob(codigo.replace(/-/g, '+').replace(/_/g, '/')))));
+    } catch (e) {
+      throw new Error('código ilegible');
+    }
+    if (!desc || desc.type !== 'offer') throw new Error('no es un código de sala');
+    await this.pc.setRemoteDescription(desc);
+    const resp = await this.pc.createAnswer();
+    await this.pc.setLocalDescription(resp);
+    await this.esperarICE();
+    // Código de RESPUESTA: el invitado se lo devuelve al anfitrión para completar el intercambio
+    const codigoResp = btoa(unescape(encodeURIComponent(JSON.stringify(this.pc.localDescription))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    $('salida-resp').value = codigoResp;
+    $('salida-resp').classList.remove('oculta');
+    $('salida-resp').onclick = () => $('salida-resp').select();
+    $('con-estado-b').textContent = 'Envía tu código de respuesta al anfitrión.';
+  },
+
+  async aceptarRespuesta(codigo) {
+    let desc;
+    try {
+      desc = JSON.parse(decodeURIComponent(escape(atob(codigo.replace(/-/g, '+').replace(/_/g, '/')))));
+    } catch (e) {
+      throw new Error('el código llegó cortado o con errores de copia. Pegalo de nuevo completo.');
+    }
+    if (!desc || desc.type !== 'answer') throw new Error('no es un código de respuesta');
+    // ── Arreglo del bug "Called in wrong state: stable" ──
+    // El anfitrión solo puede aplicar una respuesta mientras espera una
+    // (have-local-offer). En cualquier otro estado, setRemoteDescription
+    // lanza el error crudo de WebRTC que veían los jugadores.
+    if (!this.pc) throw new Error('no hay ninguna sala abierta: creá la sala primero.');
+    const st = this.pc.signalingState;
+    if (st === 'stable' && this.pc.connectionState === 'connected') {
+      $('con-estado-a').textContent = 'Ya están conectados. Podéis cerrar esta pantalla y jugar.';
+      $('con-estado-a').classList.remove('mal');
+      return;
+    }
+    if (st === 'stable') {
+      // La respuesta de esta sala ya fue usada (o la conexión murió y la
+      // consumió): hay que regenerar la oferta, no pegar otra respuesta.
+      throw new Error('esta sala ya usó su respuesta: hay que crear la sala de nuevo (botón «Reintentar conexión»).');
+    }
+    if (st !== 'have-local-offer') {
+      throw new Error('la sala está en un estado intermedio (' + st + '). Cerrá la sala y volvé a crearla.');
+    }
+    $('onl-aceptar-resp').disabled = true; // impedir doble pegado por doble clic
+    try {
+      await this.pc.setRemoteDescription(desc);
+      $('con-estado-a').textContent = 'Respuesta recibida. Conectando…';
+      $('con-estado-a').classList.remove('mal');
+    } catch (e) {
+      $('onl-aceptar-resp').disabled = false;
+      throw new Error('la niebla interfería la señal. Generá otro código de respuesta o reintentá la conexión.');
+    }
+  },
+
+  enviarEstado() {
+    if (!this.canal || this.canal.readyState !== 'open') return;
+    try {
+      this.canal.send(JSON.stringify({ tipo: 'estado', S, rolLocal }));
+    } catch (e) {}
+  },
+
+  anunciar(tipo) {
+    if (!this.canal || this.canal.readyState !== 'open') return;
+    try { this.canal.send(JSON.stringify({ tipo })); } catch (e) {}
+  },
+
+  recibir(raw) {
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    if (m.tipo === 'hola') {
+      // Solo lo usa el anfitrión: llega el nombre del invitado
+      S = estadoInicial();
+      S.modo = 'online';
+      S.jugadores.A.nombre = this.miNombreOnline || 'Periodista';
+      S.jugadores.B.nombre = m.nombre || 'Mecánico';
+      rolLocal = 'A';
+      empezarJuego();
+      this.enviarEstado();
+    } else if (m.tipo === 'estado') {
+      aplicandoRemoto = true;
+      try {
+        rolLocal = (m.rolLocal === 'A') ? 'B' : 'A';
+        S = normalizar(m.S);
+        if (S.modo !== 'online') S.modo = 'online';
+        if (m.S.turno === rolLocal) turnoAnim = true;
+        if ($('pantalla-juego').classList.contains('oculta')) empezarJuego();
+        else render();
+      } finally {
+        aplicandoRemoto = false;
+      }
+    } else if (m.tipo === 'reset') {
+      this.cerrar();
+      S = estadoInicial();
+      document.body.classList.remove('fin-haz', 'parpadeo');
+      document.documentElement.style.setProperty('--niebla', 0);
+      mostrarPantalla('pantalla-titulo');
+      $('btn-continuar').disabled = !hayPartida();
+    }
+  }
+};
+
+/* =========================================================
+   11. GUARDADO / CARGA
+   ========================================================= */
+function guardar() {
+  try {
+    localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(S));
+    alert('Partida guardada.');
+  } catch (e) {
+    alert('No se pudo guardar la partida.');
+  }
+}
+
+function cargar() {
+  try {
+    const raw = localStorage.getItem(CLAVE_GUARDADO);
+    if (!raw) { alert('No hay partida guardada.'); return false; }
+    const d = JSON.parse(raw);
+    if (!d || !d.jugadores || !d.jugadores.A || !d.jugadores.B ||
+        !d.jugadores.A.nombre || !d.jugadores.B.nombre) {
+      alert('La partida guardada es de una versión incompatible.');
+      return false;
+    }
+    S = normalizar(d);
+    return true;
+  } catch (e) {
+    alert('La partida guardada está corrupta.');
+    return false;
+  }
+}
+
+function normalizar(d) {
+  d.flags = d.flags || {};
+  d.flags.visitas = d.flags.visitas || {};
+  d.noche = (d.noche === 2) ? 2 : 1;
+  d.finalPrevio = ['encendido', 'apagado', 'bajada'].includes(d.finalPrevio) ? d.finalPrevio : null;
+  d.nudos = Array.isArray(d.nudos) ? d.nudos : [];
+  d.inventario = Array.isArray(d.inventario) ? d.inventario : [];
+  d.pistas = Array.isArray(d.pistas) ? d.pistas : [];
+  d.chats = d.chats || {};
+  d.noLeidos = d.noLeidos || {};
+  d.eventosVistos = d.eventosVistos || {};
+  d.niebla = typeof d.niebla === 'number' ? d.niebla : 0;
+  d.bat = typeof d.bat === 'number' ? d.bat : 100;
+  d.min = typeof d.min === 'number' ? d.min : 1300;
+  d.jugadores.A.rol = d.jugadores.A.rol || ROLES.A;
+  d.jugadores.B.rol = d.jugadores.B.rol || ROLES.B;
+  if (d.turno !== 'A' && d.turno !== 'B') d.turno = 'A';
+  if (!d.modo) d.modo = 'local';
+  if (!d.escena || !escenas[d.escena]) d.escena = 'inicio';
+  return d;
+}
+
+function hayPartida() {
+  try { return !!localStorage.getItem(CLAVE_GUARDADO); } catch (e) { return false; }
+}
+
+/* =========================================================
+   11b. TEMPORADAS — la primera noche deja rastro para la segunda
+   ========================================================= */
+function guardarTemporada(final) {
+  try {
+    localStorage.setItem(CLAVE_TEMPORADA, JSON.stringify({
+      final,                                   // 'encendido' | 'apagado' | 'bajada'
+      nombres: { A: S.jugadores.A.nombre, B: S.jugadores.B.nombre },
+      pistas: S.pistas.slice(0, 12),           // resumen de lo que averiguaron
+      nieblaFinal: S.niebla,
+      fecha: new Date().toISOString()
+    }));
+  } catch (e) {}
+}
+
+function leerTemporada() {
+  try {
+    const raw = localStorage.getItem(CLAVE_TEMPORADA);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.final || !d.nombres || !d.nombres.A || !d.nombres.B) return null;
+    return d;
+  } catch (e) { return null; }
+}
+
+function borrarTemporada() {
+  try { localStorage.removeItem(CLAVE_TEMPORADA); } catch (e) {}
+}
+
+function empezarSegundaNoche() {
+  const temp = leerTemporada();
+  S = estadoInicial();
+  S.noche = 2;
+  S.finalPrevio = temp ? temp.final : 'encendido';
+  S.escena = 'n2_inicio';
+  S.jugadores.A.nombre = temp ? temp.nombres.A : 'Periodista';
+  S.jugadores.B.nombre = temp ? temp.nombres.B : 'Mecánico';
+  S.modo = 'local';
+  if (temp && temp.pistas) {
+    // el recuerdo de la primera noche: dos pistas resumen, no se duplica todo
+    S.pistas.push('Hace un año: ' + (temp.final === 'apagado'
+      ? 'rompisteis la lámpara de Aurelio y apagasteis el faro para siempre.'
+      : temp.final === 'encendido'
+        ? 'escribisteis los nombres y el faro quedó encendido, contando.'
+        : 'bajasteis a San Telmo y la niebla cerró la escalera tras de vosotros.'));
+  }
+  empezarJuego();
+}
+
+/* =========================================================
+   12. PANTALLAS E INTERFAZ
+   ========================================================= */
+function mostrarPantalla(id) {
+  ['pantalla-titulo', 'pantalla-modo', 'pantalla-roles', 'pantalla-rol-online', 'pantalla-juego'].forEach((p) =>
+    $(p).classList.toggle('oculta', p !== id)
+  );
+  const enJuego = id === 'pantalla-juego';
+  $('btn-celular').classList.toggle('oculta', !enJuego);
+}
+
+function empezarJuego() {
+  mostrarPantalla('pantalla-juego');
+  Sonido.iniciar();
+  render();
+}
+
+function nombresListos() {
+  return $('nombre-a').value.trim() !== '' && $('nombre-b').value.trim() !== '';
+}
+
+function validarEntrada() {
+  $('btn-entrar').disabled = !nombresListos();
+}
+
+['nombre-a', 'nombre-b'].forEach((id) => {
+  $(id).addEventListener('input', validarEntrada);
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); }
+  });
+});
+
+['tarj-a', 'tarj-b'].forEach((id) => {
+  $(id).addEventListener('click', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    $(id).setAttribute('aria-pressed', 'true');
+  });
+});
+
+$('btn-entrar').addEventListener('click', () => {
+  if (!nombresListos()) return;
+  S = estadoInicial();
+  S.jugadores.A.nombre = $('nombre-a').value.trim();
+  S.jugadores.B.nombre = $('nombre-b').value.trim();
+  S.modo = 'local';
+  empezarJuego();
+});
+
+/* --- Modo de juego --- */
+$('modo-local').addEventListener('click', () => {
+  mostrarPantalla('pantalla-roles');
+  validarEntrada();
+  setTimeout(() => ($('nombre-a').value ? $('nombre-b') : $('nombre-a')).focus(), 50);
+});
+
+$('modo-online').addEventListener('click', () => mostrarPantalla('pantalla-rol-online'));
+
+$('btn-modo-volver').addEventListener('click', () => mostrarPantalla('pantalla-titulo'));
+$('btn-roles-volver').addEventListener('click', () => mostrarPantalla('pantalla-modo'));
+$('btn-onl-volver').addEventListener('click', () => {
+  Red.cerrar();
+  mostrarPantalla('pantalla-modo');
+});
+
+/* --- Conexión online --- */
+$('onl-crear').addEventListener('click', async () => {
+  const nom = $('onl-nombre-a').value.trim();
+  if (!nom) { $('con-estado-a').textContent = 'Escribe tu nombre primero.'; return; }
+  $('con-estado-a').classList.remove('mal');
+  $('con-estado-a').textContent = 'Generando código…';
+  try {
+    await Red.crearSala();
+    $('aceptar-resp-caja').classList.remove('oculta');
+  } catch (e) {
+    $('con-estado-a').textContent = 'Error al crear la sala: ' + e.message;
+    $('con-estado-a').classList.add('mal');
+  }
+});
+
+/* --- Reintento de conexión (Tarea 0) --- */
+function mostrarReintento(txt) {
+  $('reintentar-txt').textContent = txt || 'La conexión falló. Hace falta una sala nueva.';
+  $('reintentar-caja').classList.remove('oculta');
+}
+
+$('btn-reintentar').addEventListener('click', () => {
+  // Cerrar TODO y empezar de cero: la oferta y la respuesta viejas ya no sirven.
+  Red.cerrar();
+  $('salida-codigo').value = '';
+  $('salida-resp').value = '';
+  $('salida-resp').classList.add('oculta');
+  $('entrada-resp').value = '';
+  $('entrada-codigo').value = '';
+  $('aceptar-resp-caja').classList.add('oculta');
+  $('reintentar-caja').classList.add('oculta');
+  $('con-estado-a').textContent = 'Sin sala.';
+  $('con-estado-a').classList.remove('mal');
+  $('con-estado-b').textContent = 'Sin conectar.';
+  $('con-estado-b').classList.remove('mal');
+  $('onl-aceptar-resp').disabled = false;
+  const nom = $('onl-nombre-a').value.trim();
+  if (nom) {
+    $('onl-crear').click(); // regenera la sala con este nombre en un clic
+  } else {
+    mostrarReintento('Escribí tu nombre en el panel 1 y pulsá «Crear sala y generar código».');
+  }
+});
+
+$('onl-aceptar-resp').addEventListener('click', async () => {
+  const cod = $('entrada-resp').value.trim();
+  if (!cod) { $('con-estado-a').textContent = 'Pega el código de respuesta.'; return; }
+  $('con-estado-a').classList.remove('mal');
+  $('con-estado-a').textContent = 'Comprobando la respuesta…';
+  try {
+    await Red.aceptarRespuesta(cod);
+  } catch (e) {
+    let msg = e.message || '';
+    $('con-estado-a').textContent = 'Código de respuesta inválido: ' + msg;
+    $('con-estado-a').classList.add('mal');
+    // Si la sala quedó en stable, guiar hacia el reintento completo
+    if (msg.indexOf('ya usó su respuesta') !== -1 || msg.indexOf('estado intermedio') !== -1) {
+      mostrarReintento('Esta sala ya usó su respuesta. Cerradla y generad los códigos otra vez.');
+    }
+  }
+});
+
+$('onl-unirse').addEventListener('click', async () => {
+  const nom = $('onl-nombre-b').value.trim();
+  const cod = $('entrada-codigo').value.trim();
+  if (!nom) { $('con-estado-b').textContent = 'Escribe tu nombre primero.'; return; }
+  if (!cod) { $('con-estado-b').textContent = 'Pega el código de invitación.'; return; }
+  $('con-estado-b').classList.remove('mal');
+  try {
+    await Red.unirse(cod);
+  } catch (e) {
+    $('con-estado-b').textContent = 'Código inválido: ' + e.message;
+    $('con-estado-b').classList.add('mal');
+  }
+});
+
+/* --- Título --- */
+$('btn-empezar').addEventListener('click', () => mostrarPantalla('pantalla-modo'));
+
+$('btn-continuar').addEventListener('click', () => {
+  if (cargar()) empezarJuego();
+});
+
+/* --- Juego --- */
+$('btn-pasar-turno').addEventListener('click', alternarTurno);
+$('btn-guardar').addEventListener('click', guardar);
+$('btn-cargar').addEventListener('click', () => { if (cargar()) render(); });
+
+$('btn-reiniciar').addEventListener('click', () => {
+  if (!confirm('¿Reiniciar la partida? Se perderá el progreso no guardado.')) return;
+  cerrarPartida();
+});
+
+/* --- Teléfono --- */
+$('btn-celular').addEventListener('click', () => {
+  $('overlay-celular').classList.remove('oculta');
+  chatAbierto = null;
+  renderContactos();
+  Sonido.iniciar();
+});
+
+$('btn-telefono-lateral').addEventListener('click', () => $('btn-celular').click());
+
+$('cel-atras').addEventListener('click', cerrarChat);
+
+$('overlay-celular').addEventListener('click', (e) => {
+  if (e.target === $('overlay-celular')) $('overlay-celular').classList.add('oculta');
+});
+
+$('cel-enviar').addEventListener('click', enviarMensaje);
+$('cel-msg-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); enviarMensaje(); }
+});
+
+/* --- Ajustes IA --- */
+function abrirAjustes() {
+  IA.cargar();
+  $('ia-clave').value = IA.clave || '';
+  $('ia-modelo').value = IA.modelo;
+  $('overlay-ajustes').classList.remove('oculta');
+}
+
+$('btn-ajustes-ia').addEventListener('click', abrirAjustes);
+$('btn-ia-probar').addEventListener('click', async () => {
+  IA.clave = $('ia-clave').value.trim() || null;
+  IA.modelo = $('ia-modelo').value;
+  const est = $('ia-estado');
+  est.textContent = 'Probando…';
+  est.classList.remove('mal');
+  const r = await IA.probar();
+  est.textContent = r.msg;
+  if (!r.ok) est.classList.add('mal');
+});
+
+$('btn-ia-guardar').addEventListener('click', () => {
+  IA.clave = $('ia-clave').value.trim() || null;
+  IA.modelo = $('ia-modelo').value;
+  IA.guardar();
+  $('overlay-ajustes').classList.add('oculta');
+});
+
+/* --- Partidas antiguas --- */
+try {
+  if (CLAVES_ANTIGUAS.some((c) => localStorage.getItem(c))) {
+    $('aviso-viejo').classList.remove('oculta');
+  }
+} catch (e) {}
+
+$('btn-borrar-viejo').addEventListener('click', () => {
+  CLAVES_ANTIGUAS.forEach((c) => { try { localStorage.removeItem(c); } catch (e) {} });
+  $('aviso-viejo').classList.add('oculta');
+});
+
+/* --- Sonido: activar con el primer gesto --- */
+document.addEventListener('pointerdown', function activarAudio() {
+  Sonido.iniciar();
+}, { once: false });
+
+/* --- Sonido de teclas (Tarea 2) --- */
+function alternarTeclas() {
+  const on = Sonido.toggleTeclas();
+  $('btn-teclas').textContent = on ? 'Teclas: sí' : 'Teclas: no';
+  Sonido.tic();
+}
+$('btn-teclas').addEventListener('click', alternarTeclas);
+
+/* --- Atajos de teclado: M silencio de teclas --- */
+document.addEventListener('keydown', (e) => {
+  if ($('pantalla-juego').classList.contains('oculta')) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return; // no interceptar mientras escribe
+  if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    alternarTeclas();
+  }
+});
+
+/* --- Segunda noche (Tarea 3) --- */
+$('btn-noche2').addEventListener('click', () => {
+  const temp = leerTemporada();
+  if (!temp) return;
+  if (!confirm('¿Empezar la segunda noche? Se usará el final de vuestra primera partida (' +
+    (temp.final === 'apagado' ? 'EL SILENCIO' : temp.final === 'encendido' ? 'LA LUZ QUE CUENTA' : 'la bajada') +
+    ').')) return;
+  empezarSegundaNoche();
+});
+
+/* --- Estado inicial --- */
+IA.cargar();
+if (!hayPartida()) $('btn-continuar').disabled = true;
+// ¿Hay una primera noche terminada? Ofrecer la continuación
+if (leerTemporada()) $('btn-noche2').style.display = '';
+</script>
+</body>
+</html>
