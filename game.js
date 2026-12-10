@@ -1,5 +1,6 @@
 import { CLASSES, DICE, diceEffect, CONSUMABLES, ENEMIES, MAPS, ACADEMY_LEVEL, ARENA_LEVEL, SUBCLASS_LEVEL, MAX_LEVEL, xpForLevel } from "./world.js";
 import { narrate, summarize } from "./ai.js";
+import { drawMap, drawBattle } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
 const SLOTS_KEY = "roleaiword.slots";
@@ -7,8 +8,17 @@ const SETTINGS_KEY = "roleaiword.settings";
 const LEGACY_KEY = "roleaiword.legacy";
 const DAY_KEY = "roleaiword.lastDay";
 
-let game = null;     // partida activa
+// Props decorativos por mapa (posición en tiles).
+const PROPS = {
+  ciudad: [{ sprite: "tree", x: 2, y: 2 }, { sprite: "tree", x: 16, y: 3 }, { sprite: "chest", x: 9, y: 9 }],
+  bosque: [{ sprite: "tree", x: 3, y: 4 }, { sprite: "tree", x: 14, y: 8 }, { sprite: "tree", x: 9, y: 2 }],
+  mina: [{ sprite: "wall", x: 5, y: 5 }, { sprite: "wall", x: 13, y: 9 }],
+  templo: [{ sprite: "wall", x: 4, y: 3 }, { sprite: "wall", x: 15, y: 10 }, { sprite: "chest", x: 10, y: 6 }],
+};
+
+let game = null;
 let slotIndex = null;
+let battleFlash = null;
 
 // ================= Pantallas =================
 function show(id) {
@@ -33,8 +43,7 @@ function settings() {
 function renderSlots() {
   const box = $("slots");
   box.innerHTML = "";
-  const slots = readSlots();
-  slots.forEach((s, i) => {
+  readSlots().forEach((s, i) => {
     const row = document.createElement("div");
     row.className = "slot";
     const info = document.createElement("div");
@@ -73,16 +82,15 @@ $("btnCreate").onclick = () => {
   const name = $("cName").value.trim() || "Viajero";
   const cls = $("cClass").value;
   const base = CLASSES[cls].base;
-  const seed = Math.floor(Math.random() * 1e9); // mundo distinto en cada partida
   game = {
     name, cls, subclass: null, level: 1, xp: 0,
     stats: { ...base, vitMax: base.vit, manaMax: base.int * 10, enMax: base.ene },
     hp: base.vit, mana: base.int * 10, energy: base.ene,
-    map: "ciudad", turn: 1, seed,
-    flags: {}, inventory: { pocion_menor: 2, elixir_energia: 1 }, cooldowns: {},
-    dice: { ambar: 1 }, diceUsedDay: null,
-    summary: "", recent: [], pendingSub: false, combat: null, alive: true,
-    lastMessage: "",
+    map: "ciudad", turn: 1, seed: Math.floor(Math.random() * 1e9),
+    pos: { x: 9, y: 11 },
+    flags: {}, inventory: { pocion_menor: 2, elixir_energia: 1 },
+    dice: { ambar: 1 }, diceUsedDay: null, diceDoneToday: false,
+    summary: "", recent: [], combat: null, alive: true,
   };
   saveSlot(false);
   enterGame();
@@ -102,8 +110,8 @@ function enterGame() {
   show("screenGame");
   checkDayAndCurse();
   renderHud();
-  if (game.combat) renderCombat();
-  else startScene(false);
+  if (game.combat) { renderCombat(); }
+  else { drawWorld(); startScene(false); }
 }
 
 $("btnSave").onclick = () => saveSlot(true);
@@ -137,7 +145,48 @@ function renderHud() {
     <div>${MAPS[game.map].name} · turno ${game.turn}</div>`;
 }
 
-// Escena: la narración viene de Gemini si hay clave; si no, de textos locales.
+// ================= Mundo (exploración con botones) =================
+function drawWorld() {
+  const canvas = $("world");
+  $("world").hidden = false;
+  $("combat").hidden = true;
+  drawMap(canvas, game.map, game.pos, PROPS[game.map] || []);
+}
+
+const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+for (const dir of Object.keys(MOVES)) {
+  $(dir).onclick = () => move(dir);
+}
+$("act").onclick = () => interact();
+
+function move(dir) {
+  if (game.combat) return;
+  const [dx, dy] = MOVES[dir];
+  const nx = game.pos.x + dx, ny = game.pos.y + dy;
+  const map = { w: 20, h: 15 };
+  const blocked = (PROPS[game.map] || []).some((p) => p.x === nx && p.y === ny && p.sprite !== "chest");
+  if (nx < 1 || ny < 1 || nx >= map.w - 1 || ny >= map.h - 1 || blocked) return;
+  game.pos = { x: nx, y: ny };
+  // Al caminar hay una probabilidad de encuentro, como en los RPG clásicos.
+  if (Math.random() < 0.12) return startCombat();
+  drawWorld();
+  saveSlot(false);
+}
+
+function interact() {
+  if (game.combat) return;
+  const chest = (PROPS[game.map] || []).find((p) => p.sprite === "chest" && Math.abs(p.x - game.pos.x) + Math.abs(p.y - game.pos.y) <= 1);
+  if (chest) {
+    game.inventory.pocion_menor = (game.inventory.pocion_menor || 0) + 1;
+    setLog("Encuentras una poción en un cofre.");
+    PROPS[game.map] = PROPS[game.map].filter((p) => p !== chest);
+    saveSlot(false);
+    return drawWorld();
+  }
+  setLog("No hay nada aquí. Quizá en otra parte.");
+}
+
+// ================= Narración =================
 async function startScene(fromCombat) {
   const s = settings();
   const instr = fromCombat
@@ -145,37 +194,30 @@ async function startScene(fromCombat) {
     : `Escena nueva en ${MAPS[game.map].name}. Da un giro inesperado y ofrece decisiones.`;
   $("scene").textContent = "…";
   $("choices").innerHTML = "";
-  const local = localScene();
   const ai = await narrate({
     apiKey: s.apiKey, model: s.model || "gemini-2.5-flash-lite",
     summary: game.summary || "Inicio de la aventura.",
     recent: game.recent.slice(-3).join(" | ") || "ninguno",
     instruction: instr,
   });
-  const scene = ai || local;
+  const scene = ai || localScene();
   $("scene").textContent = scene.text;
   renderChoices(scene.choices);
   if (!ai) setLog("Narración local (añade tu clave de Gemini en Ajustes para historias generadas).");
 }
 
-// Textos locales: se usan sin clave. Cambian con la semilla y el mapa.
 function localScene() {
   const rnd = seeded(game.seed + game.turn);
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-  const map = MAPS[game.map];
   const events = [
-    `Un mercader te ofrece un mapa "totalmente real" por tres monedas. Parece sospechoso.`,
-    `Un perro con sombrero te sigue desde hace dos calles y finge no conocerte.`,
-    `Escuchas una discusión sobre un dragón que, según dicen, se mudó a un sótano.`,
-    `Una estatua te guiña el ojo. Tú decides si fingir que no lo has visto.`,
+    "Un mercader te ofrece un mapa \"totalmente real\" por tres monedas. Parece sospechoso.",
+    "Un perro con sombrero te sigue desde hace dos calles y finge no conocerte.",
+    "Escuchas una discusión sobre un dragón que, según dicen, se mudó a un sótano.",
+    "Una estatua te guiña el ojo. Tú decides si fingir que no lo has visto.",
   ];
   return {
-    text: `${map.desc}\n\n${pick(events)}`,
-    choices: [
-      "Investigar con cuidado.",
-      "Ignorarlo y seguir tu camino.",
-      "Buscar pelea con lo primero que se mueva.",
-    ],
+    text: `${MAPS[game.map].desc}\n\n${pick(events)}`,
+    choices: ["Investigar con cuidado.", "Ignorarlo y seguir tu camino.", "Buscar pelea con lo primero que se mueva."],
   };
 }
 
@@ -196,51 +238,39 @@ function renderChoices(choices) {
     if (t && t.trim()) resolveChoice(-1, t.trim().slice(0, 200));
   };
   box.append(free);
-  // Acciones fijas del juego (combate, dado, ciudad, academia, arena).
-  box.append(...gameActions());
-}
-
-function gameActions() {
-  const out = [];
-  const add = (text, fn, cls = "ghost") => {
-    const b = document.createElement("button");
-    b.className = cls;
-    b.textContent = text;
-    b.onclick = fn;
-    out.push(b);
-  };
-  add("Buscar combate", () => startCombat(), "primary");
-  if (game.dice && Object.keys(game.dice).length && !game.diceDoneToday) {
-    add("Lanzar dado de magia (1 vez al día)", () => rollDice());
+  if (game.dice && !game.diceDoneToday) {
+    addChoice(box, "Lanzar dado de magia (1 vez al día)", () => rollDice());
   }
-  if (game.level >= ACADEMY_LEVEL) add("Ir a la Academia (mejorar una habilidad al día)", () => setLog("La Academia abrirá su aula en la siguiente versión."));
-  if (game.level >= ARENA_LEVEL) add("Entrar a la Arena (oro necesario)", () => setLog("La Arena llegará en la siguiente versión."));
-  if (game.level >= SUBCLASS_LEVEL && !game.subclass) add("Elegir subclase", () => chooseSubclass());
-  if (game.map !== "ciudad") add("Volver a la ciudad", () => { game.map = "ciudad"; startScene(false); });
+  if (game.level >= SUBCLASS_LEVEL && !game.subclass) addChoice(box, "Elegir subclase", chooseSubclass);
+  if (game.map !== "ciudad") addChoice(box, "Volver a la ciudad", () => { game.map = "ciudad"; game.pos = { x: 9, y: 11 }; drawWorld(); startScene(false); });
   for (const k of Object.keys(game.inventory)) {
-    if (game.inventory[k] > 0 && CONSUMABLES[k]) {
-      add(`Usar ${CONSUMABLES[k].name} (${game.inventory[k]})`, () => useItem(k));
-    }
+    if (game.inventory[k] > 0 && CONSUMABLES[k]) addChoice(box, `Usar ${CONSUMABLES[k].name} (${game.inventory[k]})`, () => useItem(k));
   }
-  return out;
 }
 
-// Decisión narrativa: cambia banderas y, de vez en cuando, lleva a combate.
+function addChoice(box, text, fn) {
+  const b = document.createElement("button");
+  b.className = "ghost";
+  b.textContent = text;
+  b.onclick = fn;
+  box.append(b);
+}
+
 function resolveChoice(idx, text) {
   game.turn += 1;
   const r = seeded(game.seed + game.turn * 7)();
   game.recent.push(`Turno ${game.turn}: ${text}`);
   if (game.recent.length > 4) game.recent.shift();
   game.flags[`choice_${game.turn}`] = idx;
-
-  // Consecuencias de código (la IA no decide resultados).
   if (r < 0.2) {
     game.map = game.map === "ciudad" ? "bosque" : game.map === "bosque" ? "mina" : game.map === "mina" ? "templo" : "ciudad";
+    game.pos = { x: 9, y: 11 };
   }
   if (r > 0.75) { game.xp += Math.round(20 * xpMultiplier()); checkLevel(); }
-  if (game.turn % 4 === 0) { game.summary = game.summary.slice(-600); updateSummary(); }
+  if (game.turn % 4 === 0) updateSummary();
   saveSlot(false);
   renderHud();
+  drawWorld();
   startScene(false);
 }
 
@@ -272,31 +302,53 @@ function rollDice() {
   if (game.combat) renderCombat();
 }
 
-// ================= Combate por turnos =================
+// ================= Combate =================
 function startCombat() {
   const pool = ENEMIES.filter((e) => e.level <= Math.ceil(game.level / 3) + 1);
   const e = pool[Math.floor(Math.random() * pool.length)];
-  game.combat = { enemy: { ...e, maxHp: e.hp }, turnDone: false };
+  game.combat = { enemy: { ...e, maxHp: e.hp, sprite: e.id === "golem" ? "boss" : e.id === "bandido" ? "wolf" : "slime" }, shield: 0 };
   saveSlot(false);
   renderCombat();
 }
 
 function renderCombat() {
   const c = game.combat;
-  const box = $("combat");
-  box.hidden = false;
+  $("world").hidden = true;
+  $("combat").hidden = false;
   $("choices").innerHTML = "";
-  $("scene").textContent = `¡${c.enemy.name} aparece! (vida ${Math.max(0, c.enemy.hp)}/${c.enemy.maxHp})`;
-  box.innerHTML = `<div class="row" id="combatBtns"></div>`;
-  const row = box.querySelector("#combatBtns");
+  $("scene").textContent = `¡${c.enemy.name} aparece!`;
+  const row = $("combatBtns");
+  row.innerHTML = "";
   const btn = (text, fn, cls = "ghost") => { const b = document.createElement("button"); b.className = cls; b.textContent = text; b.onclick = fn; row.append(b); };
-  const skills = CLASSES[game.cls].skills;
   btn("Atacar", () => playerAct("attack"), "primary");
-  skills.forEach((sk) => btn(`${sk.name} (${sk.cost} energía)`, () => playerAct("skill", sk)));
+  CLASSES[game.cls].skills.forEach((sk) => btn(`${sk.name} (${sk.cost})`, () => playerAct("skill", sk)));
   btn("Defender", () => playerAct("defend"));
-  if (game.inventory.pocion_menor > 0) btn("Poción (1 turno)", () => playerAct("item", "pocion_menor"));
+  if (game.inventory.pocion_menor > 0) btn("Poción", () => playerAct("item", "pocion_menor"));
   btn("Huir", () => playerAct("flee"), "danger");
+  drawCombatCanvas();
   renderHud();
+}
+
+function drawCombatCanvas(flash) {
+  const c = game.combat;
+  drawBattle(
+    $("battle"),
+    { hp: game.hp, max: game.stats.vitMax },
+    { name: c.enemy.name, hp: c.enemy.hp, max: c.enemy.maxHp, sprite: c.enemy.sprite },
+    flash || battleFlash,
+  );
+  battleFlash = null;
+}
+
+function flashBattle(color) {
+  let a = 0.6;
+  const step = () => {
+    drawCombatCanvas({ color, alpha: a });
+    a -= 0.1;
+    if (a > 0) requestAnimationFrame(step);
+    else drawCombatCanvas();
+  };
+  requestAnimationFrame(step);
 }
 
 function playerAct(kind, arg) {
@@ -307,26 +359,28 @@ function playerAct(kind, arg) {
     const dmg = Math.round(s.esg * 2 + Math.random() * 6 + s.fue);
     c.enemy.hp -= dmg;
     msg = `Atacas por ${dmg}.`;
+    flashBattle("#ffffff");
   }
   if (kind === "skill") {
     if (game.energy < arg.cost) return setLog("No tienes energía suficiente.");
     game.energy -= arg.cost;
-    if (arg.heal) { game.hp = Math.min(s.vitMax, game.hp + arg.heal); msg = `${arg.name}: recuperas ${arg.heal} de vida.`; }
-    if (arg.shield) { game.combat.shield = arg.shield; msg = `${arg.name}: barrera de ${arg.shield}.`; }
-    if (arg.power) { const d = Math.round(arg.power * (s.esg + s.mag + s.fue) + Math.random() * 5); c.enemy.hp -= d; msg = `${arg.name} por ${d}.`; }
+    if (arg.heal) { game.hp = Math.min(s.vitMax, game.hp + arg.heal); msg = `${arg.name}: +${arg.heal} de vida.`; flashBattle("#5ac98a"); }
+    if (arg.shield) { c.shield = arg.shield; msg = `${arg.name}: barrera de ${arg.shield}.`; }
+    if (arg.power) { const d = Math.round(arg.power * (s.esg + s.mag + s.fue) + Math.random() * 5); c.enemy.hp -= d; msg = `${arg.name} por ${d}.`; flashBattle("#e0b95a"); }
   }
-  if (kind === "defend") { game.combat.shield = Math.round(s.dur * 1.5); msg = "Te cubres con tu escudo."; }
+  if (kind === "defend") { c.shield = Math.round(s.dur * 1.5); msg = "Te cubres con tu escudo."; }
   if (kind === "item") {
     const it = CONSUMABLES[arg];
     game.inventory[arg] -= 1;
     game.hp = Math.min(s.vitMax, game.hp + it.heal);
     msg = `${it.name}: +${it.heal} de vida.`;
+    flashBattle("#6aa8e0");
   }
   if (kind === "flee") {
-    if (Math.random() < 0.5) { game.combat = null; saveSlot(false); return startScene(true); }
+    if (Math.random() < 0.5) { game.combat = null; saveSlot(false); drawWorld(); return startScene(true); }
     msg = "No logras huir.";
   }
-  if (c.enemy.hp <= 0) return endCombat(true, msg);
+  if (c.enemy.hp <= 0) return endCombat(msg);
   enemyAct(msg);
 }
 
@@ -335,14 +389,13 @@ function enemyAct(prefix) {
   let dmg = Math.max(1, c.enemy.atk - Math.round(game.stats.dur / 4));
   if (c.shield) { const absorbed = Math.min(c.shield, dmg); dmg -= absorbed; c.shield = 0; }
   game.hp -= dmg;
-  const msg = `${prefix} ${c.enemy.name} te golpea por ${dmg}.`;
-  setLog(msg);
+  setLog(`${prefix} ${c.enemy.name} te golpea por ${dmg}.`);
   if (game.hp <= 0) return die();
   saveSlot(false);
   renderCombat();
 }
 
-function endCombat(won, msg) {
+function endCombat(msg) {
   const c = game.combat;
   game.combat = null;
   const gain = Math.round(c.enemy.maxHp * 0.6 * xpMultiplier());
@@ -351,6 +404,7 @@ function endCombat(won, msg) {
   checkLevel();
   saveSlot(false);
   setLog(`${msg} ¡Victoria! +${gain} XP.`);
+  drawWorld();
   startScene(true);
 }
 
