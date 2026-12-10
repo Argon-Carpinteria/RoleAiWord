@@ -600,6 +600,18 @@
   .cursor-escritura{ animation:cursorParpadea .8s steps(1) infinite; }
   @keyframes cursorParpadea{ 50%{ opacity:0; } }
 
+  /* Karaoke de la voz: palabras apagadas que la voz va encendiendo */
+  .pal-voz{
+    transition:opacity .18s ease, color .18s ease, text-shadow .18s ease;
+  }
+  .pal-voz.apagada{
+    opacity:.06;
+  }
+  .pal-voz:not(.apagada){
+    opacity:1;
+    text-shadow:0 0 10px rgba(127,212,255,.14);
+  }
+
   #pista-saltar{
     margin:-1.6rem 0 1.6rem;
     font-family:system-ui,sans-serif;
@@ -1533,74 +1545,144 @@ const Sonido = {
     } catch (e) {}
   },
 
-  /* --- Narrador tétrico (SpeechSynthesis) ---
-     Voz grave y lenta que lee la historia. Se eligió eliminar el sonido
-     de máquina de escribir: la voz del narrador ocupa ese lugar. */
+  /* --- Narrador: voz real pregrabada (voz/<hash>.ogg) --- */
   narrar(txt) {
-    Narrador.narrar(txt);
+    Locutor.reproducir(txt);
   },
 
   toggle() {
     this.activo = !this.activo;
     if (this.master) this.master.gain.value = this.activo ? 0.9 : 0;
-    if (!this.activo) Narrador.detener();
+    if (!this.activo) Locutor.detener();
     return this.activo;
   }
 };
 
 /* =========================================================
-   2b. NARRADOR — voz grave y tétrica (SpeechSynthesis)
-   Lee en voz alta el texto de cada escena: pitch muy bajo, ritmo
-   lento y, si el sistema la tiene, una voz varonil en español.
-   Se calla al saltar la escritura, al cambiar de escena y con el
-   botón "Voz" (tecla V).
+   2b. LOCUTOR — voz real de hombre español, tétrica
+   ---------------------------------------------------------
+   Cada escena tiene su audio pregrabado (voz/<hash>.ogg,
+   locutado con una voz neural masculina española y
+   procesado: tono grave + eco de sala grande). El manifiesto
+   voz/manifiesto.json trae, para cada texto, el instante
+   exacto en que se pronuncia cada palabra; el texto de la
+   escena se pinta palabra a palabra sincronizado con el
+   audio (karaoke): las letras aparecen A LA PAR de la voz.
+   Si el audio no puede descargarse (sin red o hash ausente),
+   cae al typewriter silencioso: el juego nunca se queda mudo.
    ========================================================= */
-const Narrador = {
-  activo: true,        // lectura en voz alta (persistida)
-  vozElegida: null,    // voz del sistema que mejor encaja
+const Locutor = {
+  activo: true,             // ¿se escucha la voz?
+  manifiesto: null,         // hash → {texto, palabras:[{pal,ini,fin}]}
+  audio: null,              // <audio> único reutilizado
+  cache: new Map(),         // hash → AudioTools ya decodificado
+  _raf: 0,                  // bucle requestAnimationFrame del karaoke
+  _token: 0,                // evita carreras entre escenas
+  _pintadas: -1,            // nº de palabras ya visibles
 
-  _elegirVoz() {
-    if (this.vozElegida !== null) return this.vozElegida;
-    if (!('speechSynthesis' in window)) return null;
-    const voces = window.speechSynthesis.getVoices();
-    if (!voces.length) return null;
-    // Preferencia: española → masculina por nombre → cualquiera de es
-    const puntu = [
-      (v) => /es[-_]/i.test(v.lang) && /male|jorge|diego|carlos|juan|pablo|alvaro|arnau/i.test(v.name),
-      (v) => /es[-_]/i.test(v.lang) && !/female|helena|laura|paulina|luciana|monica|sabina/i.test(v.name),
-      (v) => /es[-_]/i.test(v.lang),
-      (v) => /^es/i.test(v.lang)
-    ];
-    for (const punt of puntu) {
-      const v = voces.find(punt);
-      if (v) { this.vozElegida = v; return v; }
+  fnv1a(str) {              // MISMO hash FNV-1a que el generador
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h * 0x01000193) >>> 0;
     }
-    return null;
+    return h.toString(16).padStart(8, '0');
   },
 
-  narrar(txt) {
-    if (!this.activo) return;
-    if (!('speechSynthesis' in window)) return;
+  _elAudio() {
+    if (!this.audio) {
+      this.audio = new Audio();
+      this.audio.preload = 'auto';
+      this.audio.addEventListener('ended', () => this._fin());
+    }
+    return this.audio;
+  },
+
+  async cargarManifiesto() {
+    if (this.manifiesto !== null) return;
     try {
-      window.speechSynthesis.cancel();   // corta la lectura anterior
-      const limpio = String(txt || '')
-        .replace(/\s*\n\s*/g, ' ')      // saltos de línea → pausa
-        .replace(/\s{2,}/g, ' ')
-        .trim();
-      if (!limpio) return;
-      const frase = new SpeechSynthesisUtterance(limpio);
-      frase.lang = 'es-ES';
-      frase.rate = 0.82;   // lenta, de ritual
-      frase.pitch = 0.55;  // lo más grave que aceptan los sintetizadores
-      frase.volume = 1;
-      const voz = this._elegirVoz();
-      if (voz) frase.voice = voz;
-      window.speechSynthesis.speak(frase);
-    } catch (e) {}
+      const r = await fetch('voz/manifiesto.json');
+      this.manifiesto = r.ok ? await r.json() : {};
+    } catch (e) { this.manifiesto = {}; }
+  },
+
+  async _conseguir(hash) {
+    // devuelve {audio, palabras} o null si no se puede
+    await this.cargarManifiesto();
+    const dato = this.manifiesto[hash];
+    if (!dato || !dato.palabras) return null;
+    if (this.cache.has(hash)) return this.cache.get(hash);
+    try {
+      const r = await fetch('voz/' + hash + '.ogg');
+      if (!r.ok) return null;
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      a.preload = 'auto';
+      const listo = new Promise((res) => {
+        a.addEventListener('canplaythrough', res, { once: true });
+        a.addEventListener('error', res, { once: true });
+        setTimeout(res, 4000);   // red lenta: no bloquear el juego
+      });
+      this.cache.set(hash, { url, audio: a, palabras: dato.palabras });
+      await listo;
+      return this.cache.get(hash);
+    } catch (e) { return null; }
+  },
+
+  /* Reproduce el audio del texto y sincroniza las palabras.
+     El parámetro pinta(el, hastaN) es la función que el motor de
+     escritura pasa para ir haciendo visibles las palabras. */
+  async reproducir(txt, pinta) {
+    this.detener();
+    if (!this.activo || !txt) return null;
+    const mi = ++this._token;
+    const hash = this.fnv1a(txt);
+    const cli = await this._conseguir(hash);
+    if (mi !== this._token) return null;    // llegó otra escena
+    if (!cli) return null;                  // fallback: typewriter
+    const a = this._elAudio();
+    a.src = cli.url;
+    a.currentTime = 0;
+    this._pintadas = -1;
+    try { await a.play(); } catch (e) { return null; }
+    if (pinta) this._karaoke(pinta, a, cli.palabras, mi);
+    return true;
+  },
+
+  _karaoke(pinta, a, palabras, mi) {
+    cancelAnimationFrame(this._raf);
+    const paso = () => {
+      if (mi !== this._token) return;       // escena nueva: se va
+      const t = a.currentTime;
+      // nº de palabras que ya deberían ser visibles
+      let n = 0;
+      for (const p of palabras) {
+        if (t >= p.ini - 0.06) n++; else break;
+      }
+      if (n !== this._pintadas) {
+        this._pintadas = n;
+        pinta(n);
+      }
+      if (!a.ended && !a.paused) this._raf = requestAnimationFrame(paso);
+    };
+    paso();
+  },
+
+  _fin() {
+    // al acabar la voz no hace falta nada: el texto quedó pintado
+    cancelAnimationFrame(this._raf);
   },
 
   detener() {
-    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    this._token++;
+    cancelAnimationFrame(this._raf);
+    if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+  },
+
+  saltar(txt) {
+    // el jugador tocó el texto: completa la narración de golpe
+    if (this.audio && !this.audio.paused) this.detener();
   },
 
   toggle() {
@@ -1609,12 +1691,6 @@ const Narrador = {
     return this.activo;
   }
 };
-
-/* Las voces del sistema cargan aparte y a destiempo: refrescar la
-   elegida cuando por fin lleguen. */
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => { Narrador.vozElegida = null; };
-}
 
 /* =========================================================
    3. EFECTOS VISUALES (relámpago, susurros, temblor)
@@ -2739,9 +2815,12 @@ function cerrarPartida() {
   $('btn-continuar').disabled = !hayPartida();
 }
 
-/* Typewriter sin sonido de teclas: las letras aparecen despacio
-   (2 caracteres por golpe, pausa extra en la puntuación) mientras el
-   narrador las lee en voz alta. Pulsa el texto para completarlo. */
+/* Escritura sincronizada con la VOZ REAL (karaoke):
+   el texto se parte en spans por palabra; la voz del locutor
+   (voz/<hash>.ogg) hace visibles las palabras justo cuando las
+   pronuncia, así las letras salen A LA PAR que el audio.
+   Sin audio (sin red o hash sin locutar) cae al typewriter
+   lento de siempre. En ambos casos, tocar el texto lo completa. */
 function escribirMaquina(el, txt) {
   const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mi = ++escrituraId;
@@ -2752,37 +2831,86 @@ function escribirMaquina(el, txt) {
   cursor.className = 'cursor-escritura';
   cursor.textContent = '▍';
   el.appendChild(cursor);
-  Narrador.narrar(txt);          // la voz lee la escena entera
+
+  /* — modo karaoke: palabras invisibles que la voz va encendiendo — */
+  const P = { spans: [], visibles: 0 };
+  const partir = () => {
+    // trozos de texto separados por espacios; cada trozo es un span
+    el.textContent = '';
+    const trozos = txt.split(/(\s+)/);   // conserva los espacios
+    trozos.forEach((t) => {
+      if (t === '') return;
+      if (/^\s+$/.test(t)) {
+        el.appendChild(document.createTextNode(t));
+        return;
+      }
+      const s = document.createElement('span');
+      s.className = 'pal-voz';
+      s.textContent = t;
+      el.appendChild(s);
+      P.spans.push(s);
+    });
+    el.appendChild(cursor);
+    P.spans.forEach((s) => s.classList.add('apagada'));
+  };
+  const pintar = (n) => {
+    // muestra las n primeras palabras (la voz acaba de pronunciarlas)
+    for (let i = 0; i < P.spans.length; i++) {
+      P.spans[i].classList.toggle('apagada', i >= n);
+    }
+    if (n >= P.spans.length && escribiendo) {
+      escribiendo = false;
+      $('pista-saltar').classList.add('oculta');
+    }
+  };
+
   if (reduceMov) {
-    // accesibilidad: sin animación → texto instantáneo
+    // accesibilidad: sin animación → texto instantáneo (voz sigue sonando)
+    Locutor.reproducir(txt, null);
     el.textContent = txt;
     escribiendo = false;
     $('pista-saltar').classList.add('oculta');
     return;
   }
-  let i = 0;
-  const paso = () => {
-    if (mi !== escrituraId) return; // llegó una escena nueva
-    if (skipEscritura || i >= txt.length) {
-      el.textContent = txt;
-      escribiendo = false;
-      $('pista-saltar').classList.add('oculta');
-      if (skipEscritura) Narrador.detener(); // texto completado a mano
-      return;
-    }
-    const trozo = txt.slice(i, i + 2);
-    i += 2;
-    el.insertBefore(document.createTextNode(trozo), cursor);
-    // respiración en la puntuación: el texto va más lento y cadencioso
-    const ultimo = trozo[trozo.length - 1];
-    const pausa = /[.,;:…!?—]/.test(ultimo) ? 150 : 34;
-    setTimeout(paso, pausa);
-  };
-  paso();
+
+  partir();
+  // arranca la voz; si hay audio, el karaoke pinta palabra a palabra;
+  // si no (null), se arranca el typewriter lento como respaldo
+  Locutor.reproducir(txt, pintar).then((conVoz) => {
+    if (mi !== escrituraId) return;      // escena nueva mientras cargaba
+    if (conVoz) return;                    // karaoke en marcha
+    let i = 0;                             // — fallback sin audio —
+    const total = P.spans.length;
+    const paso = () => {
+      if (mi !== escrituraId) return;
+      if (skipEscritura || i >= total) {
+        pintar(total);
+        escribiendo = false;
+        $('pista-saltar').classList.add('oculta');
+        return;
+      }
+      // ritmo de respaldo: imita la cadencia de la voz (lenta)
+      const palabra = P.spans[i].textContent;
+      i++;
+      P.spans[i - 1].classList.remove('apagada');
+      const peso = Math.max(palabra.length, 3);
+      const pausa = 120 + peso * 55;      // ~½ s por palabra: ritmo solemne
+      setTimeout(paso, pausa);
+    };
+    paso();
+  });
 }
 
 $('texto').addEventListener('click', () => {
-  if (escribiendo) skipEscritura = true;
+  if (escribiendo) {
+    skipEscritura = true;
+    Locutor.saltar();                      // corta la voz de golpe
+    // pinta todo el texto inmediatamente
+    const el = $('texto');
+    el.querySelectorAll('.pal-voz.apagada').forEach((s) => s.classList.remove('apagada'));
+    escribiendo = false;
+    $('pista-saltar').classList.add('oculta');
+  }
 });
 
 function elegir(op) {
@@ -3805,15 +3933,15 @@ document.addEventListener('pointerdown', function activarAudio() {
   Sonido.iniciar();
 }, { once: false });
 
-/* --- Narrador: voz tétrica que lee la historia --- */
+/* --- Locutor: voz real del narrador (on/off) --- */
 function alternarNarrador() {
-  const on = Narrador.toggle();
+  const on = Locutor.toggle();
   $('btn-narrador').textContent = on ? 'Voz: sí' : 'Voz: no';
   Sonido.tic();
 }
 $('btn-narrador').addEventListener('click', alternarNarrador);
 
-/* --- Atajos de teclado: V calla o enciende al narrador --- */
+/* --- Atajos de teclado: V calla o enciende al locutor --- */
 document.addEventListener('keydown', (e) => {
   if ($('pantalla-juego').classList.contains('oculta')) return;
   const tag = (e.target && e.target.tagName) || '';
