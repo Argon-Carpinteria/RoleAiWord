@@ -41,6 +41,14 @@
 
   .oculta{ display:none !important; }
 
+  /* Accesibilidad: foco visible */
+  .btn:focus-visible,
+  .opcion:focus-visible,
+  input[type="text"]:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
   /* ---------- PANTALLA DE TÍTULO ---------- */
   #pantalla-titulo{
     min-height:100dvh;
@@ -93,6 +101,119 @@
   }
   .btn-fila{ display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
 
+  .aviso-v1{
+    max-width:430px;
+    border:1px solid rgba(255,184,107,.35);
+    background:rgba(255,184,107,.06);
+    border-radius:4px;
+    padding:.95rem 1.15rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.8rem;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .aviso-v1 p{ margin:0 0 .7rem; }
+  .aviso-v1 .btn{ font-family:system-ui,sans-serif; font-size:.75rem; padding:.45rem .8rem; }
+
+  /* ---------- PANTALLA DE ROLES ---------- */
+  #pantalla-roles{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.7rem;
+    padding:2rem;
+    position:relative;
+    z-index:1;
+  }
+  .roles-titulo{
+    margin:0;
+    font-size:clamp(1.25rem,4vw,1.9rem);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#e8f2ff;
+    text-shadow:0 0 22px rgba(127,212,255,.3);
+    text-align:center;
+  }
+  .roles-fila{
+    display:flex;
+    gap:1.2rem;
+    flex-wrap:wrap;
+    justify-content:center;
+    width:100%;
+    max-width:780px;
+  }
+  .tarjeta-rol{
+    flex:1 1 280px;
+    max-width:360px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:1.4rem 1.2rem;
+    background:rgba(13,21,32,.6);
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:.55rem;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .tarjeta-rol:hover{
+    border-color:var(--border);
+  }
+  .tarjeta-a{ border-top:2px solid var(--accent); }
+  .tarjeta-b{ border-top:2px solid var(--accent2); }
+  .rol-tag{
+    margin:0;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.62rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .rol-nombre{ margin:0; font-size:1.35rem; letter-spacing:.05em; }
+  .tarjeta-a .rol-nombre{ color:var(--accent); }
+  .tarjeta-b .rol-nombre{ color:var(--accent2); }
+  .rol-desc{
+    margin:0 0 .4rem;
+    font-size:.86rem;
+    line-height:1.65;
+    color:var(--ink-dim);
+    font-style:italic;
+  }
+  .tarjeta-rol label{
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.68rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  input[type="text"]{
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.95rem;
+    color:var(--ink);
+    background:rgba(7,11,18,.6);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.6rem .8rem;
+    width:100%;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  input[type="text"]:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 12px rgba(127,212,255,.18);
+  }
+  .ayuda-roles{
+    margin:0;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.72rem;
+    letter-spacing:.08em;
+    color:var(--ink-dim);
+    text-align:center;
+    max-width:520px;
+    line-height:1.6;
+  }
+
   /* ---------- PANTALLA DE JUEGO ---------- */
   #pantalla-juego{
     min-height:100dvh;
@@ -110,6 +231,47 @@
     max-width:74ch;
     margin:0 auto;
     width:100%;
+  }
+
+  /* Barra de turno */
+  #barra-turno{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin-bottom:1.5rem;
+    padding-bottom:.9rem;
+    border-bottom:1px solid var(--border);
+  }
+  #indicador-turno{
+    margin:0;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.8rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  #indicador-turno::before{
+    content:'';
+    display:inline-block;
+    width:8px; height:8px;
+    border-radius:50%;
+    background:currentColor;
+    margin-right:.55rem;
+    box-shadow:0 0 10px currentColor;
+    vertical-align:middle;
+  }
+  #indicador-turno.turno-A{ color:var(--accent); }
+  #indicador-turno.turno-B{ color:var(--accent2); }
+  #indicador-turno.destello{ animation:destello .8s ease both; }
+  @keyframes destello{
+    0%  { opacity:0; transform:translateY(-7px); filter:brightness(2.2); text-shadow:0 0 26px currentColor; }
+    100%{ opacity:1; transform:translateY(0);    filter:brightness(1);   text-shadow:none; }
+  }
+  #btn-pasar-turno{
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.75rem;
+    padding:.5rem .95rem;
   }
 
   .lugar{
@@ -135,6 +297,12 @@
   }
 
   #opciones{ display:flex; flex-direction:column; gap:.6rem; }
+  .sin-acciones{
+    margin:0;
+    color:var(--ink-dim);
+    font-style:italic;
+    opacity:.65;
+  }
 
   .opcion{
     font-family:inherit;
@@ -175,6 +343,15 @@
     color:var(--ink-dim);
     font-weight:600;
   }
+  .nota-comp{
+    font-size:.56rem;
+    font-weight:400;
+    letter-spacing:.1em;
+    text-transform:none;
+    color:var(--ink-dim);
+    opacity:.75;
+    margin-left:.25rem;
+  }
   .panel ul{
     margin:0;
     padding:0;
@@ -192,6 +369,41 @@
     line-height:1.35;
   }
   .vacio{ color:var(--ink-dim); font-style:italic; opacity:.6; padding:.2rem 0; }
+
+  .ficha{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    gap:.2rem;
+    padding:.5rem .65rem;
+    background:rgba(127,212,255,.04);
+    border-left:2px solid var(--border);
+    border-radius:2px;
+    line-height:1.3;
+    transition:background .3s, border-color .3s, box-shadow .3s;
+  }
+  .ficha strong{ font-size:.88rem; letter-spacing:.02em; color:var(--ink); font-weight:600; }
+  .ficha-rol{
+    font-size:.66rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    opacity:.85;
+  }
+  .ficha-a .ficha-rol{ color:var(--accent); }
+  .ficha-b .ficha-rol{ color:var(--accent2); }
+  .ficha.activa{
+    background:rgba(127,212,255,.12);
+    border-left-color:var(--accent);
+    box-shadow:0 0 16px rgba(127,212,255,.14);
+  }
+  .turno-tag{
+    position:absolute;
+    top:.4rem; right:.5rem;
+    font-size:.56rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
 
   .fog-barra{
     height:8px;
@@ -220,6 +432,8 @@
     #pantalla-juego{ grid-template-columns:1fr; }
     aside{ border-left:none; border-top:1px solid var(--border); }
     main{ justify-content:flex-start; padding-top:2.5rem; }
+    .roles-fila{ flex-direction:column; align-items:stretch; max-width:420px; }
+    .tarjeta-rol{ max-width:none; }
   }
 </style>
 </head>
@@ -234,17 +448,57 @@
     <button class="btn" id="btn-empezar">Comenzar</button>
     <button class="btn" id="btn-continuar">Continuar partida</button>
   </div>
+  <div id="aviso-v1" class="aviso-v1 oculta" role="note">
+    <p>Se encontró una partida guardada de la versión anterior (un jugador). Ese formato ya no es compatible con el nuevo modo de dos jugadores, que guarda en <strong>faro_voces_save_v2</strong>.</p>
+    <button class="btn" id="btn-borrar-v1">Borrar la partida antigua y empezar de cero</button>
+  </div>
+</section>
+
+<!-- ================= SELECCIÓN DE ROLES ================= -->
+<section id="pantalla-roles" class="oculta">
+  <p class="subtitulo">Dos investigadores · Roles distintos</p>
+  <h2 class="roles-titulo">¿Quién entra en Puerto Niebla?</h2>
+  <div class="roles-fila">
+    <div class="tarjeta-rol tarjeta-a">
+      <p class="rol-tag">Jugador A</p>
+      <h3 class="rol-nombre">La Periodista</h3>
+      <p class="rol-desc">Llega a cubrir el aniversario del apagón. Hace las preguntas que nadie en el pueblo quiere responder.</p>
+      <label for="nombre-a">Tu nombre</label>
+      <input type="text" id="nombre-a" maxlength="24" autocomplete="off" placeholder="Ej.: Vera" />
+    </div>
+    <div class="tarjeta-rol tarjeta-b">
+      <p class="rol-tag">Jugador B</p>
+      <h3 class="rol-nombre">El Mecánico</h3>
+      <p class="rol-desc">Cobra una noche de trabajo por encargo de Ordóñez: reparar el generador del faro. Sabe escuchar lo que dicen las máquinas.</p>
+      <label for="nombre-b">Tu nombre</label>
+      <input type="text" id="nombre-b" maxlength="24" autocomplete="off" placeholder="Ej.: Souto" />
+    </div>
+  </div>
+  <div class="btn-fila">
+    <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Niebla</button>
+    <button class="btn" id="btn-volver">Volver</button>
+  </div>
+  <p class="ayuda-roles">Cada rol ve cosas distintas en el mismo lugar. Se juega en el mismo teclado, por turnos: cuando termines tu acción, cede el turno con el botón «Pasar turno».</p>
 </section>
 
 <!-- ================= JUEGO ================= -->
 <section id="pantalla-juego" class="oculta">
   <main>
+    <div id="barra-turno">
+      <p id="indicador-turno" aria-live="polite"></p>
+      <button class="btn" id="btn-pasar-turno">Pasar turno</button>
+    </div>
     <p class="lugar" id="lugar"></p>
-    <p id="texto"></p>
+    <p id="texto" aria-live="polite"></p>
     <div id="opciones"></div>
   </main>
 
   <aside>
+    <div class="panel">
+      <h3>Jugadores</h3>
+      <ul id="lista-jugadores"></ul>
+    </div>
+
     <div class="panel">
       <h3>Niebla</h3>
       <div class="fog-barra"><div id="fog-fill"></div></div>
@@ -252,12 +506,12 @@
     </div>
 
     <div class="panel">
-      <h3>Inventario</h3>
+      <h3>Inventario<span class="nota-comp">· compartido</span></h3>
       <ul id="lista-inventario"></ul>
     </div>
 
     <div class="panel">
-      <h3>Pistas</h3>
+      <h3>Pistas<span class="nota-comp">· compartido</span></h3>
       <ul id="lista-pistas"></ul>
     </div>
 
@@ -273,7 +527,10 @@
 /* =========================================================
    1. ESTADO DEL JUEGO
    ========================================================= */
-const CLAVE_GUARDADO = 'faro_voces_save_v1';
+const CLAVE_GUARDADO = 'faro_voces_save_v2';
+const CLAVE_ANTIGUA  = 'faro_voces_save_v1';
+
+const ROLES = { A: 'La Periodista', B: 'El Mecánico' };
 
 function estadoInicial() {
   return {
@@ -281,29 +538,40 @@ function estadoInicial() {
     flags: {},        // verdades descubiertas, puertas abiertas, etc.
     inventario: [],
     pistas: [],
-    niebla: 0         // 0 a 100
+    niebla: 0,        // 0 a 100
+    jugadores: {
+      A: { nombre: '', rol: ROLES.A },
+      B: { nombre: '', rol: ROLES.B }
+    },
+    turno: 'A'       // 'A' | 'B'
   };
 }
 
 let S = estadoInicial();
+let turnoAnim = false;   // animación de cambio de turno pendiente
 
 /* =========================================================
    2. DEFINICIÓN DE ESCENAS
-   Cada escena: lugar, texto (string o función), opciones.
-   Opción: { texto, ir, si(S), efecto(S) }
+   Formato:
+   - lugar, texto (común), textoA/textoB (opcional, sustituye
+     al común según el rol activo; string o función).
+   - alEntrar(s): se ejecuta SOLO al entrar en la escena.
+   - Opción: { texto, ir, si(S), efecto(S),
+               rol: 'A'|'B'|'ambos' (por defecto 'ambos'),
+               pasaTurno: true (cede el turno al resolverse) }
    ========================================================= */
 const escenas = {
 
   inicio: {
     lugar: 'Muelle de Puerto Niebla · 21:40',
     texto:
-`El motor de la lancha se apaga y el silencio del muelle te traga entero.
+`El motor de la lancha se apaga y el silencio del muelle los traga enteros.
 
 La niebla sube del agua como si respirara. En algún lugar, colina arriba, la silueta del faro de Puerto Niebla sigue apagada desde hace cuarenta años.
 
 Un hombre con impermeable amarillo espera bajo la única farola encendida.`,
     opciones: [
-      { texto: 'Acercarte al hombre del impermeable amarillo', ir: 'alcalde' },
+      { texto: 'Acercarse al hombre del impermeable amarillo', ir: 'alcalde' },
       { texto: 'Revisar los cabos del muelle',                 ir: 'muelle' },
       { texto: 'Subir la colina hacia el faro',                ir: 'faro_puerta' }
     ]
@@ -316,7 +584,7 @@ Un hombre con impermeable amarillo espera bajo la única farola encendida.`,
 
 —El generador falla. Suben, encienden la luz una noche, bajan. Nada más.
 
-Saca una llave de latón, gruesa como un dedo, y la deja en tu palma.
+Saca una llave de latón, gruesa como un dedo, y la deja en vuestra palma.
 
 —Y si encuentran un cuaderno ahí arriba... no lo lean. Está en mal estado.
 
@@ -329,7 +597,7 @@ No dice "mentira" con la boca. Lo dice con los ojos.`,
     opciones: [
       { texto: 'Preguntar por San Telmo', ir: 'alcalde_santelmo', si: (s) => !s.flags.preguntoSantelmo },
       { texto: 'Volver al muelle',        ir: 'inicio' },
-      { texto: 'Subir al faro',           ir: 'faro_puerta' }
+      { texto: 'Subir al faro',            ir: 'faro_puerta' }
     ]
   },
 
@@ -394,23 +662,44 @@ Está cerrada. Y no hay timbre, ni ventana, ni nadie que responda a los golpes.`
 
   faro_interior: {
     lugar: 'Faro de Puerto Niebla · Sala del mecanismo',
+    // Texto común (solo visible si no hay variante para el rol activo)
     texto:
 `Dentro huele a aceite quemado y a algo dulce que no debería estar ahí.
 
 El mecanismo de rotación duerme bajo una lona. Sobre la mesa, un cuaderno con las tapas hinchadas por la humedad y la mitad de las páginas arrancadas.
 
-Y al fondo, en la pared curva, una puerta pequeña. En los planos que te dio Ordóñez, esa puerta no existe.`,
+Y al fondo, en la pared curva, una puerta pequeña. En los planos que os dio Ordóñez, esa puerta no existe.`,
+    // Variante de LA PERIODISTA: cuaderno y humedad en las páginas
+    textoA:
+`El olor a aceite quemado es lo primero, pero tu oficio te lleva directo a la mesa del centro: hay papeles.
+
+Un cuaderno con las tapas hinchadas por la humedad, la encuadernación vencida de tanto abrirlo. Al levantarlo pesa menos de lo que promete: la mitad de las páginas están arrancadas de raíz, y las que quedan suenan al pasarlas como una respiración enferma. La humedad de las hojas no huele solo a sal y a cuarenta años de abandono: huele a tinta reciente.
+
+«No lo lean», había dicho Ordóñez. Las cosas que alguien prohíbe leer son casi siempre las únicas que importan.
+
+Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los planos que te enseñó el alcalde.`,
+    // Variante de EL MECÁNICO: mecanismo bajo la lona y olor a aceite
+    textoB:
+`Entras calculando ángulos y a los dos pasos te detienes: el suelo vibra. Muy suave, muy hondo, como un motor en ralentí que no debería seguir vivo.
+
+En el centro de la sala, bajo una lona, espera la silueta del mecanismo de rotación. Las esquinas del roto de la lona se mueven con la corriente y te llega el olor a aceite. A aceite nuevo. En un sitio sellado cuarenta años, el aceite no huele a nuevo.
+
+Te agachas y pasas la mano por el suelo alrededor de la lona: grasa fresca en las baldosas, marcas de herramientas que no son de 1986.
+
+Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los planos que te enseñó el alcalde.`,
     alEntrar: (s) => {
       if (s.flags.entroFaro) return;
       s.flags.entroFaro = true;
       s.niebla += 10;
     },
     opciones: [
-      { texto: 'Leer el cuaderno',              ir: 'demo_cuaderno' },
-      { texto: 'Forzar la puerta pequeña',      ir: 'demo_sotano' }
+      { texto: 'Levantar el cuaderno y examinarlo',  ir: 'demo_cuaderno',  rol: 'A' },
+      { texto: 'Levantar la lona del mecanismo',     ir: 'demo_mecanismo', rol: 'B' },
+      { texto: 'Forzar la puerta pequeña del fondo', ir: 'demo_sotano',    pasaTurno: true }
     ]
   },
 
+  // Solo accesible para el rol A (La Periodista)
   demo_cuaderno: {
     lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
     texto:
@@ -425,8 +714,36 @@ La última página legible tiene siete nombres tachados. El octavo está en blan
 Y está escrito con tu letra.
 
 —FIN DEL PROTOTIPO—`,
+    alEntrar: (s) => {
+      if (s.flags.leoCuaderno) return;
+      s.flags.leoCuaderno = true;
+      s.pistas.push('El cuaderno dice que el faro "cuenta un nombre" cada noche que se enciende.');
+      s.niebla += 5;
+    },
     opciones: [
-      { texto: 'Volver al inicio', ir: 'inicio' }
+      { texto: 'Cerrar el cuaderno y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  // Solo accesible para el rol B (El Mecánico)
+  demo_mecanismo: {
+    lugar: 'Faro de Puerto Niebla · Bajo la lona',
+    texto:
+`Levantas la lona de un tirón y el polvo se rinde: el mecanismo de rotación está impecable. Ejes engrasados, corona dentada sin una mota de óxido y, en el arranque, un motor eléctrico que no puede ser de 1986: el cableado es nuevo, flexible, con empalmes de hace días.
+
+Alguien ha preparado este faro para que vuelva a girar. Y si la luz se enciende esta noche, no será por accidente.
+
+En el bastidor, grabado a punzón sobre la pintura original, hay una lista de fechas. La última es hoy.
+
+—FIN DEL PROTOTIPO—`,
+    alEntrar: (s) => {
+      if (s.flags.revisoMecanismo) return;
+      s.flags.revisoMecanismo = true;
+      s.pistas.push('El mecanismo del faro está engrasado y con cableado nuevo: alguien lo preparó para que funcione.');
+      s.niebla += 5;
+    },
+    opciones: [
+      { texto: 'Bajar la lona y ceder el turno', ir: 'faro_interior', pasaTurno: true }
     ]
   },
 
@@ -437,7 +754,7 @@ Y está escrito con tu letra.
 
 Detrás no hay sótano. Hay una escalera de piedra que baja más de lo que el faro es alto, y al fondo, muy lejos, una luz azul que late despacio, como una respiración.
 
-Desde abajo te llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda.
+Desde abajo llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda.
 
 —FIN DEL PROTOTIPO—`,
     opciones: [
@@ -451,46 +768,118 @@ Desde abajo te llega una voz. Es la voz de alguien que conoces. Está pidiendo a
    ========================================================= */
 const $ = (id) => document.getElementById(id);
 
+// Devuelve el texto de la escena para el rol activo:
+// textoA/textoB (si existen) sustituyen al texto común.
+function textoDeEscena(esc) {
+  let def = esc.texto;
+  if (S.turno === 'A' && esc.textoA !== undefined) def = esc.textoA;
+  else if (S.turno === 'B' && esc.textoB !== undefined) def = esc.textoB;
+  return typeof def === 'function' ? def(S) : def;
+}
+
 function render() {
   const esc = escenas[S.escena];
   if (!esc) return;
 
-  if (esc.alEntrar) esc.alEntrar(S);
+  // Indicador de turno
+  const jug = S.jugadores[S.turno] || S.jugadores.A;
+  const ind = $('indicador-turno');
+  ind.textContent = 'Turno de ' + jug.nombre + ' — ' + jug.rol;
+  ind.classList.remove('turno-A', 'turno-B');
+  ind.classList.add('turno-' + S.turno);
+  if (turnoAnim) {
+    ind.classList.remove('destello');
+    void ind.offsetWidth; // reinicia la animación
+    ind.classList.add('destello');
+    turnoAnim = false;
+  }
 
   $('lugar').textContent = esc.lugar || '';
 
-  const texto = typeof esc.texto === 'function' ? esc.texto(S) : esc.texto;
   const elTexto = $('texto');
-  elTexto.textContent = texto;
+  elTexto.textContent = textoDeEscena(esc);
   elTexto.classList.remove('fade');
   void elTexto.offsetWidth; // reinicia la animación
   elTexto.classList.add('fade');
 
+  // Opciones: solo las del rol activo ('ambos' siempre visibles)
   const cont = $('opciones');
   cont.innerHTML = '';
+  let hayOpciones = false;
   (esc.opciones || []).forEach((op) => {
     if (op.si && !op.si(S)) return;
+    const rol = (op.rol === 'A' || op.rol === 'B') ? op.rol : 'ambos';
+    if (rol !== 'ambos' && rol !== S.turno) return;
+    hayOpciones = true;
     const b = document.createElement('button');
     b.className = 'opcion';
     b.textContent = op.texto;
     b.addEventListener('click', () => elegir(op));
     cont.appendChild(b);
   });
+  if (!hayOpciones) {
+    const p = document.createElement('p');
+    p.className = 'sin-acciones';
+    p.textContent = 'Aquí no tienes acciones. Cede el turno a tu compañero.';
+    cont.appendChild(p);
+  }
 
   renderPanel();
 }
 
+// alEntrar se ejecuta SOLO al transicionar a una escena (nunca al
+// re-renderizar por cambio de turno), para no repetir efectos.
 function elegir(op) {
   if (op.efecto) op.efecto(S);
-  if (op.ir) S.escena = op.ir;
+  if (op.ir) {
+    S.escena = op.ir;
+    const esc = escenas[op.ir];
+    if (esc && esc.alEntrar) esc.alEntrar(S);
+  }
+  if (op.pasaTurno) {
+    S.turno = (S.turno === 'A') ? 'B' : 'A';
+    turnoAnim = true;
+  }
   render();
 }
 
+function alternarTurno() {
+  S.turno = (S.turno === 'A') ? 'B' : 'A';
+  turnoAnim = true;
+  render();
+}
+
+/* =========================================================
+   4. PANEL LATERAL
+   ========================================================= */
 function renderPanel() {
   // Niebla
   const n = Math.min(100, Math.max(0, S.niebla));
   $('fog-fill').style.width = n + '%';
   $('fog-texto').textContent = n + ' %';
+
+  // Jugadores (fichas)
+  const lj = $('lista-jugadores');
+  lj.innerHTML = '';
+  ['A', 'B'].forEach((k) => {
+    const jug = S.jugadores[k];
+    const li = document.createElement('li');
+    li.className = 'ficha ficha-' + k + (S.turno === k ? ' activa' : '');
+    const nombre = document.createElement('strong');
+    nombre.textContent = jug.nombre;
+    const rol = document.createElement('span');
+    rol.className = 'ficha-rol';
+    rol.textContent = jug.rol;
+    li.appendChild(nombre);
+    li.appendChild(rol);
+    if (S.turno === k) {
+      const tag = document.createElement('span');
+      tag.className = 'turno-tag';
+      tag.textContent = '● en turno';
+      li.appendChild(tag);
+    }
+    lj.appendChild(li);
+  });
 
   // Inventario
   const inv = $('lista-inventario');
@@ -520,7 +909,7 @@ function renderPanel() {
 }
 
 /* =========================================================
-   4. GUARDADO / CARGA
+   5. GUARDADO / CARGA (v2)
    ========================================================= */
 function guardar() {
   try {
@@ -535,7 +924,22 @@ function cargar() {
   try {
     const raw = localStorage.getItem(CLAVE_GUARDADO);
     if (!raw) { alert('No hay partida guardada.'); return false; }
-    S = JSON.parse(raw);
+    const d = JSON.parse(raw);
+    if (!d || !d.jugadores || !d.jugadores.A || !d.jugadores.B ||
+        !d.jugadores.A.nombre || !d.jugadores.B.nombre) {
+      alert('La partida guardada es de una versión incompatible.');
+      return false;
+    }
+    // Valores por defecto defensivos
+    if (!d.jugadores.A.rol) d.jugadores.A.rol = ROLES.A;
+    if (!d.jugadores.B.rol) d.jugadores.B.rol = ROLES.B;
+    if (d.turno !== 'A' && d.turno !== 'B') d.turno = 'A';
+    if (!d.flags) d.flags = {};
+    if (!Array.isArray(d.inventario)) d.inventario = [];
+    if (!Array.isArray(d.pistas)) d.pistas = [];
+    if (typeof d.niebla !== 'number') d.niebla = 0;
+    if (!d.escena || !escenas[d.escena]) d.escena = 'inicio';
+    S = d;
     return true;
   } catch (e) {
     alert('La partida guardada está corrupta.');
@@ -544,29 +948,69 @@ function cargar() {
 }
 
 function hayPartida() {
-  return !!localStorage.getItem(CLAVE_GUARDADO);
+  try {
+    return !!localStorage.getItem(CLAVE_GUARDADO);
+  } catch (e) {
+    return false;
+  }
 }
 
 /* =========================================================
-   5. ARRANQUE E INTERFAZ
+   6. PANTALLAS E INTERFAZ
    ========================================================= */
+function mostrarPantalla(id) {
+  ['pantalla-titulo', 'pantalla-roles', 'pantalla-juego'].forEach((p) =>
+    $(p).classList.toggle('oculta', p !== id)
+  );
+}
+
 function empezarJuego() {
-  $('pantalla-titulo').classList.add('oculta');
-  $('pantalla-juego').classList.remove('oculta');
+  mostrarPantalla('pantalla-juego');
   render();
 }
 
+// --- Selección de roles ---
+function nombresListos() {
+  return $('nombre-a').value.trim() !== '' && $('nombre-b').value.trim() !== '';
+}
+
+function validarEntrada() {
+  $('btn-entrar').disabled = !nombresListos();
+}
+
+['nombre-a', 'nombre-b'].forEach((id) => {
+  $(id).addEventListener('input', validarEntrada);
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && nombresListos()) $('btn-entrar').click();
+  });
+});
+
+$('btn-entrar').addEventListener('click', () => {
+  if (!nombresListos()) return;
+  S = estadoInicial();
+  S.jugadores.A.nombre = $('nombre-a').value.trim();
+  S.jugadores.B.nombre = $('nombre-b').value.trim();
+  empezarJuego();
+});
+
+$('btn-volver').addEventListener('click', () => mostrarPantalla('pantalla-titulo'));
+
+// --- Título ---
 $('btn-empezar').addEventListener('click', () => {
   S = estadoInicial();
-  empezarJuego();
+  mostrarPantalla('pantalla-roles');
+  validarEntrada();
+  const primero = $('nombre-a').value ? $('nombre-b') : $('nombre-a');
+  primero.focus();
 });
 
 $('btn-continuar').addEventListener('click', () => {
   if (cargar()) empezarJuego();
 });
 
+// --- Juego ---
+$('btn-pasar-turno').addEventListener('click', alternarTurno);
 $('btn-guardar').addEventListener('click', guardar);
-
 $('btn-cargar').addEventListener('click', () => {
   if (cargar()) render();
 });
@@ -574,11 +1018,22 @@ $('btn-cargar').addEventListener('click', () => {
 $('btn-reiniciar').addEventListener('click', () => {
   if (!confirm('¿Reiniciar la partida? Se perderá el progreso no guardado.')) return;
   S = estadoInicial();
-  $('pantalla-juego').classList.add('oculta');
-  $('pantalla-titulo').classList.remove('oculta');
+  mostrarPantalla('pantalla-titulo');
 });
 
-// Estado inicial del botón "Continuar"
+// --- Partida de la versión anterior (v1): avisar sin romper ---
+try {
+  if (localStorage.getItem(CLAVE_ANTIGUA)) {
+    $('aviso-v1').classList.remove('oculta');
+  }
+} catch (e) { /* sin acceso a localStorage: seguimos sin romper */ }
+
+$('btn-borrar-v1').addEventListener('click', () => {
+  try { localStorage.removeItem(CLAVE_ANTIGUA); } catch (e) {}
+  $('aviso-v1').classList.add('oculta');
+});
+
+// Estado inicial de los botones
 if (!hayPartida()) $('btn-continuar').disabled = true;
 </script>
 </body>
