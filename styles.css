@@ -23,13 +23,19 @@ button:disabled { opacity: .4; }
 .slot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
 .hud { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 14px; background: #181228; border-radius: 12px; padding: 10px; margin-bottom: 12px; }
 .bar { height: 8px; background: #2d2344; border-radius: 6px; overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--green); }
-.bar.mana > i { background: var(--blue); }
-.bar.stam > i { background: var(--gold); }
-.scene { font-size: 17px; min-height: 120px; white-space: pre-wrap; }
-.choices { display: grid; gap: 10px; margin: 14px 0; }
-.choices button { text-align: left; background: #2a2145; border: 1px solid var(--line); padding: 12px; }
-.combat { background: #241b38; border: 1px solid var(--red); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-.combat .row button { flex: 1; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, #3fae74, #5ac98a); }
+.bar.mana > i { background: linear-gradient(90deg, #3d7fc0, #6aa8e0); }
+.bar.stam > i { background: linear-gradient(90deg, #b8913a, #e0b95a); }
+canvas { width: 100%; height: auto; image-rendering: pixelated; border-radius: 12px; border: 1px solid var(--line); background: #0d0a16; display: block; }
+.dpad { display: grid; justify-content: center; gap: 6px; margin: 12px 0; }
+.dpad-mid { display: flex; gap: 6px; justify-content: center; }
+.dir { width: 64px; height: 56px; font-size: 22px; background: linear-gradient(#2e2550, #1f1838); border: 1px solid var(--line); }
+.dpad > .dir { margin: 0 auto; }
+.act { width: 96px; height: 56px; background: linear-gradient(#e0b95a, #b8913a); color: #2a1d05; }
+.scene { font-size: 16px; min-height: 80px; white-space: pre-wrap; }
+.choices { display: grid; gap: 8px; margin: 12px 0; }
+.choices button { text-align: left; background: linear-gradient(#2a2145, #211a33); border: 1px solid var(--line); padding: 12px; }
+.combat { background: linear-gradient(#2a1b3a, #1a1228); border: 1px solid var(--red); border-radius: 12px; padding: 10px; margin-bottom: 12px; }
+#combatBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#combatBtns button { background: linear-gradient(#34295a, #241b3e); border: 1px solid var(--line); }
 .log { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
-.dice { font-size: 40px; text-align: center; color: var(--gold); margin: 8px 0; }
