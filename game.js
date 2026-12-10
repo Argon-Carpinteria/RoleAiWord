@@ -110,8 +110,10 @@ function enterGame() {
   show("screenGame");
   checkDayAndCurse();
   renderHud();
-  if (game.combat) { renderCombat(); }
-  else { drawWorld(); startScene(false); }
+  requestAnimationFrame(() => {
+    if (game.combat) { renderCombat(); }
+    else { drawWorld(); startScene(false); }
+  });
 }
 
 $("btnSave").onclick = () => saveSlot(true);
@@ -147,10 +149,9 @@ function renderHud() {
 
 // ================= Mundo (exploración con botones) =================
 function drawWorld() {
-  const canvas = $("world");
   $("world").hidden = false;
   $("combat").hidden = true;
-  drawMap(canvas, game.map, game.pos, PROPS[game.map] || []);
+  drawMap($("world"), game.map, game.pos, PROPS[game.map] || []);
 }
 
 const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
