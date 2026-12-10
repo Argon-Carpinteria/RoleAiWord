@@ -44,6 +44,7 @@
   /* Accesibilidad: foco visible */
   .btn:focus-visible,
   .opcion:focus-visible,
+  .opcion-sumergida:focus-visible,
   input[type="text"]:focus-visible{
     outline:2px solid var(--accent);
     outline-offset:2px;
@@ -296,6 +297,19 @@
     to  { opacity:1; transform:translateY(0); }
   }
 
+  /* Alucinaciones por niebla alta */
+  #texto.alucinando .linea-fantasma{
+    display:block;
+    font-style:italic;
+    opacity:.55;
+    filter:blur(.4px);
+    letter-spacing:.06em;
+  }
+
+  /* Texto modo máquina de escribir */
+  #texto.maquina{ border-right:none; }
+  #texto.reduced-motion{ animation:none; }
+
   #opciones{ display:flex; flex-direction:column; gap:.6rem; }
   .sin-acciones{
     margin:0;
@@ -324,6 +338,31 @@
   }
   .opcion::before{ content:'›'; margin-right:.6rem; color:var(--accent); }
 
+  /* Opción sumergida en niebla (visible pero no disponible) */
+  .opcion-sumergida{
+    font-family:inherit;
+    font-size:.98rem;
+    text-align:left;
+    padding:.85rem 1.1rem;
+    color:var(--ink-dim);
+    background:rgba(127,212,255,.02);
+    border:1px dashed var(--border);
+    border-left:3px solid rgba(127,212,255,.25);
+    border-radius:3px;
+    cursor:not-allowed;
+    opacity:.7;
+  }
+  .opcion-sumergida::before{ content:'≈'; margin-right:.6rem; color:var(--ink-dim); }
+  .opcion-sumergida .tag-niebla{
+    display:block;
+    font-family:system-ui,sans-serif;
+    font-size:.62rem;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    margin-top:.3rem;
+    opacity:.75;
+  }
+
   /* ---------- PANEL LATERAL ---------- */
   aside{
     border-left:1px solid var(--border);
@@ -334,6 +373,8 @@
     gap:1.2rem;
     font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
     font-size:.85rem;
+    overflow-y:auto;
+    max-height:100dvh;
   }
   .panel h3{
     margin:0 0 .6rem;
@@ -425,20 +466,170 @@
     letter-spacing:.08em;
   }
 
+  /* Minimapa SVG */
+  #minimapa svg{ width:100%; height:auto; display:block; }
+  #minimapa .mm-lugar{ fill:#5b7488; }
+  #minimapa .mm-ruta{ stroke:rgba(127,212,255,.35); stroke-width:1.5; fill:none; stroke-dasharray:3 3; }
+  #minimapa .mm-aqui{
+    fill:var(--accent);
+    animation:pulso-mm 2.2s ease-in-out infinite;
+  }
+  @keyframes pulso-mm{
+    0%,100%{ opacity:.55; }
+    50%    { opacity:1; }
+  }
+
+  /* Deducciones */
+  .panel .btn-mini{
+    font-family:system-ui,sans-serif;
+    font-size:.72rem;
+    padding:.4rem .7rem;
+    margin-top:.5rem;
+    color:var(--accent);
+    background:rgba(127,212,255,.08);
+    border:1px solid var(--border);
+    border-radius:3px;
+    cursor:pointer;
+    width:100%;
+    transition:.2s;
+  }
+  .panel .btn-mini:hover{
+    background:rgba(127,212,255,.16);
+    border-color:var(--accent);
+  }
+  .panel .btn-mini:disabled{ opacity:.35; cursor:not-allowed; }
+  li.deduccion{
+    background:rgba(255,184,107,.07);
+    border-left-color:var(--accent2);
+  }
+  .conexion{
+    margin-top:.4rem;
+    padding:.45rem .6rem;
+    background:rgba(255,184,107,.06);
+    border-left:2px solid var(--accent2);
+    border-radius:2px;
+    font-size:.72rem;
+    color:var(--ink);
+  }
+  .conexion button{
+    font-family:system-ui,sans-serif;
+    font-size:.66rem;
+    margin-top:.35rem;
+    padding:.25rem .55rem;
+    background:rgba(255,184,107,.1);
+    border:1px solid rgba(255,184,107,.35);
+    border-radius:3px;
+    color:var(--accent2);
+    cursor:pointer;
+  }
+  .conexion button:hover{ background:rgba(255,184,107,.2); }
+
   .botones-panel{ margin-top:auto; display:flex; flex-direction:column; gap:.5rem; }
   .botones-panel .btn{ font-family:system-ui,sans-serif; font-size:.8rem; padding:.55rem; }
 
+  /* ---------- MODAL ---------- */
+  #modal-fondo{
+    position:fixed; inset:0;
+    background:rgba(4,7,12,.72);
+    backdrop-filter:blur(2px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:1.2rem;
+  }
+  #modal-caja{
+    max-width:430px;
+    width:100%;
+    background:linear-gradient(180deg, #0d1520 0%, #0a1018 100%);
+    border:1px solid var(--border);
+    border-radius:6px;
+    box-shadow:0 0 40px rgba(127,212,255,.12);
+    padding:1.4rem 1.5rem;
+    font-family:Georgia,'Times New Roman',serif;
+  }
+  #modal-titulo{
+    margin:0 0 .8rem;
+    font-size:1.05rem;
+    letter-spacing:.08em;
+    color:#e8f2ff;
+  }
+  #modal-cuerpo{
+    margin:0 0 1.2rem;
+    font-size:.95rem;
+    line-height:1.7;
+    color:var(--ink);
+    white-space:pre-wrap;
+  }
+  #modal-botones{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+
+  /* ---------- PANTALLA FINAL / CRÉDITOS ---------- */
+  #pantalla-final{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.3rem;
+    padding:2rem;
+    position:relative;
+    z-index:1;
+  }
+  #final-titulo{
+    margin:0;
+    font-size:clamp(1.5rem,5vw,2.6rem);
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:#e8f2ff;
+    text-shadow:0 0 26px rgba(127,212,255,.35);
+    text-align:center;
+  }
+  #final-texto{
+    margin:0;
+    max-width:62ch;
+    font-size:clamp(.95rem,1.5vw,1.1rem);
+    line-height:1.9;
+    white-space:pre-wrap;
+    color:var(--ink);
+  }
+  #final-resumen{
+    margin:0;
+    max-width:56ch;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.78rem;
+    line-height:1.7;
+    color:var(--ink-dim);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.9rem 1.1rem;
+    background:rgba(13,21,32,.6);
+  }
+  #final-resumen h3{
+    margin:0 0 .5rem;
+    font-size:.66rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+
   @media (max-width:820px){
     #pantalla-juego{ grid-template-columns:1fr; }
-    aside{ border-left:none; border-top:1px solid var(--border); }
+    aside{ border-left:none; border-top:1px solid var(--border); max-height:none; }
     main{ justify-content:flex-start; padding-top:2.5rem; }
     .roles-fila{ flex-direction:column; align-items:stretch; max-width:420px; }
     .tarjeta-rol{ max-width:none; }
   }
+
+  @media (prefers-reduced-motion: reduce){
+    body::after{ animation:none; }
+    #texto.fade{ animation:none; }
+    #indicador-turno.destello{ animation:none; }
+    #minimapa .mm-aqui{ animation:none; }
+    .opcion, .btn, .opcion-sumergida{ transition:none; }
+  }
 </style>
 </head>
 <body>
-
 <!-- ================= TÍTULO ================= -->
 <section id="pantalla-titulo">
   <p class="subtitulo">Puerto Niebla · 21:40</p>
@@ -478,7 +669,7 @@
     <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Niebla</button>
     <button class="btn" id="btn-volver">Volver</button>
   </div>
-  <p class="ayuda-roles">Cada rol ve cosas distintas en el mismo lugar. Se juega en el mismo teclado, por turnos: cuando termines tu acción, cede el turno con el botón «Pasar turno».</p>
+  <p class="ayuda-roles">Cada rol ve cosas distintas en el mismo lugar. Se juega en el mismo teclado, por turnos: cuando termines tu acción, cede el turno con el botón «Pasar turno» (o la tecla T).</p>
 </section>
 
 <!-- ================= JUEGO ================= -->
@@ -494,6 +685,11 @@
   </main>
 
   <aside>
+    <div class="panel">
+      <h3>Puerto Niebla</h3>
+      <div id="minimapa" aria-hidden="true"></div>
+    </div>
+
     <div class="panel">
       <h3>Jugadores</h3>
       <ul id="lista-jugadores"></ul>
@@ -515,7 +711,15 @@
       <ul id="lista-pistas"></ul>
     </div>
 
+    <div class="panel">
+      <h3>Deducciones<span class="nota-comp">· compartido</span></h3>
+      <ul id="lista-deducciones"></ul>
+      <div id="conexiones"></div>
+    </div>
+
     <div class="botones-panel">
+      <button class="btn" id="btn-sonido">Sonido: apagado</button>
+      <button class="btn" id="btn-maquina">Escritura: normal</button>
       <button class="btn" id="btn-guardar">Guardar</button>
       <button class="btn" id="btn-cargar">Cargar</button>
       <button class="btn" id="btn-reiniciar">Reiniciar</button>
@@ -523,33 +727,78 @@
   </aside>
 </section>
 
+<!-- ================= FINAL / CRÉDITOS ================= -->
+<section id="pantalla-final" class="oculta">
+  <h2 id="final-titulo"></h2>
+  <p id="final-texto" aria-live="polite"></p>
+  <div id="final-resumen">
+    <h3>Resumen de la noche</h3>
+    <div id="final-listas"></div>
+  </div>
+  <div class="btn-fila">
+    <button class="btn" id="btn-final-volver">Volver a Puerto Niebla</button>
+  </div>
+</section>
+
+<!-- ================= MODAL ================= -->
+<div id="modal-fondo" class="oculta" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div id="modal-caja">
+    <h3 id="modal-titulo"></h3>
+    <p id="modal-cuerpo"></p>
+    <div id="modal-botones"></div>
+  </div>
+</div>
+
+<audio id="audio-mar" loop></audio>
 <script>
 /* =========================================================
    1. ESTADO DEL JUEGO
    ========================================================= */
 const CLAVE_GUARDADO = 'faro_voces_save_v2';
 const CLAVE_ANTIGUA  = 'faro_voces_save_v1';
+const CLAVE_PREFS    = 'faro_voces_prefs_v2';
 
 const ROLES = { A: 'La Periodista', B: 'El Mecánico' };
 
 function estadoInicial() {
   return {
+    version: 2,
     escena: 'inicio',
     flags: {},        // verdades descubiertas, puertas abiertas, etc.
     inventario: [],
     pistas: [],
+    deducciones: [],
     niebla: 0,        // 0 a 100
     jugadores: {
       A: { nombre: '', rol: ROLES.A },
       B: { nombre: '', rol: ROLES.B }
     },
-    turno: 'A'       // 'A' | 'B'
+    turno: 'A',       // 'A' | 'B'
+    termino: null     // id del final alcanzado (null si sigue jugando)
   };
 }
 
 let S = estadoInicial();
 let turnoAnim = false;   // animación de cambio de turno pendiente
+let prefs = { sonido: false, maquina: false };
+try {
+  const p = JSON.parse(localStorage.getItem(CLAVE_PREFS) || '{}');
+  if (typeof p.sonido === 'boolean') prefs.sonido = p.sonido;
+  if (typeof p.maquina === 'boolean') prefs.maquina = p.maquina;
+} catch (e) { /* prefs corruptas: usamos valores por defecto */ }
 
+function guardarPrefs() {
+  try { localStorage.setItem(CLAVE_PREFS, JSON.stringify(prefs)); } catch (e) {}
+}
+
+/* Niebla acotada + aviso de umbral cruzado */
+function subirNiebla(n)  { cambiarNiebla(n); }
+function bajarNiebla(n)   { cambiarNiebla(-n); }
+function cambiarNiebla(delta) {
+  const antes = S.niebla;
+  S.niebla = Math.min(100, Math.max(0, S.niebla + delta));
+  if (S.niebla !== antes) programarAutoguardado();
+}
 /* =========================================================
    2. DEFINICIÓN DE ESCENAS
    Formato:
@@ -558,12 +807,17 @@ let turnoAnim = false;   // animación de cambio de turno pendiente
    - alEntrar(s): se ejecuta SOLO al entrar en la escena.
    - Opción: { texto, ir, si(S), efecto(S),
                rol: 'A'|'B'|'ambos' (por defecto 'ambos'),
-               pasaTurno: true (cede el turno al resolverse) }
+               pasaTurno: true (cede el turno al resolverse),
+               nieblaMax / nieblaMin: la opción queda 'sumergida'
+               si la niebla supera el máximo (visible, no elegible) }
    ========================================================= */
 const escenas = {
 
+  /* ═══════════ ACTO I · LLEGADA ═══════════ */
+
   inicio: {
     lugar: 'Muelle de Puerto Niebla · 21:40',
+    mapa: 'muelle',
     texto:
 `El motor de la lancha se apaga y el silencio del muelle los traga enteros.
 
@@ -579,6 +833,7 @@ Un hombre con impermeable amarillo espera bajo la única farola encendida.`,
 
   alcalde: {
     lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    mapa: 'muelle',
     texto:
 `—Así que ustedes son los del faro —dice, sin tender la mano. Se llama Ordóñez y lleva el pueblo como quien sujeta una puerta que no cierra.
 
@@ -596,6 +851,7 @@ No dice "mentira" con la boca. Lo dice con los ojos.`,
     },
     opciones: [
       { texto: 'Preguntar por San Telmo', ir: 'alcalde_santelmo', si: (s) => !s.flags.preguntoSantelmo },
+      { texto: 'Preguntar por su hijo Tomás', ir: 'alcalde_tomas', si: (s) => s.flags.conoceTomas && !s.flags.preguntoTomasPadre },
       { texto: 'Volver al muelle',        ir: 'inicio' },
       { texto: 'Subir al faro',            ir: 'faro_puerta' }
     ]
@@ -603,6 +859,7 @@ No dice "mentira" con la boca. Lo dice con los ojos.`,
 
   alcalde_santelmo: {
     lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    mapa: 'muelle',
     texto:
 `—San Telmo —repites—. El pueblo que desapareció.
 
@@ -614,7 +871,30 @@ Se gira antes de que puedas responder. Pero no se aleja del muelle. Se queda mir
     alEntrar: (s) => {
       s.flags.preguntoSantelmo = true;
       s.pistas.push('Ordóñez niega San Telmo con una frase demasiado ensayada.');
-      s.niebla += 5;
+      subirNiebla(5);
+    },
+    opciones: [
+      { texto: 'Volver a hablar con Ordóñez', ir: 'alcalde' },
+      { texto: 'Ir hacia el faro',            ir: 'faro_puerta' }
+    ]
+  },
+
+  alcalde_tomas: {
+    lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    mapa: 'muelle',
+    texto:
+`—¿Y Tomás? —preguntas, porque el nombre se te quedó pegado de la casa con las ventanas tapiadas.
+
+Ordóñez tarda en contestar lo que tarda la niebla en cruzar la farola.
+
+—Tomás está bien. Tomás duerme. Los muchachos de acá hablan durmiendo, ¿sabía? —aprieta los labios—. No lo despierte. No le conteste. Y si le ladra, no se ría.
+
+Levanta el cuello del impermeable y se va, no hacia su casa, sino hacia el agua.`,
+    alEntrar: (s) => {
+      if (s.flags.preguntoTomasPadre) return;
+      s.flags.preguntoTomasPadre = true;
+      s.pistas.push('Tomás, el hijo de Ordóñez, «ladra dormido». Su padre prohíbe contestarle.');
+      subirNiebla(5);
     },
     opciones: [
       { texto: 'Volver a hablar con Ordóñez', ir: 'alcalde' },
@@ -624,6 +904,7 @@ Se gira antes de que puedas responder. Pero no se aleja del muelle. Se queda mir
 
   muelle: {
     lugar: 'Muelle de Puerto Niebla · Cabos y redes',
+    mapa: 'muelle',
     texto:
 `Te agachas junto a los cabos. La sal cruje bajo tus dedos.
 
@@ -637,7 +918,7 @@ Cuando levantas el cabo, la niebla a tu espalda se queda quieta un instante. Com
       s.flags.caboRecogido = true;
       s.inventario.push('Cabo con siete nudos');
       s.pistas.push('Un cabo del muelle tiene siete nudos alineados. Alguien contaba algo.');
-      s.niebla += 5;
+      subirNiebla(5);
     },
     opciones: [
       { texto: 'Volver al muelle', ir: 'inicio' }
@@ -646,6 +927,7 @@ Cuando levantas el cabo, la niebla a tu espalda se queda quieta un instante. Com
 
   faro_puerta: {
     lugar: 'Colina del faro · Puerta de hierro',
+    mapa: 'colina',
     texto: (s) => s.flags.tieneLlave
       ? `La colina termina en una puerta de hierro comida por el óxido. La llave de latón entra con un chasquido seco que suena más fuerte de lo que debería.
 
@@ -656,20 +938,64 @@ Está cerrada. Y no hay timbre, ni ventana, ni nadie que responda a los golpes.`
     opciones: [
       { texto: 'Entrar en el faro',      ir: 'faro_interior', si: (s) => s.flags.tieneLlave },
       { texto: 'Buscar al alcalde',      ir: 'alcalde',       si: (s) => !s.flags.tieneLlave },
+      { texto: 'Asomarse a la casa de las ventanas tapiadas', ir: 'casa_tomas', si: (s) => s.flags.conoceTomas },
       { texto: 'Volver al muelle',       ir: 'inicio' }
+    ]
+  },
+
+  casa_tomas: {
+    lugar: 'Colina del faro · Casa tapiada',
+    mapa: 'colina',
+    texto:
+`La casa está a medio camino entre el pueblo y la colina. Todas las ventanas tienen ladrillo hasta la mitad; la de arriba, no: la cortina se mueve.
+
+Te acercas a la puerta y, antes de que toques, del otro lado empieza a ladrar un perro. Un perro que ladra con la boca de un muchacho. Tres golpes de ladrido, pausa, tres más. Exactamente tres.
+
+Detrás de la cortina del piso de arriba, alguien apoya la frente en el vidrio. Es la silueta flaca de un chico grande, encorvado como si escuchara algo que ustedes todavía no oyen.`,
+    alEntrar: (s) => {
+      if (s.flags.visitaTomas) return;
+      s.flags.visitaTomas = true;
+      s.pistas.push('Tomás ladra por tripletas desde la casa tapiada: tres, pausa, tres.');
+      subirNiebla(5);
+    },
+    opciones: [
+      { texto: 'Ladrar tres veces, pausa, responder con tres', ir: 'casa_tomas_responde', rol: 'ambos', nieblaMax: 60 },
+      { texto: 'Alejarse despacio', ir: 'faro_puerta' }
+    ]
+  },
+
+  casa_tomas_responde: {
+    lugar: 'Colina del faro · Casa tapiada',
+    mapa: 'colina',
+    texto:
+`Ladras. Se te ocurre que nunca en tu vida habías hecho algo tan ridículo con tanta seriedad.
+
+Del otro lado hay un silencio largo, largo. Y después la puerta no se abre, pero la voz del muchacho llega por el ojo de la cerradura, cansadísima, humana:
+
+—No respondan más. Cada tres ladridos que contestan, uno se pierde en la niebla. Mi papá lo sabe. Mi papá cuenta los nudos.
+
+La cortina de arriba vuelve a moverse. Un papel se desliza bajo la puerta: un dibujo infantil, el faro con una escalera dibujada debajo, y debajo de la escalera, un círculo azul.`,
+    alEntrar: (s) => {
+      if (s.flags.tomásDibujo) return;
+      s.flags.tomásDibujo = true;
+      s.inventario.push('Dibujo de Tomás: faro, escalera y círculo azul');
+      s.pistas.push('Tomás advierte: cada tres ladridos contestados, alguien «se pierde en la niebla». Su padre cuenta nudos.');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Ir al faro con el dibujo', ir: 'faro_puerta', pasaTurno: true }
     ]
   },
 
   faro_interior: {
     lugar: 'Faro de Puerto Niebla · Sala del mecanismo',
-    // Texto común (solo visible si no hay variante para el rol activo)
+    mapa: 'faro',
     texto:
 `Dentro huele a aceite quemado y a algo dulce que no debería estar ahí.
 
 El mecanismo de rotación duerme bajo una lona. Sobre la mesa, un cuaderno con las tapas hinchadas por la humedad y la mitad de las páginas arrancadas.
 
 Y al fondo, en la pared curva, una puerta pequeña. En los planos que os dio Ordóñez, esa puerta no existe.`,
-    // Variante de LA PERIODISTA: cuaderno y humedad en las páginas
     textoA:
 `El olor a aceite quemado es lo primero, pero tu oficio te lleva directo a la mesa del centro: hay papeles.
 
@@ -678,7 +1004,6 @@ Un cuaderno con las tapas hinchadas por la humedad, la encuadernación vencida d
 «No lo lean», había dicho Ordóñez. Las cosas que alguien prohíbe leer son casi siempre las únicas que importan.
 
 Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los planos que te enseñó el alcalde.`,
-    // Variante de EL MECÁNICO: mecanismo bajo la lona y olor a aceite
     textoB:
 `Entras calculando ángulos y a los dos pasos te detienes: el suelo vibra. Muy suave, muy hondo, como un motor en ralentí que no debería seguir vivo.
 
@@ -690,18 +1015,20 @@ Y al fondo, en la pared curva, hay una puerta pequeña que no salía en los plan
     alEntrar: (s) => {
       if (s.flags.entroFaro) return;
       s.flags.entroFaro = true;
-      s.niebla += 10;
+      subirNiebla(10);
     },
     opciones: [
-      { texto: 'Levantar el cuaderno y examinarlo',  ir: 'demo_cuaderno',  rol: 'A' },
-      { texto: 'Levantar la lona del mecanismo',     ir: 'demo_mecanismo', rol: 'B' },
-      { texto: 'Forzar la puerta pequeña del fondo', ir: 'demo_sotano',    pasaTurno: true }
+      { texto: 'Levantar el cuaderno y examinarlo',  ir: 'faro_cuaderno',  rol: 'A' },
+      { texto: 'Levantar la lona del mecanismo',     ir: 'faro_mecanismo', rol: 'B' },
+      { texto: 'Buscar en los planos de Ordóñez',    ir: 'faro_planos',    rol: 'A', si: (s) => s.flags.tieneLlave },
+      { texto: 'Repasar el cableado con la linterna', ir: 'faro_cableado',  rol: 'B', si: (s) => s.flags.revisoMecanismo },
+      { texto: 'Forzar la puerta pequeña del fondo', ir: 'faro_sotano',    pasaTurno: true }
     ]
   },
 
-  // Solo accesible para el rol A (La Periodista)
-  demo_cuaderno: {
+  faro_cuaderno: {
     lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
+    mapa: 'faro',
     texto:
 `Pasas las páginas con cuidado. La mitad están arrancadas de raíz.
 
@@ -711,62 +1038,684 @@ Lo que queda está escrito con una letra apretada que se va desordenando hacia e
 
 La última página legible tiene siete nombres tachados. El octavo está en blanco.
 
-Y está escrito con tu letra.
-
-—FIN DEL PROTOTIPO—`,
+Y está escrito con tu letra.`,
     alEntrar: (s) => {
       if (s.flags.leoCuaderno) return;
       s.flags.leoCuaderno = true;
       s.pistas.push('El cuaderno dice que el faro "cuenta un nombre" cada noche que se enciende.');
-      s.niebla += 5;
+      s.pistas.push('Siete nombres tachados en el cuaderno; el octavo, en blanco, está escrito con la letra de quien lo lee.');
+      subirNiebla(5);
     },
     opciones: [
+      { texto: 'Comparar los nombres tachados con los nudos del cabo', ir: 'faro_cuaderno_nudos', si: (s) => s.flags.caboRecogido },
       { texto: 'Cerrar el cuaderno y ceder el turno', ir: 'faro_interior', pasaTurno: true }
     ]
   },
 
-  // Solo accesible para el rol B (El Mecánico)
-  demo_mecanismo: {
+  faro_cuaderno_nudos: {
+    lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
+    mapa: 'faro',
+    texto:
+`Pones el cabo sobre la mesa, junto al cuaderno abierto, y cuentas dos veces para estar segura.
+
+Siete nudos. Siete nombres tachados. La cuenta pega exacta, del primero al último, y el cabo es tan viejo como la tinta.
+
+Uno por cada nombre que el faro contó. El cabo era la cuenta de alguien que no sabía escribir... o que no se fiaba del papel. Y hay un espacio libre al final de la cuerda, justo para un octavo nudo.`,
+    alEntrar: (s) => {
+      if (s.flags.comparoNudos) return;
+      s.flags.comparoNudos = true;
+      s.pistas.push('Los siete nudos del cabo y los siete nombres del cuaderno son la misma cuenta.');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Guardar todo y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  faro_mecanismo: {
     lugar: 'Faro de Puerto Niebla · Bajo la lona',
+    mapa: 'faro',
     texto:
 `Levantas la lona de un tirón y el polvo se rinde: el mecanismo de rotación está impecable. Ejes engrasados, corona dentada sin una mota de óxido y, en el arranque, un motor eléctrico que no puede ser de 1986: el cableado es nuevo, flexible, con empalmes de hace días.
 
 Alguien ha preparado este faro para que vuelva a girar. Y si la luz se enciende esta noche, no será por accidente.
 
-En el bastidor, grabado a punzón sobre la pintura original, hay una lista de fechas. La última es hoy.
-
-—FIN DEL PROTOTIPO—`,
+En el bastidor, grabado a punzón sobre la pintura original, hay una lista de fechas. La última es hoy.`,
     alEntrar: (s) => {
       if (s.flags.revisoMecanismo) return;
       s.flags.revisoMecanismo = true;
       s.pistas.push('El mecanismo del faro está engrasado y con cableado nuevo: alguien lo preparó para que funcione.');
-      s.niebla += 5;
+      subirNiebla(5);
     },
     opciones: [
+      { texto: 'Cotejar las fechas del bastidor con el registro del puerto', ir: 'faro_fechas', rol: 'B', si: (s) => s.flags.tienePlanos },
       { texto: 'Bajar la lona y ceder el turno', ir: 'faro_interior', pasaTurno: true }
     ]
   },
 
-  demo_sotano: {
+  faro_planos: {
+    lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
+    mapa: 'faro',
+    texto:
+`Los planos de Ordóñez están doblados en cuatro, en el bolsillo interno de tu carpeta. Los desdoblias sobre la mesa.
+
+La sala que tienes delante mide, en el papel, ocho metros de diámetro. Tomas la cinta métrica del bolso y caminas la pared curva, marcando con el pulgar.
+
+Diez metros y medio. El faro real tiene casi tres metros más de los que el papel admite. Y en el sector que sobra, exactamente donde está la puerta pequeña, el plano dibuja un muro macizo con una nota a lápiz, borrada a medias, que alcanzas a leer: "no abrir. S. 1932".`,
+    alEntrar: (s) => {
+      if (s.flags.tienePlanos) return;
+      s.flags.tienePlanos = true;
+      s.inventario.push('Planos de Ordóñez con la nota "no abrir. S. 1932"');
+      s.pistas.push('Los planos mienten: el faro real es más ancho que el papel, y la puerta chica figura como "no abrir. S. 1932".');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Guardar los planos y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  faro_cableado: {
+    lugar: 'Faro de Puerto Niebla · Bajo la lona',
+    mapa: 'faro',
+    texto:
+`Sigues el cable nuevo con la palma de la mano, centímetro a centímetro, como quien lee en braille.
+
+El empalme principal no baja del poste: entra en el suelo. Un caño embutido en la baldosa, con masilla fresca, se traga los tres cables vivos y los lleva hacia abajo. Hacia abajo del suelo. Hacia abajo del faro.
+
+Apoyas el oído en la baldosa y ahí está: del fondo, muy hondo, llega un zumbido parejo de máquina encendida. Alguien alimenta algo que vive debajo de la sala. Y el contador de ese caño gira despacio, gastando corriente que nadie paga.`,
+    alEntrar: (s) => {
+      if (s.flags.sigueCable) return;
+      s.flags.sigueCable = true;
+      s.pistas.push('El cable nuevo del mecanismo baja bajo el suelo: algo encendido vive debajo del faro.');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Apartarse de la baldosa y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  faro_fechas: {
+    lugar: 'Faro de Puerto Niebla · Bajo la lona',
+    mapa: 'faro',
+    texto:
+`Sacas del bolsillo el registro del puerto que pediste prestado en la capitanía: fechas de encendido, cuarenta años en una columna.
+
+Las fechas a punzón del bastidor no coinciden con ninguna. Son más viejas. Pero cuando las pones en orden, el patrón salta a la vista: una cada año, siempre la misma semana, siempre en octubre. Una vez por año, la luz de San Telmo contaba.
+
+Y la de hoy, la más fresca, la única grabada esta semana, no está a punzón. Está marcada con tinta. La tinta de alguien que quería que se notara.`,
+    alEntrar: (s) => {
+      if (s.flags.cotejoFechas) return;
+      s.flags.cotejoFechas = true;
+      s.pistas.push('Las fechas del bastidor son anuales: el faro viejo se encendía una vez por año, en octubre.');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Doblar el registro y ceder el turno', ir: 'faro_interior', pasaTurno: true }
+    ]
+  },
+
+  faro_sotano: {
     lugar: 'Faro de Puerto Niebla · Puerta pequeña',
+    mapa: 'faro',
     texto:
 `La madera cede antes de lo que esperabas.
 
 Detrás no hay sótano. Hay una escalera de piedra que baja más de lo que el faro es alto, y al fondo, muy lejos, una luz azul que late despacio, como una respiración.
 
-Desde abajo llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda.
+Desde abajo llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda.`,
+    textoA:
+`La madera cede antes de lo que esperabas.
 
-—FIN DEL PROTOTIPO—`,
+Detrás no hay sótano: una escalera de piedra baja más de lo que el faro es alto. Y del fondo sube una voz que te congela las uñas en la carpeta.
+
+Es la voz de Elena. Tu mentora. La que entró a San Telmo un octubre, hace siete años, a cubrir el apagón anterior, y de la que nunca volvió nadie a hablar, ni vos, ni el periódico, ni nadie.
+
+—Bajá —dice la voz de Elena—. Bajá que acá no hace frío.`,
+    textoB:
+`La madera cede antes de lo que esperabas.
+
+Detrás no hay sótano: una escalera de piedra baja más de lo que el faro es alto. Y del fondo sube una voz que te detiene el dedo a medio centímetro de la lona.
+
+Es la voz de Don Rilo. Tu maestro de taller. El que te enseñó a escuchar una máquina por el ruido de los cojinetes y que se jubiló a la orilla de este mar para no volver a oír un motor.
+
+—Bajá —dice la voz de Don Rilo—. Bajá que acá las máquinas ya no duelen.`,
+    alEntrar: (s) => {
+      if (s.flags.abrioSotano) return;
+      s.flags.abrioSotano = true;
+      s.pistas.push('Bajo el faro hay una escalera imposible y una luz azul. Una voz conocida pide ayuda desde el fondo.');
+      subirNiebla(10);
+    },
     opciones: [
-      { texto: 'Volver al inicio', ir: 'inicio' }
+      { texto: 'Bajar la escalera de piedra', ir: 'escalera', pasaTurno: true },
+      { texto: 'Cerrar la puerta y volver a la sala', ir: 'faro_interior' }
     ]
+  },
+  /* ═══════════ ACTO II · EL DESCENSO ═══════════ */
+
+  escalera: {
+    lugar: 'Bajo el faro · Escalera de piedra',
+    mapa: 'escalera',
+    texto:
+`Los escalones son de la piedra gris de acá, pero no tienen la sal de acá: están secos. Cuarenta peldaños, cincuenta, y el aire se vuelve tibio, con un olor a lana mojada y a lámpara de aceite que ningún sótano debería tener.
+
+La luz azul late más fuerte. Y te das cuenta de algo raro: no late como una luz, late como una boca que contara hasta siete y volviera a empezar.
+
+La voz sube por el hueco de la escalera, muy cerca ya. Ya no pide ayuda. Ahora dice un nombre. El nombre de tu compañero.`,
+    textoA:
+`Los escalones son de la piedra gris de acá, pero secos: ningún sótano debería estar tan seco a esta distancia del mar. Bajás contando, porque tu oficio te enseñó que las cosas se agrandan si no las contás. A los cincuenta peldaños, el aire se vuelve tibio y huele a lana mojada y a lámpara de aceite.
+
+La luz azul late al fondo. Ya no parece electricidad. Parece una boca que contara hasta siete y volviera a empezar.
+
+Y la voz de Elena, cerca ya, dejó de pedir ayuda. Ahora dice, con una calma horrible, el nombre de tu compañero.`,
+    textoB:
+`Bajás midiéndolo con la palma, escalón por escalón, como se mide una pieza. Piedra gris de acá, pero seca, sin la sal de acá: nadie filtró agua acá abajo en cuarenta años. A los cincuenta peldaños el aire se vuelve tibio y huele a lana mojada y a lámpara de aceite.
+
+La luz azul late al fondo con una regularidad que reconocés de taller: no es luz, es mecanismo. Un vaivén de siete tiempos que vuelve a empezar.
+
+Y la voz de Don Rilo, cerca ya, dejó de pedir ayuda. Ahora dice, con una paciencia de maestro, el nombre de tu compañero.`,
+    alEntrar: (s) => {
+      if (s.flags.bajoEscalera) return;
+      s.flags.bajoEscalera = true;
+      subirNiebla(10);
+    },
+    opciones: [
+      { texto: 'Seguir bajando hacia la luz azul', ir: 'faro_viejo', pasaTurno: true },
+      { texto: 'Volver a subir y cerrar la puerta', ir: 'faro_sotano', nieblaMax: 60 }
+    ]
+  },
+
+  faro_viejo: {
+    lugar: 'Bajo el faro · San Telmo',
+    mapa: 'santelmo',
+    texto:
+`La escalera termina en un pueblo.
+
+No en una cripta, no en una ruina: en un pueblo entero, sepultado. Casas de piedra con los postigos cerrados, una capilla sin cruz, un embarcadero seco amarrado a un mar de niebla inmóvil que ocupa el lugar donde debería estar el agua. En lo alto, sobre la única torre, gira despacio la luz azul.
+
+El aire suena: en cada puerta cerrada, detrás de cada postigo, hay alguien respirando muy quedo. Nadie se asoma.
+
+En el centro del pueblo hay una plaza con una máquina del tamaño de un campanario.`,
+    textoA:
+`La escalera termina en un pueblo y tu cuaderno de notas se cae de la mano.
+
+San Telmo existe. Está acá abajo, entero: casas de piedra con los postigos cerrados, la capilla sin cruz, el embarcadero seco. Donde debería estar el mar hay niebla inmóvil, tensa como la piel de un tambor. En la torre del pueblo gira la luz azul.
+
+Preguntáselo a cualquier puerta: quién respira ahí detrás. Algo responde: respiraciones quedas, muchas, pacientes. Nadie se asoma.
+
+En el centro de la plaza, una máquina del tamaño de un campanario espera como una atracción de feria.`,
+    textoB:
+`La escalera termina en un pueblo, y tu primera reacción es profesional: acá abajo hace falta bombear aire desde alguna parte. Sobre todo porque se escucha, detrás de cada puerta cerrada, a alguien respirando quedo. Muchas puertas. Nadie se asoma.
+
+San Telmo, entero: casas de piedra, capilla sin cruz, un embarcadero seco amarrado a un mar de niebla dura en vez de agua. En la torre del pueblo gira la luz azul que viste latir desde arriba.
+
+En el centro de la plaza hay una máquina del tamaño de un campanario. Aunque no sabés para qué sirve, ya reconocés el mantenimiento: reciente, concienzudo, cariñoso.`,
+    alEntrar: (s) => {
+      if (s.flags.enSantelmo) return;
+      s.flags.enSantelmo = true;
+      s.pistas.push('San Telmo existe: un pueblo entero bajo el faro, con gente respirando detrás de las puertas y un mar de niebla.');
+      subirNiebla(10);
+    },
+    opciones: [
+      { texto: 'Cruzar la esquina donde la luz azul barre las casas', ir: 'faro_viejo_luz', si: (s) => !s.flags.vioLuzSelma },
+      { texto: 'Ir a la máquina de la plaza',           ir: 'maquina' },
+      { texto: 'Buscar la casa encendida de la farera', ir: 'selma_casa', si: (s) => s.flags.vioLuzSelma },
+      { texto: 'Recorrer el embarcadero seco',          ir: 'embarcadero' },
+      { texto: 'Seguir unos ladridos suaves que vienen de la capilla', ir: 'tomas_encuentro', si: (s) => !s.flags.encontroTomas },
+      { texto: 'Volver a la escalera',                  ir: 'escalera' }
+    ]
+  },
+
+  faro_viejo_luz: {
+    lugar: 'Bajo el faro · San Telmo',
+    mapa: 'santelmo',
+    texto:
+`Caminando hacia la plaza, cruzan una esquina y la luz azul les pasa la cara por encima.
+
+De una casa con postigos se filtra, por las rendijas, luz de lámpara de aceite: cálida, amarilla, viva. Es la única casa con luz adentro. La única con alguien despierto.
+
+Sobre la puerta, un letrero viejo pintado a mano dice: «FARERÍA».`,
+    alEntrar: (s) => {
+      if (s.flags.vioLuzSelma) return;
+      s.flags.vioLuzSelma = true;
+    },
+    opciones: [
+      { texto: 'Golpear en la farería', ir: 'selma_casa' },
+      { texto: 'Volver a la plaza', ir: 'maquina' }
+    ]
+  },
+
+  maquina: {
+    lugar: 'San Telmo · La máquina de la plaza',
+    mapa: 'maquina',
+    texto:
+`Es una rueda de latón del tamaño de una noria, parada de canto, incrustada en el piso de la plaza. Cuerdas de tripa salen de sus cubos y suben verticales, perdiéndose en la niebla del techo del pueblo, como si la rueda fuera la base de un órgano imposible.
+
+En el aro, apunado con letras de imprenta, hay nombres. Ocho espacios. Siete con un nombre grabado y tachado con un trazo de punzón. El octavo está pulido, limpio, esperando.
+
+En el suelo, un cuerito nuevo baja a un generador eléctrico moderno, con el mismo cable que el Mecánico vio bajo la lona.`,
+    textoA:
+`Es una rueda de latón del tamaño de una noria, parada de canto en el piso de la plaza. De sus cubos suben cuerdas de tripa, verticales, perdiéndose arriba en la niebla, como los tubos de un órgano.
+
+En el aro hay ocho espacios con nombre grabado. Siete tachados con un trazo de punzón. El octavo pulido, limpio, vacío.
+
+Diste con la máquina de tu cuaderno. «El faro cuenta»: cuenta con esto, cada vuelta un nombre, cada nombre un año de niebla en el pueblo de arriba a cambio de otro año de pueblo acá abajo.`,
+    textoB:
+`Es una rueda de latón del tamaño de una noria, parada de canto en el piso de la plaza, y vos la entendés antes de querer entenderla.
+
+Cuerdas de tripa hacen de árbol de levas: cada vuelta de la rueda tensa una cuerda, cada cuerda mueve algo arriba, en el faro de arriba. En el aro hay ocho espacios grabados. Siete nombres, tachados. Uno pulido y vacío.
+
+Y el detalle que a vos te desarma: un cuerito nuevo baja del eje a un generador eléctrico moderno. Empalme limpio, de hace días. La rueda de 1932 la recablearon con herramientas tuyas.`,
+    alEntrar: (s) => {
+      if (s.flags.vioMaquina) return;
+      s.flags.vioMaquina = true;
+      s.pistas.push('La máquina de San Telmo es una rueda de latón con ocho nombres: siete tachados y un octavo vacío, pulido.');
+      subirNiebla(10);
+    },
+    opciones: [
+      { texto: 'Girar la rueda despacio con la mano', ir: 'maquina_girar', si: (s) => !s.flags.giroMaquina },
+      { texto: 'Buscar al que recableó la máquina', ir: 'selma_casa', si: (s) => s.flags.vioLuzSelma },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo' }
+    ]
+  },
+
+  maquina_girar: {
+    lugar: 'San Telmo · La máquina de la plaza',
+    mapa: 'maquina',
+    texto:
+`Apenas la muñeca empieza a mover la rueda, arriba —lejos, en el mundo de arriba— algo suena como una campana hundida en agua. Y en las casas alrededor, todas las respiraciones callan al mismo tiempo.
+
+Un espacio del aro pasa frente a tus ojos con el nombre tachado de un talán marinero, y la niebla del mar se aparta un palmo del embarcadero seco, como una cortina.
+
+La rueda se detiene sola, con el espacio octavo, el pulido, exactamente a la altura de tu mano. La mano con la que la giraste queda apoyada en el latón, cómoda, como en un apretón de manos que falta.`,
+    alEntrar: (s) => {
+      if (s.flags.giroMaquina) return;
+      s.flags.giroMaquina = true;
+      s.pistas.push('Girar la rueda aparta la niebla un momento: cada vuelta cuenta un nombre y mueve algo en el mundo de arriba.');
+      subirNiebla(5);
+    },
+    opciones: [
+      { texto: 'Alejar la mano de la rueda', ir: 'maquina' },
+      { texto: 'Girar la rueda una vuelta entera', ir: 'maquina_vuelta', si: (s) => s.flags.giroMaquina, nieblaMax: 60 }
+    ]
+  },
+
+  maquina_vuelta: {
+    lugar: 'San Telmo · La máquina de la plaza',
+    mapa: 'maquina',
+    texto:
+`La vuelta entera cuesta más de lo que pensabas: la rueda opone una resistencia de péndulo, como si pesara lo que pesa un año.
+
+Al terminar, el silencio es distinto. En las casas, las respiraciones vuelven, pero desparejas: una falta. Y del mar de niebla sube, muy despacio, la forma clara de una persona que camina hacia el embarcadero y no llega nunca.
+
+El aro queda con un nombre más en el espacio octavo. Está tachado. No sabés de quién era.
+
+Arriba, en el mundo de arriba, el faro de Puerto Niebla se enciende.`,
+    alEntrar: (s) => {
+      if (s.flags.vueltaMaquina) return;
+      s.flags.vueltaMaquina = true;
+      s.flags.faroEncendido = true;
+      s.pistas.push('Una vuelta entera de la rueda encendió el faro de arriba. Alguien, abajo, ya no respira.');
+      subirNiebla(15);
+    },
+    opciones: [
+      { texto: 'Retroceder del aro', ir: 'maquina' },
+      { texto: 'Ir a la elección de la plaza', ir: 'eleccion', si: (s) => s.flags.selmaVoz || s.flags.tomasCuenta }
+    ]
+  },
+
+  embarcadero: {
+    lugar: 'San Telmo · Embarcadero seco',
+    mapa: 'embarcadero',
+    texto:
+`El muelle de San Telmo apunta al mar de niebla como un dedo que acusa. Los barcos siguen amarrados: tres cascos de madera, secos como costillas.
+
+En el primero hay redes con siete flotadores, uno más pesado que los demás. En el segundo, un cuaderno de bitácola abierto en la última página, con la fecha de un octubre de 1932 y una sola línea escrita: «Esta noche encendemos. Que Dios reparta nombres».
+
+Del tercero ya no queda nadie, pero el lazo de proa está deshecho, con un cabo cortado. Siete nudos de nuevo. Este cabo no cuenta: guarda.`,
+    textoA:
+`El muelle apunta a la niebla como un dedo que acusa. Tres barcos secos, amarrados para siempre.
+
+En la bitácola del segundo, la última anotación, de octubre de 1932: «Esta noche encendemos. Que Dios reparta nombres». La letra es la misma del cuaderno de arriba. El farero escribía acá lo que allá no le dejaban firmar.
+
+En el tercero, el cabo de proa está cortado y vuelto a anudar: siete nudos. Un cabo de acá abajo, gemelo del que traés del muelle de arriba. Los dos cuentan lo mismo: siete.`,
+    textoB:
+`El muelle apunta a la niebla como un dedo que acusa. Vos te quedás en los cascos: madera seca sin podrirse en cuarenta años. Imposible. Salvo que algo la mantenga seca.
+
+En la bitácola del segundo: «Esta noche encendemos. Que Dios reparta nombres», octubre de 1932. Y en el tercero, un cabo cortado con siete nudos, vuelto a anudar con una traba de marinero. Quien lo anudó usó las manos de alguien que aprendió en tierra. Las marcas de las uñas son de una mano joven.`,
+    alEntrar: (s) => {
+      if (s.flags.vioEmbarcadero) return;
+      s.flags.vioEmbarcadero = true;
+      s.pistas.push('Bitácola de 1932: «Esta noche encendemos. Que Dios reparta nombres». Hay un cabo de siete nudos también acá abajo.');
+      subirNiebla(5);
+    },
+    opciones: [
+      { texto: 'Volver al pueblo', ir: 'faro_viejo' }
+    ]
+  },
+
+  selma_casa: {
+    lugar: 'San Telmo · Farería',
+    mapa: 'fareria',
+    texto:
+`Golpeás una vez. Antes del segundo golpe, la puerta se abre sola y una voz de mujer vieja dice:
+
+—Yo no soy sorda para la puerta. Soy sorda para la gente. La puerta golpea más claro.
+
+Selma, última farera de San Telmo, está sentada junto a un brasero con un mate que no fuma y una lámpara que no parpadea. Alrededor, en las paredes, hay cuerdas: decenas de cuerdas con nudos, colgadas como si fueran calendar.
+
+—Mirá —dice, mirando la niebla por la ventana—, la niebla hoy habla claro. Vos no. Vos hablás como los de arriba: dos palabras de más. Sentate y hablá despacio.`,
+    textoA:
+`Golpeás una vez. La puerta se abre sola y una voz vieja dice:
+
+—Yo no soy sorda para la puerta. Soy sorda para la gente.
+
+Selma, última farera de San Telmo, está junto a un brasero con un mate que no fuma y una lámpara que no parpadea. En las paredes cuelgan decenas de cuerdas con nudos, como un archivo colgado.
+
+—Vos sos la de las preguntas —dice antes de que abras la boca—. Preguntá despacio, que la niebla hoy está parlanchina y yo soy sorda para la gente. Para la niebla, no.`,
+    textoB:
+`Golpeás una vez. La puerta se abre sola y una voz vieja dice:
+
+—Yo no soy sorda para la puerta. Soy sorda para la gente.
+
+Selma, última farera de San Telmo, está junto a un brasero. En las paredes, decenas de cuerdas con nudos. Vos mirás el brasero primero: brasas de carbón, hoy. Alguien baja carbón al pueblo enterrado.
+
+—Vos sos el de las manos —dice antes de que hables—. Yo escuché tu wrench desde la escalera. Sentate, que esta noche se enciende y me gusta tener compañía cuando trabajo.`,
+    alEntrar: (s) => {
+      if (s.flags.conoceSelma) return;
+      s.flags.conoceSelma = true;
+      s.pistas.push('Selma, última farera, vive despierta en San Telmo. Oye la niebla mejor que a las personas.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Preguntar qué cuenta el faro', ir: 'selma_cuenta', rol: 'A', si: (s) => !s.flags.selmaCuenta },
+      { texto: 'Preguntar por el cableado nuevo', ir: 'selma_cable', rol: 'B', si: (s) => !s.flags.selmaCable },
+      { texto: 'Preguntar por la voz que baja de la escalera', ir: 'selma_voz', si: (s) => !s.flags.selmaVoz },
+      { texto: 'Preguntar por Ordóñez', ir: 'selma_ordoñez', si: (s) => s.flags.selmaCuenta || s.flags.selmaCable || s.flags.selmaVoz },
+      { texto: 'Subir a la plaza: es la hora de la rueda', ir: 'eleccion', si: (s) => (s.flags.selmaVoz || s.flags.tomasCuenta) && (s.flags.vioMaquina) },
+      { texto: 'Despedirse y volver al pueblo', ir: 'faro_viejo' }
+    ]
+  },
+
+  selma_cuenta: {
+    lugar: 'San Telmo · Farería',
+    mapa: 'fareria',
+    texto:
+`—¿Qué cuenta el faro? —repite Selma, y por primera vez te mira—. Preguntás como si contestara yo. Contestaba el cuaderno, pero al cuaderno le arrancaron las páginas de arriba.
+
+Se levanta con trabajo y te acerca una cuerda de las paredes: nudos grandes, chicos, uno dorado.
+
+—El faro contaba nombres, flaca. Cada octubre, una vuelta de la rueda: un nombre de acá se iba a la niebla y el pueblo de arriba tenía su añito de calma. Un faro no alumbra: intercambia. Y el registro de todo intercambio es la cuenta de nudos —hace sonar la cuerda con una uña—. El papel miente. La cuenta, no.
+
+Eso que vos traés en el bolso y pesa como culpa —señala tu cuaderno sin mirarlo— tiene siete nombres y un espacio en blanco. Preguntale a la rueda quién firmó el espacio.`,
+    alEntrar: (s) => {
+      if (s.flags.selmaCuenta) return;
+      s.flags.selmaCuenta = true;
+      s.pistas.push('Selma: «Un faro no alumbra: intercambia». Un nombre de abajo por un año de calma arriba.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Seguir preguntando', ir: 'selma_casa' },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo', pasaTurno: true }
+    ]
+  },
+
+  selma_cable: {
+    lugar: 'San Telmo · Farería',
+    mapa: 'fareria',
+    texto:
+`Selma te deja hablar del cableado entero: el generador, el empalme, el caño embutido. Escucha con los ojos cerrados como quien escucha una máquina.
+
+—Yo lo mandé recablear —dice al final, sin excusas—. El que lo hizo trabaja limpio. Un pibe de arriba que ladra.
+
+Se acerca a un cajón y te alcanza el empalme viejo que reemplazó: hecho con torpeza de aprendiz, pero con una traba de marinero perfecta. Vos la reconocés de tu primer año de taller.
+
+—El padre del pibe le prohibió volver a bajar —sigue Selma—. Así que el pibe manda sus manos por el padre: mandó el cable, la masilla y una nota que decía «por si enciende y vos estás sola, Selma». Yo puse el precio: que la última vuelta de esta noche la dé una mano que no sea de acá. Vos sos mano. Quedás invitado.`,
+    alEntrar: (s) => {
+      if (s.flags.selmaCable) return;
+      s.flags.selmaCable = true;
+      s.flags.conoceTomas = true;
+      s.pistas.push('Tomás, el hijo de Ordóñez, es quien recableó la máquina por encargo... para que Selma no esté sola si enciende.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Seguir preguntando', ir: 'selma_casa' },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo', pasaTurno: true }
+    ]
+  },
+
+  selma_voz: {
+    lugar: 'San Telmo · Farería',
+    mapa: 'fareria',
+    texto:
+`—La voz que baja por la escalera —decís, y Selma te corta con la mano.
+
+—La voz no baja. Las voces viven en la niebla, esta noche más que nunca, que está por encender. La niebla devuelve lo que se le pagó: si escuchás a alguien que se fue, no es que te llame. Es que va a ser cobrado.
+
+Pausa. El mate da una vuelta que no llega a nadie.
+
+—Te voy a decir lo que le decía a mi marido, farero, que también escuchaba a su hermano: no contestés. Contestar es firmar. Si contestás, el espacio en blanco de la rueda se llena con la voz del que contestó, no con la del que llamó.
+
+Si escuchás que te llama alguien querido allá arriba, en la escalera, no le contestes. Y si tu compañero va a contestar, vos tapale la boca. Físicamente, pibe. Con la mano.`,
+    alEntrar: (s) => {
+      if (s.flags.selmaVoz) return;
+      s.flags.selmaVoz = true;
+      s.pistas.push('Las voces de la niebla van a ser cobradas. Contestar a una voz es firmar el espacio en blanco de la rueda.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Seguir preguntando', ir: 'selma_casa' },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo', pasaTurno: true }
+    ]
+  },
+
+  selma_ordoñez: {
+    lugar: 'San Telmo · Farería',
+    mapa: 'fareria',
+    texto:
+`—Ordóñez —dice Selma, y su voz se le pone de farera: más grave, menos vieja—. El apellido de acá abajo era Ordóñez también. De los que se quedaron en el pueblo de arriba cuando el del farero de acá se enterró.
+
+Su padre bajó una noche de octubre a desarmar la rueda. Volvió sin él y con un cabo nuevo en la mano: siete nudos. Y la frase que después le ensañó al hijo: «San Telmo nunca existió». Se la repite desde entonces para que no se le desarme en la boca.
+
+—Ordóñez no es malo —concluye Selma—. Ordóñez es un hombre con la puerta abierta de más. Y esta noche mandó a dos de arriba para que elijo esta vez no sea de su familia. Como todas las noches que mandó a alguien.
+
+Te sirve el mate. Está frío. Del brasero sube, por primera vez, un humo que huele a puerto.`,
+    alEntrar: (s) => {
+      if (s.flags.selmaOrdonez) return;
+      s.flags.selmaOrdonez = true;
+      s.pistas.push('El padre de Ordóñez bajó a desarmar la rueda y volvió solo, contando siete nudos. Ordóñez manda gente de arriba para que la cuenta no toque a los suyos.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Seguir preguntando', ir: 'selma_casa' },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo', pasaTurno: true }
+    ]
+  },
+
+  tomas_encuentro: {
+    lugar: 'San Telmo · Calle de la capilla',
+    mapa: 'capilla',
+    texto:
+`En la esquina de la capilla hay un pibe sentado en el cordón, con una linterna de las de bajo el agua y una caja de herramientas de los de arriba.
+
+Cuando te ve, se levanta de un salto, nervioso, y ladra. Tres ladridos. Pausa. Se lleva las manos a la boca, avergonzado, y dice, con una voz que pelea por salir:
+
+—No es que ladre porque quiera. Ladro para que la niebla no me aprenda la voz. Si no habla, no puede cobrar mi nombre. Mi papá no sabe que bajé. Si me escuchás, no contestés. Y si te llama por tu nombre... tapate los oídos y corre.`,
+    textoA:
+`En la esquina de la capilla hay un pibe con una linterna de submarino y una caja de herramientas. Te ve y ladra: tres, pausa, tres. Después se tapa la boca con las manos, avergonzado.
+
+—No ladro porque quiera —dice, con una voz que pelea por salir—. Ladro para que la niebla no me aprenda la voz.
+
+Es Tomás, el hijo de Ordóñez. Bajó por el cable, por la masilla, por Selma: el que preparó la máquina para que esta noche no la tocara su papá. Un plan de crío, perfecto y trágico.`,
+    textoB:
+`En la esquina de la capilla hay un pibe con tu misma caja de herramientas —de las de arriba— y una linterna de submarino. Te ve, ladra tres veces, pausa, tres. Se avergüenza.
+
+—No ladro porque quiera. Ladro para que la niebla no me aprenda la voz.
+
+Es Tomás. El autor del empalme que vos mismo encontraste limpio bajo la lona. Un pibe que trabaja con las manos de un hombre: recableó la máquina para que Selma no la abrazara sola esta noche. Un aprendiz que nunca tuvo a quién enseñarle la traba de marinero. Vos sí. Se lo notas en la mirada.`,
+    alEntrar: (s) => {
+      if (s.flags.encontroTomas) return;
+      s.flags.encontroTomas = true;
+      s.flags.conoceTomas = true;
+      s.pistas.push('Tomás bajó a San Telmo con herramientas de arriba: recableó la máquina para que su padre no tenga que abrazar la rueda.');
+      bajarNiebla(10);
+    },
+    opciones: [
+      { texto: 'Preguntar a quién va a cobrar la rueda esta noche', ir: 'tomas_cuenta', si: (s) => !s.flags.tomasCuenta },
+      { texto: 'Quedarse a cuidarlo un rato', ir: 'tomas_cuida', si: (s) => !s.flags.tomasCuido },
+      { texto: 'Ir a la plaza con él: es la hora de la rueda', ir: 'eleccion', si: (s) => s.flags.selmaVoz && s.flags.vioMaquina },
+      { texto: 'Volver al pueblo', ir: 'faro_viejo' }
+    ]
+  },
+
+  tomas_cuenta: {
+    lugar: 'San Telmo · Calle de la capilla',
+    mapa: 'capilla',
+    texto:
+`—La rueda cobra el nombre que graba en el espacio vacío —dice Tomás, despacito, como quien ya lo pensó mil veces—. Selma dice que siempre fue gente de acá, del pueblo de abajo. Que es lo justo: ellos viven, nosotros la calma.
+
+Pero esta noche el espacio va lleno por primera vez con alguien de arriba. Porque mi papá mandó a dos de arriba —te mira, y recién ahora entiende que está hablando de vosotros—.
+
+Se queda callado un rato. La linterna le tiembla apenas.
+
+—Yo pensé que si la máquina estaba rota, mi papá no tenía que mandar a nadie. La arreglé para eso. Para que no... —se corrige—. Para que la abrazara Selma, que es de abajo y es vieja y ya vivió mucho. No pensé en ustedes. Perdón.
+
+Arrastra la caja de herramientas hacia la escalera. Vuelve a subir, sin ladrar, sin hablar, mordiéndose la voz para que la niebla no se la aprenda.`,
+    alEntrar: (s) => {
+      if (s.flags.tomasCuenta) return;
+      s.flags.tomasCuenta = true;
+      s.pistas.push('Tomás arregló la máquina para que la abrazara Selma y no unos decretados de arriba. La vuelta de esta noche cobrará a alguien de arriba.');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Acompañarlo hasta la escalera', ir: 'escalera', pasaTurno: true },
+      { texto: 'Dejarlo ir y volver al pueblo', ir: 'faro_viejo' }
+    ]
+  },
+
+  tomas_cuida: {
+    lugar: 'San Telmo · Calle de la capilla',
+    mapa: 'capilla',
+    texto:
+`Te sentás en el cordón al lado de Tomás, sin decir nada, el tiempo que hace falta.
+
+La niebla del mar se estira y se recoge. En las casas, alguien tose una sola vez y se calla. El pibe apoya la cabeza en tu hombro un segundo, como quien verifica que existís, y se endereza enseguida, porque es grande.
+
+Cuando se va, deja en tu mano el cuchillo de mamografía con que cortó el cabo, empuñadura gasta, filo impecable.
+
+—Si encienden —dice—, que alguien de arriba sepa el nombre de acá. Sino esto no existió.`,
+    alEntrar: (s) => {
+      if (s.flags.tomasCuido) return;
+      s.flags.tomasCuido = true;
+      s.inventario.push('Cuchillo de marinería de Tomás');
+      s.pistas.push('Tomás: «Si encienden, que alguien de arriba sepa el nombre de acá. Sino esto no existió».');
+      bajarNiebla(5);
+    },
+    opciones: [
+      { texto: 'Volver al pueblo', ir: 'faro_viejo', pasaTurno: true }
+    ]
+  },
+  /* ═══════════ ACTO III · LA ELECCIÓN ═══════════ */
+
+  eleccion: {
+    lugar: 'San Telmo · La rueda espera',
+    mapa: 'maquina',
+    texto: (s) => {
+      const base =
+`La plaza entera de San Telmo espera alrededor de la rueda de latón. Las respiraciones de las casas se oyen ahora sin puerta de por medio: todo el pueblo salió a mirar, en silencio, con los pies en la calle y la cara hacia la máquina.
+
+La luz azul de la torre dejó de girar: apunta fija, recta, al espacio octavo del aro. Pulido, limpio, a la altura de la mano.
+
+Selma aparece en la puerta de la farería, con su mate frío y su cara de siempre.
+
+—Medianoche —dice—. El pueblo de arriba ya está durmiendo la siesta de los que no saben. Es la hora del intercambio: una vuelta de la rueda, un nombre en el latón, un año de niebla en pago.
+
+—La vuelta —agrega— la tiene que dar una mano de arriba. Así se firmó siempre. Y arriba siempre mandó manos que no sabían lo que firmaban.`;
+      if (s.flags.faroEncendido) {
+        return base + `
+
+La rueda ya dio una vuelta esta noche, con la mano de ustedes o sin ella: el faro de arriba ya está encendido. El espacio octavo ya tiene un nombre tachado. La pregunta ya no es si la máquina funciona. La pregunta es si la dejan seguir.`;
+      }
+      return base;
+    },
+    alEntrar: (s) => {
+      if (s.flags.enEleccion) return;
+      s.flags.enEleccion = true;
+    },
+    opciones: [
+      { texto: 'Dar la vuelta: encender el faro de arriba', ir: 'final_encender' },
+      { texto: 'Romper la rueda para siempre', ir: 'final_apagar', si: (s) => s.flags.selmaCuenta || s.flags.selmaVoz || s.flags.tomasCuenta },
+      { texto: 'Cantar el octavo nombre con la voz, no con la letra', ir: 'final_voz', si: (s) => (s.flags.selmaVoz && s.flags.tomásDibujo) || (s.flags.selmaVoz && s.flags.tomasCuenta) }
+    ]
+  },
+
+  final_encender: {
+    final: 'encender',
+    lugar: 'San Telmo · Una vuelta entera',
+    mapa: 'maquina',
+    texto:
+`La mano se apoya en el aro y la rueda arranca sola, mansa, con la gracia de las cosas que esperaron mucho: una vuelta entera, un año entero, el traqueteo de un latón que cuenta en voz baja.
+
+El espacio octavo se llena. La luz azul se apaga con un suspiro de mecánica conforme. En las casas, las respiraciones se ordenan como un coro que sale del ensayo: este año, abajo, hay alguien nuevo que respira.
+
+Arriba, el faro de Puerto Niebla gira por primera vez en cuarenta años, y la niebla se retira del pueblo como una marea con respeto. Gente de arriba va a despertar con un aire raro, limpio, y con una lástima sin nombre, y no sabrá nunca por qué.
+
+Selma cierra la puerta de la farería. Antes de cerrarla del todo dice:
+
+—Vuelvan el octubre que vengan a menos. Que las máquinas viejas no hacen favor dos veces.
+
+La escalera de piedra, al subir, tiene un peldaño menos que a la bajada.`,
+    opciones: []
+  },
+
+  final_apagar: {
+    final: 'apagar',
+    lugar: 'San Telmo · La rueda no vuelve a girar',
+    mapa: 'maquina',
+    texto:
+`El cuchillo de marinería entra en el cubo de la rueda y la cuerdas de tripa se van cortando una por una, con un sonido de arpa que se rinde.
+
+La luz azul de la torre parpadea una vez, ofendida, y se apaga para siempre. La niebla del mar entra al pueblo enterrado como entra el agua a un barco: sin apuro, ganando todo.
+
+Las respiraciones de las casas no se despiden: se apagan, casa por casa, en el orden en que se encienden las luces de un pueblo que se va a dormir.
+
+Selma, en la puerta de la farería, no dice nada. Se quita el chambergo y lo apoya en el suelo, con un cuidado que a uno le duele ver. Su puerta, esta vez, sí se cierra del todo.
+
+Arriba, el faro de Puerto Niebla seguirá apagado para siempre. La niebla de arriba ya no tiene quién la retire, pero ya tampoco tiene quién la llame. Puerto Niebla va a ser un pueblo gris, mojado y de a poco olvidado, con una colina arriba donde nadie manda a nadie.
+
+La escalera de piedra, al subir, tiene tres peldaños menos que a la bajada.`,
+    opciones: []
+  },
+
+  final_voz: {
+    final: 'voz',
+    lugar: 'San Telmo · El nombre que se canta',
+    mapa: 'maquina',
+    texto:
+`La mano se posa sobre el aro, pero la vuelta no la da la muñeca: la da la garganta.
+
+El octavo nombre no se graba con punzón: se canta. Se canta bajito, con la voz que aprendió a nombrar a las cosas para que no se le perdieran, el nombre de un pueblo entero enterrado, su nombre de verdad: San Telmo, dicho por alguien de arriba, delante de la rueda.
+
+El latón vibra. No se llena ninguna letra en el espacio octavo: se llena de un sonido. La rueda gira media vuelta, extraña, entera, nueva.
+
+La luz azul de la torre cambia de color por primera vez en noventa años: se vuelve blanca, como una lámpara de aceite, como una casa con luz adentro.
+
+Las puertas se abren. Toda la gente de San Telmo sale a la plaza y camina hacia el embarcadero seco, y la niebla del mar se aparta bajo sus pies como una vereda. Alguien, en el muelle, agarra un remo por pura costumbre.
+
+Selma te mira fijo, con la boca abierta, vieja farera que nunca vio esto, y dice:
+
+—Un faro no alumbra: intercambia. Vos acabás de devolver un nombre sin pedir nada. Así no funciona. Gracias.
+
+La escalera de piedra, al subir, tiene los mismos peldaños que a la bajada. Y del lado de arriba, el faro de Puerto Niebla amanece encendido con una luz blanca y quieta, que no gira, que no cuenta: alumbra.
+
+Abajo, por primera vez en noventa años, se oye el mar.`,
+    opciones: []
   }
 };
-
 /* =========================================================
    3. MOTOR
    ========================================================= */
 const $ = (id) => document.getElementById(id);
+const PREFS_REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Devuelve el texto de la escena para el rol activo:
 // textoA/textoB (si existen) sustituyen al texto común.
@@ -777,9 +1726,54 @@ function textoDeEscena(esc) {
   return typeof def === 'function' ? def(S) : def;
 }
 
+/* Revelaciones que «la niebla habla» puede soltar al 100 % */
+const REVELACIONES = [
+  'La niebla cuenta: los nombres tachados del cuaderno eran todos de San Telmo, y uno de ellos era Ordóñez, el abuelo.',
+  'La niebla recuerda: la escalera tiene los peldaños que le faltan al faro de arriba. Bajan contando años.',
+  'La niebla confiesa: el octavo espacio de la rueda se pulió esta misma tarde, con el cuchillo de marinería de un pibe.',
+  'La niebla advierte: Selma ya abrazó la rueda una vez, en 1986. Por eso el faro de arriba lleva cuarenta años apagado.',
+  'La niebla repite: el cabo del muelle lo anudó un hombre que no sabía escribir pero sabía contar. Cuento uno, cuento dos, cuento siete.'
+];
+
+/* Alucinaciones por niebla >= 40: una línea fantasma por escena */
+const ALUCINACIONES = [
+  'Algo, a tu espalda, dice tu nombre con tu propia voz.',
+  'Las sombras de la habitación se acomodan para escucharte mejor.',
+  'Por un instante, el olor a mar que no está en ningún mar de arriba.',
+  'Alguien cuenta despacio hasta siete y no sabés dónde.',
+  'Un escalón que no estaba cruje bajo un peso que no es el tuyo.',
+  'La luz de la lámpara se inclina, como asintiendo.'
+];
+function alucinacion() {
+  const i = Math.floor(Math.random() * ALUCINACIONES.length);
+  return '\n\n' + ALUCINACIONES[i];
+}
+
+/* Opciones sumergidas por niebla: visibles pero no elegibles */
+function opcionSumergida(op) {
+  const max = (typeof op.nieblaMax === 'number') ? op.nieblaMax : null;
+  return max !== null && S.niebla > max;
+}
+
 function render() {
+  if ($('pantalla-juego').classList.contains('oculta')) return;
   const esc = escenas[S.escena];
   if (!esc) return;
+
+  // Evento forzado: la niebla habla (una vez por escena con niebla al 100%)
+  const claveN = 'nieblaHablo_' + S.escena;
+  if (S.niebla >= 100 && !S.flags[claveN]) {
+    S.flags[claveN] = true;
+    const revelables = REVELACIONES.filter(t => !S.pistas.includes(t));
+    const revelada = revelables.length ? revelables[Math.floor(Math.random() * revelables.length)] : null;
+    if (revelada) S.pistas.push(revelada);
+    S.niebla = 70;
+    programarAutoguardado();
+    mostrarModal('La niebla habla',
+      (revelada ? revelada + '\n\n' : '') +
+      'Dice demasiado, dice todo junto, y el peso de lo dicho la hace retroceder hasta el setenta por ciento.',
+      [{ texto: 'Escuchar hasta el final', fn: () => render() }]);
+  }
 
   // Indicador de turno
   const jug = S.jugadores[S.turno] || S.jugadores.A;
@@ -787,22 +1781,36 @@ function render() {
   ind.textContent = 'Turno de ' + jug.nombre + ' — ' + jug.rol;
   ind.classList.remove('turno-A', 'turno-B');
   ind.classList.add('turno-' + S.turno);
-  if (turnoAnim) {
+  if (turnoAnim && !PREFS_REDUCE) {
     ind.classList.remove('destello');
     void ind.offsetWidth; // reinicia la animación
     ind.classList.add('destello');
-    turnoAnim = false;
   }
+  turnoAnim = false;
 
   $('lugar').textContent = esc.lugar || '';
 
+  // Texto (con alucinaciones si la niebla es alta)
   const elTexto = $('texto');
-  elTexto.textContent = textoDeEscena(esc);
+  let contenido = textoDeEscena(esc) || '';
+  elTexto.classList.toggle('alucinando', S.niebla >= 40);
+  if (S.niebla >= 40 && esc.opciones && esc.opciones.length > 0) {
+    contenido += alucinacion();
+  }
+  elTexto.textContent = '';
   elTexto.classList.remove('fade');
   void elTexto.offsetWidth; // reinicia la animación
-  elTexto.classList.add('fade');
+  if (prefs.maquina && !PREFS_REDUCE) {
+    escribirMaquina(elTexto, contenido, () => renderOpciones(esc));
+    elTexto.classList.add('fade');
+  } else {
+    elTexto.textContent = contenido;
+    elTexto.classList.add('fade');
+    renderOpciones(esc);
+  }
+}
 
-  // Opciones: solo las del rol activo ('ambos' siempre visibles)
+function renderOpciones(esc) {
   const cont = $('opciones');
   cont.innerHTML = '';
   let hayOpciones = false;
@@ -810,6 +1818,20 @@ function render() {
     if (op.si && !op.si(S)) return;
     const rol = (op.rol === 'A' || op.rol === 'B') ? op.rol : 'ambos';
     if (rol !== 'ambos' && rol !== S.turno) return;
+    if (opcionSumergida(op)) {
+      const d = document.createElement('div');
+      d.className = 'opcion-sumergida';
+      d.setAttribute('aria-disabled', 'true');
+      d.innerHTML = '';
+      d.appendChild(document.createTextNode(op.texto));
+      const tag = document.createElement('span');
+      tag.className = 'tag-niebla';
+      tag.textContent = 'Sumergida en niebla (' + S.niebla + '%) — bájala para llegar';
+      d.appendChild(tag);
+      cont.appendChild(d);
+      hayOpciones = true;
+      return;
+    }
     hayOpciones = true;
     const b = document.createElement('button');
     b.className = 'opcion';
@@ -823,18 +1845,36 @@ function render() {
     p.textContent = 'Aquí no tienes acciones. Cede el turno a tu compañero.';
     cont.appendChild(p);
   }
-
   renderPanel();
+}
+
+/* Efecto máquina de escribir: revela el texto por caracteres */
+let maquinaTimer = null;
+function escribirMaquina(el, texto, alTerminar) {
+  if (maquinaTimer) { clearTimeout(maquinaTimer); maquinaTimer = null; }
+  el.classList.add('maquina');
+  let i = 0;
+  const paso = () => {
+    i = Math.min(texto.length, i + 3);
+    el.textContent = texto.slice(0, i);
+    if (i < texto.length) {
+      maquinaTimer = setTimeout(paso, 12);
+    } else {
+      maquinaTimer = null;
+      if (alTerminar) alTerminar();
+    }
+  };
+  paso();
 }
 
 // alEntrar se ejecuta SOLO al transicionar a una escena (nunca al
 // re-renderizar por cambio de turno), para no repetir efectos.
 function elegir(op) {
-  if (op.efecto) op.efecto(S);
+  try {
+    if (op.efecto) op.efecto(S);
+  } catch (e) { /* un efecto no debe romper la partida */ }
   if (op.ir) {
-    S.escena = op.ir;
-    const esc = escenas[op.ir];
-    if (esc && esc.alEntrar) esc.alEntrar(S);
+    irAEscena(op.ir);
   }
   if (op.pasaTurno) {
     S.turno = (S.turno === 'A') ? 'B' : 'A';
@@ -843,20 +1883,48 @@ function elegir(op) {
   render();
 }
 
+function irAEscena(id, silencioso) {
+  const esc = escenas[id];
+  if (!esc) {
+    // Referencia a escena inexistente: no romper el juego
+    mostrarModal('La niebla se traga este recuerdo',
+      'El camino que elegiste se disuelve en la niebla. Vuelven sobre sus pasos.',
+      [{ texto: 'Volver', fn: () => irAEscena('inicio') }]);
+    S.escena = 'inicio';
+    render();
+    return;
+  }
+  S.escena = id;
+  try {
+    if (esc.alEntrar) esc.alEntrar(S);
+  } catch (e) {
+    mostrarModal('La niebla se traga este recuerdo',
+      'Algo ocurrió que la niebla prefiere no contar. Siguen adelante.',
+      [{ texto: 'Seguir', fn: cerrarModal }]);
+  }
+  if (esc.final) {
+    alcanzarFinal(esc.final);
+    return;
+  }
+  programarAutoguardado();
+}
+
 function alternarTurno() {
   S.turno = (S.turno === 'A') ? 'B' : 'A';
   turnoAnim = true;
+  programarAutoguardado();
   render();
 }
 
 /* =========================================================
-   4. PANEL LATERAL
+   4. PANEL LATERAL (niebla, jugadores, inventario, pistas,
+      deducciones, conexiones, minimapa)
    ========================================================= */
 function renderPanel() {
   // Niebla
   const n = Math.min(100, Math.max(0, S.niebla));
   $('fog-fill').style.width = n + '%';
-  $('fog-texto').textContent = n + ' %';
+  $('fog-texto').textContent = n + ' %' + (n >= 70 ? ' · la niebla opina' : (n >= 40 ? ' · la niebla escucha' : ''));
 
   // Jugadores (fichas)
   const lj = $('lista-jugadores');
@@ -883,51 +1951,319 @@ function renderPanel() {
 
   // Inventario
   const inv = $('lista-inventario');
-  inv.innerHTML = '';
-  if (S.inventario.length === 0) {
-    inv.innerHTML = '<li class="vacio">Nada todavía.</li>';
-  } else {
-    S.inventario.forEach((i) => {
-      const li = document.createElement('li');
-      li.textContent = i;
-      inv.appendChild(li);
-    });
-  }
+  listar(inv, S.inventario, 'Nada todavía.');
 
   // Pistas
   const pis = $('lista-pistas');
-  pis.innerHTML = '';
-  if (S.pistas.length === 0) {
-    pis.innerHTML = '<li class="vacio">Sin pistas.</li>';
-  } else {
-    S.pistas.forEach((p) => {
-      const li = document.createElement('li');
-      li.textContent = p;
-      pis.appendChild(li);
-    });
+  listar(pis, S.pistas, 'Sin pistas.');
+
+  // Deducciones
+  const ded = $('lista-deducciones');
+  listar(ded, S.deducciones, 'Ninguna todavía.');
+
+  // Conexiones disponibles
+  renderConexiones();
+  renderMinimapa();
+}
+
+function listar(ul, items, vacio) {
+  ul.innerHTML = '';
+  if (!items || items.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'vacio';
+    li.textContent = vacio;
+    ul.appendChild(li);
+    return;
   }
+  items.forEach((i) => {
+    const li = document.createElement('li');
+    li.textContent = i;
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- DEDUCCIONES ---------- */
+const CONEXIONES = [
+  {
+    id: 'nudos_nombres',
+    requiere: (s) => s.pistas.some(p => p.includes('siete nudos alineados')) &&
+                 s.pistas.some(p => p.includes('Siete nombres tachados')),
+    deduccion: 'El cabo y el cuaderno llevan la misma cuenta: siete entregas. El octavo espacio, en ambos, espera.',
+    alConectar: (s) => bajarNiebla(10)
+  },
+  {
+    id: 'tomas_cable',
+    requiere: (s) => s.pistas.some(p => p.includes('Tomás, el hijo de Ordóñez')) &&
+                 s.pistas.some(p => p.includes('cableado nuevo')),
+    deduccion: 'El cableado nuevo del faro lo puso Tomás: el hijo de Ordóñez preparó la máquina por su cuenta.',
+    alConectar: (s) => bajarNiebla(10)
+  },
+  {
+    id: 'plano_puerta',
+    requiere: (s) => s.pistas.some(p => p.includes('Los planos mienten')) &&
+                 s.pistas.some(p => p.includes('puerta pequeña que no salía')),
+    deduccion: 'La puerta borrada de los planos es la entrada al faro original: San Telmo no solo existió, sigue ahí.',
+    alConectar: (s) => bajarNiebla(10)
+  },
+  {
+    id: 'fecha_octubre',
+    requiere: (s) => s.pistas.some(p => p.includes('Las fechas del bastidor son anuales')) &&
+                 s.pistas.some(p => p.includes('bitácola') || p.includes('1932')),
+    deduccion: 'El encendido anual de octubre viene de 1932: la bitácola de abajo y el bastidor de arriba son el mismo registro.',
+    alConectar: (s) => bajarNiebla(10)
+  },
+  {
+    id: 'voz_trampa',
+    requiere: (s) => s.pistas.some(p => p.includes('Contestar a una voz es firmar')) &&
+                 s.pistas.some(p => p.includes('voz conocida pide ayuda')),
+    deduccion: 'Las voces del sótano no piden ayuda: piden una firma. Responderles es ocupar el espacio octavo.',
+    alConectar: (s) => bajarNiebla(10)
+  },
+  {
+    id: 'orde_tomas',
+    requiere: (s) => s.pistas.some(p => p.includes('Ordóñez manda gente')) &&
+                 s.pistas.some(p => p.includes('Tomás bajó a San Telmo')),
+    deduccion: 'El padre manda extraños arriba para que la rueda no cobre a los suyos; el hijo baja a arreglársela a Selma. Dos Ordóñez, dos rebeliones.',
+    alConectar: (s) => bajarNiebla(10)
+  }
+];
+
+function renderConexiones() {
+  const cont = $('conexiones');
+  cont.innerHTML = '';
+  CONEXIONES.forEach((c) => {
+    if (S.deducciones.includes(c.deduccion)) return;
+    if (!c.requiere(S)) return;
+    const div = document.createElement('div');
+    div.className = 'conexion';
+    div.textContent = 'Dos pistas podrían significar algo juntas.';
+    const b = document.createElement('button');
+    b.textContent = 'Conectar pistas';
+    b.addEventListener('click', () => conectar(c));
+    div.appendChild(b);
+    cont.appendChild(div);
+  });
+}
+
+function conectar(c) {
+  if (!c.requiere(S) || S.deducciones.includes(c.deduccion)) return;
+  S.deducciones.push(c.deduccion);
+  c.alConectar(S);
+  mostrarModal('Deducción',
+    c.deduccion + '\n\nLa niebla retrocede un paso, como quien reconoce que la entendiste.',
+    [{ texto: 'Seguir', fn: cerrarModal }]);
+  programarAutoguardado();
+  renderPanel();
+}
+/* =========================================================
+   5. MINIMAPA (SVG inline)
+   ========================================================= */
+const MAPA_PUNTOS = {
+  muelle:      { cx: 22,  cy: 150, nombre: 'Muelle' },
+  colina:      { cx: 55,  cy: 120, nombre: 'Colina' },
+  casa:        { cx: 44,  cy: 96,  nombre: 'Casa tapiada' },
+  faro:        { cx: 88,  cy: 58,  nombre: 'Faro' },
+  escalera:    { cx: 88,  cy: 96,  nombre: 'Escalera' },
+  santelmo:    { cx: 70,  cy: 150, nombre: 'San Telmo' },
+  maquina:     { cx: 82,  cy: 148, nombre: 'La rueda' },
+  embarcadero: { cx: 105, cy: 150, nombre: 'Embarcadero' },
+  fareria:     { cx: 58,  cy: 138, nombre: 'Farería' },
+  capilla:     { cx: 70,  cy: 120, nombre: 'Capilla' }
+};
+
+function mapaDeEscena(esc) {
+  return (esc && esc.mapa) || 'muelle';
+}
+
+function renderMinimapa() {
+  const el = $('minimapa');
+  const p = MAPA_PUNTOS[mapaDeEscena(escenas[S.escena])] || MAPA_PUNTOS.muelle;
+  const svg = `
+<svg viewBox="0 0 130 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de Puerto Niebla">
+  <!-- costa -->
+  <path class="mm-ruta" d="M6,158 C30,150 60,162 126,156" />
+  <!-- colina y camino -->
+  <path class="mm-ruta" d="M22,150 C34,138 44,128 55,120 C68,108 78,84 88,58" />
+  <!-- muelle -->
+  <rect class="mm-lugar" x="14" y="146" width="16" height="5" rx="1" />
+  <rect class="mm-lugar" x="18" y="138" width="8" height="9" rx="1" />
+  <!-- casa tapiada -->
+  <rect class="mm-lugar" x="40" y="92" width="9" height="7" rx="1" />
+  <!-- faro -->
+  <polygon class="mm-lugar" points="84,62 92,62 90,30 86,30" />
+  <circle class="mm-lugar" cx="88" cy="26" r="3" />
+  <!-- escalera descendente -->
+  <path class="mm-ruta" d="M88,66 L88,96 L70,150" stroke-dasharray="2 2" />
+  <!-- San Telmo -->
+  <rect class="mm-lugar" x="64" y="146" width="12" height="6" rx="1" />
+  <rect class="mm-lugar" x="52" y="134" width="9" height="7" rx="1" />
+  <rect class="mm-lugar" x="66" y="116" width="8" height="6" rx="1" />
+  <rect class="mm-lugar" x="78" y="144" width="8" height="8" rx="4" />
+  <rect class="mm-lugar" x="100" y="144" width="12" height="4" rx="1" />
+  <!-- aquí -->
+  <circle class="mm-aqui" cx="${p.cx}" cy="${p.cy}" r="4" />
+  <text x="${p.cx}" y="${p.cy - 8}" font-size="7" fill="#8b9bb0" text-anchor="middle" font-family="system-ui,sans-serif">${p.nombre}</text>
+</svg>`;
+  el.innerHTML = svg;
 }
 
 /* =========================================================
-   5. GUARDADO / CARGA (v2)
+   6. AUDIO (Web Audio, síntesis en vivo, sin archivos)
    ========================================================= */
+const AUDIO = { ctx: null, master: null, mar: null, activo: false };
+
+function iniciarAudio() {
+  if (AUDIO.ctx) { AUDIO.ctx.resume(); return; }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    AUDIO.ctx = new AC();
+    AUDIO.master = AUDIO.ctx.createGain();
+    AUDIO.master.gain.value = 0;
+    AUDIO.master.connect(AUDIO.ctx.destination);
+
+    // Rumor de mar: ruido filtrado con vaivén de ganancia
+    const len = AUDIO.ctx.sampleRate * 2;
+    const buf = AUDIO.ctx.createBuffer(1, len, AUDIO.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = AUDIO.ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const filtro = AUDIO.ctx.createBiquadFilter();
+    filtro.type = 'lowpass'; filtro.frequency.value = 420; filtro.Q.value = 0.6;
+    const lfo = AUDIO.ctx.createOscillator();
+    const lfoGain = AUDIO.ctx.createGain();
+    lfo.frequency.value = 0.12; lfoGain.gain.value = 160;
+    lfo.connect(lfoGain); lfoGain.connect(filtro.frequency); lfo.start();
+    const gMar = AUDIO.ctx.createGain();
+    gMar.gain.value = 0.35;
+    src.connect(filtro); filtro.connect(gMar); gMar.connect(AUDIO.master);
+    src.start();
+    AUDIO.mar = src;
+
+    AUDIO.activo = true;
+  } catch (e) { AUDIO.ctx = null; }
+}
+
+function setSonido(on) {
+  prefs.sonido = on;
+  guardarPrefs();
+  $('btn-sonido').textContent = 'Sonido: ' + (on ? 'encendido' : 'apagado');
+  if (on) {
+    iniciarAudio();
+    if (AUDIO.ctx) {
+      AUDIO.ctx.resume();
+      AUDIO.master.gain.cancelScheduledValues(AUDIO.ctx.currentTime);
+      AUDIO.master.gain.setTargetAtTime(0.5, AUDIO.ctx.currentTime, 0.5);
+    }
+  } else if (AUDIO.ctx) {
+    AUDIO.master.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.3);
+  }
+}
+
+/* Tañido metálico del mecanismo (transición a escenas del faro) */
+function sfxTanido() {
+  if (!AUDIO.ctx || !prefs.sonido) return;
+  const t = AUDIO.ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach((f, i) => {
+    const o = AUDIO.ctx.createOscillator();
+    const g = AUDIO.ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = f * 0.5;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12 / (i + 1), t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    o.connect(g); g.connect(AUDIO.master);
+    o.start(t); o.stop(t + 3.4);
+  });
+}
+
+/* Nota grave para transiciones de escena */
+function sfxNota() {
+  if (!AUDIO.ctx || !prefs.sonido) return;
+  const t = AUDIO.ctx.currentTime;
+  const o = AUDIO.ctx.createOscillator();
+  const g = AUDIO.ctx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(110, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.8);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.09, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(g); g.connect(AUDIO.master);
+  o.start(t); o.stop(t + 1);
+}
+
+/* =========================================================
+   7. MODAL (reemplaza alert/confirm)
+   ========================================================= */
+function mostrarModal(titulo, cuerpo, botones) {
+  const fondo = $('modal-fondo');
+  $('modal-titulo').textContent = titulo;
+  $('modal-cuerpo').textContent = cuerpo;
+  const cont = $('modal-botones');
+  cont.innerHTML = '';
+  (botones || [{ texto: 'Aceptar', fn: cerrarModal }]).forEach((b) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = b.texto;
+    btn.addEventListener('click', () => { cerrarModal(); if (b.fn) b.fn(); });
+    cont.appendChild(btn);
+  });
+  fondo.classList.remove('oculta');
+  const primero = cont.querySelector('button');
+  if (primero) primero.focus();
+}
+
+function cerrarModal() {
+  $('modal-fondo').classList.add('oculta');
+}
+
+document.addEventListener('keydown', (e) => {
+  if ($('modal-fondo').classList.contains('oculta')) return;
+  if (e.key === 'Escape') cerrarModal();
+});
+
+/* =========================================================
+   8. GUARDADO / CARGA (v2) + AUTOGUARDADO
+   ========================================================= */
+let autoTimer = null;
+function programarAutoguardado() {
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    autoTimer = null;
+    autoguardar();
+  }, 500);
+}
+
+function serializar() {
+  return JSON.stringify(S);
+}
+
+function autoguardar() {
+  try { localStorage.setItem(CLAVE_GUARDADO, serializar()); } catch (e) { /* sin espacio: seguimos */ }
+}
+
 function guardar() {
   try {
-    localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(S));
-    alert('Partida guardada.');
+    localStorage.setItem(CLAVE_GUARDADO, serializar());
+    mostrarModal('Partida guardada', 'La niebla recuerda dónde estaban. Pueden apagar la linterna.', [{ texto: 'Seguir', fn: null }]);
   } catch (e) {
-    alert('No se pudo guardar la partida.');
+    mostrarModal('No se pudo guardar', 'El pueblo no quiere que esta noche quede escrita. Prueben de nuevo.', [{ texto: 'Seguir', fn: null }]);
   }
 }
 
 function cargar() {
   try {
     const raw = localStorage.getItem(CLAVE_GUARDADO);
-    if (!raw) { alert('No hay partida guardada.'); return false; }
+    if (!raw) {
+      mostrarModal('No hay partida guardada', 'La niebla no guarda nada de esta noche todavía.', [{ texto: 'Volver', fn: null }]);
+      return false;
+    }
     const d = JSON.parse(raw);
     if (!d || !d.jugadores || !d.jugadores.A || !d.jugadores.B ||
         !d.jugadores.A.nombre || !d.jugadores.B.nombre) {
-      alert('La partida guardada es de una versión incompatible.');
+      mostrarModal('Partida incompatible', 'La partida guardada es de una versión anterior. Empiecen una noche nueva.', [{ texto: 'Volver', fn: null }]);
       return false;
     }
     // Valores por defecto defensivos
@@ -937,12 +2273,13 @@ function cargar() {
     if (!d.flags) d.flags = {};
     if (!Array.isArray(d.inventario)) d.inventario = [];
     if (!Array.isArray(d.pistas)) d.pistas = [];
+    if (!Array.isArray(d.deducciones)) d.deducciones = [];
     if (typeof d.niebla !== 'number') d.niebla = 0;
     if (!d.escena || !escenas[d.escena]) d.escena = 'inicio';
     S = d;
     return true;
   } catch (e) {
-    alert('La partida guardada está corrupta.');
+    mostrarModal('Partida corrupta', 'Lo guardado se pudrió como los cabos del muelle. Hay que empezar de cero.', [{ texto: 'Volver', fn: null }]);
     return false;
   }
 }
@@ -956,15 +2293,81 @@ function hayPartida() {
 }
 
 /* =========================================================
-   6. PANTALLAS E INTERFAZ
+   9. FINALES
+   ========================================================= */
+const FINALES = {
+  encender: 'La luz que cuenta',
+  apagar:   'El apagón para siempre',
+  voz:      'El nombre que se canta'
+};
+
+function alcanzarFinal(id) {
+  S.termino = id;
+  autoguardar();
+  sfxTanido();
+  mostrarPantalla('pantalla-final');
+  $('final-titulo').textContent = FINALES[id] || 'Fin';
+  const esc = escenas[S.escena];
+  $('final-texto').textContent = textoFinal(id);
+
+  // Resumen
+  const res = $('final-listas');
+  res.innerHTML = '';
+  const bloques = [
+    ['Pistas encontradas (' + S.pistas.length + ')', S.pistas],
+    ['Deducciones (' + S.deducciones.length + ')', S.deducciones],
+    ['Objetos (' + S.inventario.length + ')', S.inventario],
+    ['Niebla al terminar', [S.niebla + ' %']]
+  ];
+  bloques.forEach(([titulo, items]) => {
+    const h = document.createElement('p');
+    h.innerHTML = '';
+    h.appendChild(document.createTextNode(titulo));
+    h.style.margin = '.5rem 0 .2rem';
+    h.style.letterSpacing = '.12em';
+    h.style.textTransform = 'uppercase';
+    h.style.fontSize = '.62rem';
+    h.style.color = '#8b9bb0';
+    res.appendChild(h);
+    if (items.length === 0) {
+      const p2 = document.createElement('p');
+      p2.textContent = '—';
+      p2.style.margin = '0';
+      res.appendChild(p2);
+    } else {
+      items.forEach((it) => {
+        const li = document.createElement('p');
+        li.textContent = '· ' + it;
+        li.style.margin = '0 0 .15rem';
+        res.appendChild(li);
+      });
+    }
+  });
+}
+
+function textoFinal(id) {
+  const esc = escenas[S.escena];
+  const base = textoDeEscena(esc);
+  const extra = S.niebla >= 70
+    ? '\n\n(Esta noche la niebla los acompañó casi hasta el final. En Puerto Niebla siempre hay quien jura que vio dos figuras subiendo del mar, y siempre hay alguien que las cuenta hasta siete.)'
+    : '\n\n(En Puerto Niebla, la gente de arriba despertará sin saber su nombre de una cosa: sin saber que abajo hay un pueblo que respira porque alguien prendió una lámpara y la dejó encendida.)';
+  return base + (id === 'voz' ? '' : extra);
+}
+/* =========================================================
+   10. PANTALLAS E INTERFAZ
    ========================================================= */
 function mostrarPantalla(id) {
-  ['pantalla-titulo', 'pantalla-roles', 'pantalla-juego'].forEach((p) =>
+  ['pantalla-titulo', 'pantalla-roles', 'pantalla-juego', 'pantalla-final'].forEach((p) =>
     $(p).classList.toggle('oculta', p !== id)
   );
 }
 
 function empezarJuego() {
+  // Soltar el foco del input del nombre: si quedara en un campo de texto,
+  // los atajos de teclado (1-9, T, G) no funcionarían.
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
   mostrarPantalla('pantalla-juego');
   render();
 }
@@ -997,6 +2400,8 @@ $('btn-volver').addEventListener('click', () => mostrarPantalla('pantalla-titulo
 
 // --- Título ---
 $('btn-empezar').addEventListener('click', () => {
+  // El audio necesita un gesto del usuario: se prepara (silenciado) aquí
+  if (prefs.sonido) iniciarAudio();
   S = estadoInicial();
   mostrarPantalla('pantalla-roles');
   validarEntrada();
@@ -1005,20 +2410,73 @@ $('btn-empezar').addEventListener('click', () => {
 });
 
 $('btn-continuar').addEventListener('click', () => {
-  if (cargar()) empezarJuego();
+  if (cargar()) {
+    if (S.termino && escenas[S.escena] && escenas[S.escena].final) {
+      alcanzarFinal(S.termino);
+    } else {
+      empezarJuego();
+    }
+  }
 });
 
 // --- Juego ---
 $('btn-pasar-turno').addEventListener('click', alternarTurno);
 $('btn-guardar').addEventListener('click', guardar);
 $('btn-cargar').addEventListener('click', () => {
-  if (cargar()) render();
+  if (cargar()) {
+    if (S.termino && escenas[S.escena] && escenas[S.escena].final) {
+      alcanzarFinal(S.termino);
+    } else {
+      render();
+    }
+  }
 });
 
 $('btn-reiniciar').addEventListener('click', () => {
-  if (!confirm('¿Reiniciar la partida? Se perderá el progreso no guardado.')) return;
+  mostrarModal('¿Reiniciar la partida?',
+    'Se perderá el progreso no guardado de esta noche. La niebla no devuelve lo que se lleva.',
+    [
+      { texto: 'Reiniciar', fn: () => {
+          S = estadoInicial();
+          try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) {}
+          mostrarPantalla('pantalla-titulo');
+        } },
+      { texto: 'Seguir jugando', fn: null }
+    ]);
+});
+
+$('btn-sonido').addEventListener('click', () => setSonido(!prefs.sonido));
+$('btn-maquina').addEventListener('click', () => {
+  prefs.maquina = !prefs.maquina;
+  guardarPrefs();
+  $('btn-maquina').textContent = 'Escritura: ' + (prefs.maquina ? 'máquina' : 'normal');
+  render();
+});
+
+$('btn-final-volver').addEventListener('click', () => {
   S = estadoInicial();
+  try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) {}
   mostrarPantalla('pantalla-titulo');
+});
+
+// --- Atajos de teclado ---
+document.addEventListener('keydown', (e) => {
+  // Si el modal está abierto, Enter activa el primer botón
+  if (!$('modal-fondo').classList.contains('oculta')) return;
+  // No interceptar escritura en inputs
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if ($('pantalla-juego').classList.contains('oculta')) return;
+
+  if (e.key >= '1' && e.key <= '9') {
+    const ops = Array.from($('opciones').querySelectorAll('.opcion'));
+    const i = parseInt(e.key, 10) - 1;
+    if (ops[i]) ops[i].click();
+  } else if (e.key === 't' || e.key === 'T') {
+    alternarTurno();
+  } else if (e.key === 'g' || e.key === 'G') {
+    guardar();
+  }
 });
 
 // --- Partida de la versión anterior (v1): avisar sin romper ---
@@ -1035,6 +2493,11 @@ $('btn-borrar-v1').addEventListener('click', () => {
 
 // Estado inicial de los botones
 if (!hayPartida()) $('btn-continuar').disabled = true;
+$('btn-sonido').textContent = 'Sonido: ' + (prefs.sonido ? 'encendido' : 'apagado');
+$('btn-maquina').textContent = 'Escritura: ' + (prefs.maquina ? 'máquina' : 'normal');
+
+// Continuar desde el título sin pasar por roles: si hay partida,
+// el botón ya está habilitado; la carga va directa a la escena guardada.
 </script>
 </body>
 </html>
