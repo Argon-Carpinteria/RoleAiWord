@@ -1,6 +1,6 @@
-import { CLASSES, DICE, diceEffect, CONSUMABLES, ENEMIES, MAPS, ACADEMY_LEVEL, ARENA_LEVEL, SUBCLASS_LEVEL, MAX_LEVEL, xpForLevel } from "./world.js";
+import { CLASSES, DICE, diceEffect, CONSUMABLES, ENEMIES, MAPS, ACADEMY_LEVEL, ARENA_LEVEL, SUBCLASS_LEVEL, MAX_LEVEL, DIST_MAX, DIST_LABELS, xpForLevel } from "./world.js";
 import { narrate, summarize } from "./ai.js";
-import { drawMap, drawBattle } from "./render.js";
+import { drawMap, drawBattle, battleFX, stepBattleFX, addFloat, setEnemyIntent, resetEnemyIntent } from "./render.js";
 
 const $ = (id) => document.getElementById(id);
 const SLOTS_KEY = "roleaiword.slots";
@@ -18,7 +18,6 @@ const PROPS = {
 
 let game = null;
 let slotIndex = null;
-let battleFlash = null;
 
 // ================= Pantallas =================
 function show(id) {
@@ -64,7 +63,7 @@ function renderSlots() {
     row.className = "slot";
     const info = document.createElement("div");
     info.innerHTML = s
-      ? `<strong>${s.name}</strong> · ${CLASSES[s.cls].name} (${s.subclass || "sin subclase"}) · nivel ${s.level}<br><span class="hint">${MAPS[s.map].name} · turno ${s.turn}</span>`
+      ? `<strong>${s.name}</strong> · ${CLASSES[s.cls].name} (${s.subclass || "sin subclase"}) · nivel ${s.level}<br><span class="hint">${MAPS[s.map] ? MAPS[s.map].name : "—"} · turno ${s.turn}</span>`
       : `<span class="hint">Ranura ${i + 1} vacía</span>`;
     const btn = document.createElement("button");
     btn.className = s ? "primary" : "ghost";
@@ -115,6 +114,14 @@ $("btnCreate").onclick = () => {
 $("btnBackMenu").onclick = () => show("screenMenu");
 
 // ================= Partida =================
+// Guardado con debounce: moverse por el mapa no escribe en localStorage a cada
+// paso (que es lo que más se toca en pantalla táctil); se escribe tras una
+// pausa de 400 ms sin actividad. saveSlot(true) sigue escribiendo al momento.
+let saveTimer = null;
+function saveSlotDebounced() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; if (game) saveSlot(false); }, 400);
+}
 function saveSlot(toast = true) {
   const s = readSlots();
   s[slotIndex] = game;
@@ -123,26 +130,32 @@ function saveSlot(toast = true) {
 }
 
 function enterGame() {
+  // Migración de partidas guardadas con el combate antiguo (sin dist/round/intent):
+  // se descarta el combate a medias y se vuelve a exploración, más seguro que
+  // intentar adivinar la distancia de un combate del formato viejo.
+  if (game.combat && (game.combat.dist === undefined || game.combat.round === undefined)) {
+    game.combat = null;
+  }
   show("screenGame");
   checkDayAndCurse();
   renderHud();
   requestAnimationFrame(() => {
-    if (game.combat) { renderCombat(); }
+    if (game.combat) { pickEnemyIntent(); renderCombat(); }
     else { drawWorld(); startScene(false); }
   });
   // Corrección de visibilidad para Safari/iPadOS: al volver de Ajustes o de otra
   // pantalla, un canvas que quedó hidden en un turno anterior puede no repintarse.
   // Se fuerza un repintado tras el cambio de sección, cuando el canvas ya es visible
   // en el layout, para que el mapa aparezca siempre.
-  setTimeout(() => { if (game && !game.combat) drawWorld(); }, 60);
+  setTimeout(() => { if (game && !game.combat) forceWorldRedraw(); }, 60);
 }
 
 // iPadOS descarta los bitmaps del canvas cuando Safari pasa a segundo plano y
 // los devuelve en negro/blanco. Al volver a la app se repinta el mapa o la batalla.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !game) return;
-  if (game.combat) drawCombatCanvas();
-  else drawWorld();
+  if (game.combat) { battleFX.heroOffset = 0; battleFX.enemyOffset = 0; drawCombatCanvas(); }
+  else forceWorldRedraw();
 });
 
 $("btnSave").onclick = () => saveSlot(true);
@@ -196,11 +209,21 @@ function renderHud() {
 }
 
 // ================= Mundo (exploración con botones) =================
+// Repintado sucio: si el héroe no se movió ni cambió el mapa, no se redibuja
+// (ahorra batería en iPad; el canvas del mundo es 320×240 tiles y es lo más caro).
+let lastMapDrawn = null;
 function drawWorld() {
-  $("world").hidden = false;
+  if (!game) return;
+  document.body.classList.remove("in-combat");
   $("combat").hidden = true;
-  drawMap($("world"), game.map, game.pos, PROPS[game.map] || []);
+  $("world").hidden = false;
+  const key = `${game.map}:${game.pos.x},${game.pos.y}`;
+  if (lastMapDrawn !== key) {
+    drawMap($("world"), game.map, game.pos, PROPS[game.map] || []);
+    lastMapDrawn = key;
+  }
 }
+function forceWorldRedraw() { lastMapDrawn = null; drawWorld(); }
 
 const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 for (const dir of Object.keys(MOVES)) {
@@ -217,9 +240,9 @@ function move(dir) {
   if (nx < 1 || ny < 1 || nx >= map.w - 1 || ny >= map.h - 1 || blocked) return;
   game.pos = { x: nx, y: ny };
   // Al caminar hay una probabilidad de encuentro, como en los RPG clásicos.
-  if (Math.random() < 0.12) return startCombat();
+  if (Math.random() < 0.12) { lastMapDrawn = null; return startCombat(); }
   drawWorld();
-  saveSlot(false);
+  saveSlotDebounced();
 }
 
 function interact() {
@@ -229,6 +252,7 @@ function interact() {
     game.inventory.pocion_menor = (game.inventory.pocion_menor || 0) + 1;
     setLog("Encuentras una poción en un cofre.");
     PROPS[game.map] = PROPS[game.map].filter((p) => p !== chest);
+    lastMapDrawn = null; // el cofre desaparece: repintar sí o sí
     saveSlot(false);
     return drawWorld();
   }
@@ -357,114 +381,279 @@ function rollDice() {
   if (game.combat) renderCombat();
 }
 
-// ================= Combate =================
+// ================= Combate táctico =================
+// Distancias: 1 = cuerpo a cuerpo, 2 = media distancia, 3 = alejado.
+// El enemigo "piensa": cada ronda telegrafía su intención (bocadillo 💭 y texto
+// bajo el canvas) ANTES de actuar, para que puedas moverte o defenderte en
+// consecuencia. Moverse no gasta el turno de ataque: decide cada acción.
 function startCombat() {
   const pool = ENEMIES.filter((e) => e.level <= Math.ceil(game.level / 3) + 1);
   const e = pool[Math.floor(Math.random() * pool.length)];
-  game.combat = { enemy: { ...e, maxHp: e.hp, sprite: e.id === "golem" ? "boss" : e.id === "bandido" ? "wolf" : "slime" }, shield: 0 };
+  const rnd = Math.random();
+  const startDist = e.id === "araña" || e.id === "quimera" ? (rnd < 0.6 ? 2 : 3) : (rnd < 0.5 ? 1 : 2);
+  game.combat = {
+    enemy: { ...e, maxHp: e.hp, sprite: e.sprite || (e.id === "golem" ? "boss" : e.id === "bandido" ? "wolf" : "slime") },
+    dist: startDist, round: 1, intent: null, shield: 0,
+  };
   saveSlot(false);
+  setLog(`¡${e.name} te bloquea el paso!`);
+  pickEnemyIntent();
   renderCombat();
 }
 
+// Elige la intención del enemigo de su repertorio (brains) y la telegrafía.
+function pickEnemyIntent() {
+  const c = game.combat;
+  const opts = c.enemy.brains || [{ intent: "Ataca sin ton ni son.", telegraph: "Te mira fijamente.", act: "approach-attack", power: 1, telegraphColor: "#d65a6a" }];
+  // La intención se elige con semilla por ronda: rejugable y predecible tras cargar.
+  const rnd = seeded(game.seed + game.turn * 31 + c.round * 7);
+  c.intent = opts[Math.floor(rnd() * opts.length)];
+  setEnemyIntent(c.intent);
+  $("enemyThought").textContent = `Piensa: ${c.intent.intent}`;
+}
+
+// Botones de combate: acciones + controles de movimiento (acercarse/alejarse).
 function renderCombat() {
   const c = game.combat;
+  if (!c) return;
+  document.body.classList.add("in-combat");
   $("world").hidden = true;
   $("combat").hidden = false;
   $("choices").innerHTML = "";
   $("scene").textContent = `¡${c.enemy.name} aparece!`;
+  updateDistLabel();
+
   const row = $("combatBtns");
   row.innerHTML = "";
-  const btn = (text, fn, cls = "ghost") => { const b = document.createElement("button"); b.className = cls; b.textContent = text; b.onclick = fn; row.append(b); };
-  btn("Atacar", () => playerAct("attack"), "primary");
-  CLASSES[game.cls].skills.forEach((sk) => btn(`${sk.name} (${sk.cost})`, () => playerAct("skill", sk)));
-  btn("Defender", () => playerAct("defend"));
-  if (game.inventory.pocion_menor > 0) btn("Poción", () => playerAct("item", "pocion_menor"));
-  btn("Huir", () => playerAct("flee"), "danger");
+  const btn = (text, fn, cls = "ghost", title = "") => { const b = document.createElement("button"); b.className = cls; b.textContent = text; if (title) b.title = title; b.onclick = fn; row.append(b); };
+
+  // Ataque básico: melee (a distancia 1), como las skills de contacto.
+  const inMelee = c.dist === 1;
+  btn(inMelee ? "Atacar" : "Acercarse y atacar", () => playerAct("attack"), "primary",
+    inMelee ? "" : "Avanza hasta el enemigo y golpea en el mismo turno");
+
+  // Habilidades de clase: a distancia no gastan acercamiento.
+  CLASSES[game.cls].skills.forEach((sk) => {
+    const kind = sk.range === "ranged" ? "🎯" : sk.range === "self" ? "✨" : "⚔️";
+    btn(`${kind} ${sk.name} (${sk.cost})`, () => playerAct("skill", sk), "ghost",
+      sk.range === "ranged" ? "Funciona a cualquier distancia" : sk.range === "self" ? "Sobre ti mismo" : "Solo cuerpo a cuerpo");
+  });
+  btn("🛡️ Defender", () => playerAct("defend"));
+  if (game.inventory.pocion_menor > 0) btn("🧪 Poción", () => playerAct("item", "pocion_menor"));
+  btn("🏃 Huir", () => playerAct("flee"), "danger");
+
+  // Movimiento táctico: acercarse / alejarse sin perder el turno de ataque.
+  const moveRow = $("combatMove");
+  moveRow.innerHTML = "";
+  const mk = (text, dir, cls) => {
+    const b = document.createElement("button");
+    b.className = cls || "";
+    b.textContent = text;
+    const can = dir === "in" ? c.dist > 1 : c.dist < DIST_MAX;
+    b.disabled = !can;
+    b.onclick = () => combatMove(dir);
+    moveRow.append(b);
+  };
+  mk("◀ Acercarse", "in");
+  mk("Alejarse ▶", "out");
   drawCombatCanvas();
   renderHud();
 }
 
-function drawCombatCanvas(flash) {
+function updateDistLabel() {
   const c = game.combat;
-  // El destello de la animación puede seguir pintando un frame después de que
-  // el combate terminó (game.combat = null en endCombat/flee/die). Sin esta
-  // guarda, Safari lanza "Cannot read properties of null" en consola.
+  $("distLabel").textContent = `Distancia: ${DIST_LABELS[c.dist]} (${c.dist}/${DIST_MAX}) · Ronda ${c.round}`;
+}
+
+// Moverse en combate: no gasta la acción de ataque del turno.
+function combatMove(dir) {
+  const c = game.combat;
+  if (!c) return;
+  if (dir === "in" && c.dist > 1) c.dist -= 1;
+  if (dir === "out" && c.dist < DIST_MAX) c.dist += 1;
+  else return;
+  updateDistLabel();
+  drawCombatCanvas();
+  saveSlotDebounced();
+  setLog(dir === "in" ? "Te acercas." : "Te alejas con cuidado.");
+  renderCombat();
+}
+
+function drawCombatCanvas() {
+  const c = game.combat;
+  // Guarda de la animación: el combate puede terminar (null) mientras un frame
+  // aún está en cola; sin esto Safari lanza "Cannot read properties of null".
   if (!c) return;
   drawBattle(
     $("battle"),
-    { hp: game.hp, max: game.stats.vitMax },
-    { name: c.enemy.name, hp: c.enemy.hp, max: c.enemy.maxHp, sprite: c.enemy.sprite },
-    flash || battleFlash,
+    { hp: game.hp, max: game.stats.vitMax, shield: c.heroShield || 0 },
+    { name: c.enemy.name, hp: c.enemy.hp, max: c.enemy.maxHp, sprite: c.enemy.sprite, dist: c.dist },
+    { round: c.round },
   );
-  battleFlash = null;
 }
 
-function flashBattle(color) {
-  let a = 0.6;
+// Bucle de animación efímero: solo corre mientras haya efectos activos.
+let fxRunning = false;
+function runFX() {
+  if (fxRunning) return;
+  fxRunning = true;
   const step = () => {
-    drawCombatCanvas({ color, alpha: a });
-    a -= 0.1;
-    if (a > 0) requestAnimationFrame(step);
-    else drawCombatCanvas();
+    if (!game || !game.combat) { fxRunning = false; return; }
+    const alive = stepBattleFX();
+    drawCombatCanvas();
+    if (alive) requestAnimationFrame(step);
+    else fxRunning = false;
   };
   requestAnimationFrame(step);
 }
 
+// Empuja al héroe hacia el enemigo (acercarse-atacar) y devuelve el golpe animado.
 function playerAct(kind, arg) {
   const c = game.combat;
+  if (!c) return;
   const s = game.stats;
   let msg = "";
   if (kind === "attack") {
-    const dmg = Math.round(s.esg * 2 + Math.random() * 6 + s.fue);
+    if (c.dist > 1) {
+      // Acercarse y atacar en el mismo turno: la distancia se cierra a 1.
+      c.dist = 1;
+      battleFX.heroOffset = 55;
+      updateDistLabel();
+    }
+    let dmg = Math.round(s.esg * 2 + Math.random() * 6 + s.fue);
+    if (c.enemyShield) { const absorbed = Math.min(c.enemyShield, dmg); dmg -= absorbed; c.enemyShield -= absorbed; if (c.enemyShield <= 0) c.enemyShield = 0; }
     c.enemy.hp -= dmg;
     msg = `Atacas por ${dmg}.`;
-    flashBattle("#ffffff");
+    battleFX.enemyHit = 1;
+    addFloat(`-${dmg}`, "#f1ebff", 240, 90);
+    runFX();
   }
   if (kind === "skill") {
     if (game.energy < arg.cost) return setLog("No tienes energía suficiente.");
     game.energy -= arg.cost;
-    if (arg.heal) { game.hp = Math.min(s.vitMax, game.hp + arg.heal); msg = `${arg.name}: +${arg.heal} de vida.`; flashBattle("#5ac98a"); }
-    if (arg.shield) { c.shield = arg.shield; msg = `${arg.name}: barrera de ${arg.shield}.`; }
-    if (arg.power) { const d = Math.round(arg.power * (s.esg + s.mag + s.fue) + Math.random() * 5); c.enemy.hp -= d; msg = `${arg.name} por ${d}.`; flashBattle("#e0b95a"); }
+    if (arg.range === "melee" && c.dist > 1) return setLog(`${arg.name} requiere cuerpo a cuerpo: acércate primero.`);
+    if (arg.heal) { game.hp = Math.min(s.vitMax, game.hp + arg.heal); msg = `${arg.name}: +${arg.heal} de vida.`; addFloat(`+${arg.heal}`, "#5ac98a", 100, 90); runFX(); }
+    if (arg.shield) { c.heroShield = arg.shield; msg = `${arg.name}: barrera de ${arg.shield}.`; addFloat(`+${arg.shield} 🛡`, "#6aa8e0", 100, 80); runFX(); }
+    if (arg.power) {
+      const d = Math.round(arg.power * (s.esg + s.mag + s.fue) + Math.random() * 5);
+      c.enemy.hp -= d;
+      msg = `${arg.name} por ${d}.`;
+      battleFX.enemyHit = 1;
+      addFloat(`-${d}`, "#e0b95a", 240, 90);
+      runFX();
+    }
   }
-  if (kind === "defend") { c.shield = Math.round(s.dur * 1.5); msg = "Te cubres con tu escudo."; }
+  if (kind === "defend") { c.heroShield = Math.round(s.dur * 1.5); msg = "Te cubres con tu escudo."; addFloat("🛡", "#6aa8e0", 100, 80); runFX(); }
   if (kind === "item") {
     const it = CONSUMABLES[arg];
     game.inventory[arg] -= 1;
     game.hp = Math.min(s.vitMax, game.hp + it.heal);
     msg = `${it.name}: +${it.heal} de vida.`;
-    flashBattle("#6aa8e0");
+    addFloat(`+${it.heal}`, "#5ac98a", 100, 90);
+    runFX();
   }
   if (kind === "flee") {
-    if (Math.random() < 0.5) { game.combat = null; saveSlot(false); drawWorld(); return startScene(true); }
+    // Huir a distancia es más fácil: el enemigo necesita alcanzarte.
+    const chance = c.dist === 1 ? 0.4 : c.dist === 2 ? 0.6 : 0.8;
+    if (Math.random() < chance) { game.combat = null; endCombatUI(); saveSlot(false); drawWorld(); return startScene(true); }
     msg = "No logras huir.";
   }
   if (c.enemy.hp <= 0) return endCombat(msg);
   enemyAct(msg);
 }
 
+// El enemigo ejecuta su intención telegrafiada del turno anterior.
 function enemyAct(prefix) {
   const c = game.combat;
-  let dmg = Math.max(1, c.enemy.atk - Math.round(game.stats.dur / 4));
-  if (c.shield) { const absorbed = Math.min(c.shield, dmg); dmg -= absorbed; c.shield = 0; }
-  game.hp -= dmg;
-  setLog(`${prefix} ${c.enemy.name} te golpea por ${dmg}.`);
+  const intent = c.intent || {};
+  let msg = `${prefix} `;
+
+  const doDamage = (mult, flavor) => {
+    let dmg = Math.max(1, Math.round(c.enemy.atk * (mult || 1) - game.stats.dur / 4));
+    if (c.heroShield) { const absorbed = Math.min(c.heroShield, dmg); dmg -= absorbed; c.heroShield -= absorbed; if (c.heroShield <= 0) c.heroShield = 0; }
+    game.hp -= dmg;
+    battleFX.heroHit = 1;
+    addFloat(`-${dmg}`, "#d65a6a", 100, 80);
+    msg += `${flavor || c.enemy.name} te golpea por ${dmg}.`;
+  };
+
+  switch (intent.act) {
+    case "approach-attack": {
+      if (c.dist > 1) { c.dist -= 1; updateDistLabel(); msg += `Avanza hacia ti. `; }
+      doDamage(intent.power, c.enemy.name);
+      break;
+    }
+    case "ranged-attack": {
+      // A distancia funciona desde cualquier posición, pero te cubres mejor lejos.
+      const cover = c.dist === 3 ? 0.6 : c.dist === 2 ? 0.8 : 1;
+      const base = Math.max(1, Math.round(c.enemy.atk * (intent.power || 1) * cover - game.stats.dur / 4));
+      let dmg = base;
+      if (c.heroShield) { const absorbed = Math.min(c.heroShield, dmg); dmg -= absorbed; c.heroShield -= absorbed; if (c.heroShield <= 0) c.heroShield = 0; }
+      game.hp -= dmg;
+      battleFX.heroHit = 1;
+      addFloat(`-${dmg}`, "#e0b95a", 100, 80);
+      msg += `${intent.intent} Recibes ${dmg}.`;
+      break;
+    }
+    case "buff-heal": {
+      const before = c.enemy.hp;
+      c.enemy.hp = Math.min(c.enemy.maxHp, c.enemy.hp + (intent.heal || 10));
+      addFloat(`+${c.enemy.hp - before}`, "#5ac98a", 240, 90);
+      msg += `${c.enemy.name} se cura ${c.enemy.hp - before}. ¡Dale caña ya!`;
+      break;
+    }
+    case "taunt": {
+      // El insulto no daña, pero te quita energía (rabia).
+      game.energy = Math.max(0, game.energy - 6);
+      addFloat("-6 ⚡", "#e0b95a", 100, 70);
+      msg += `${intent.intent} Pierdes 6 de energía por la rabia.`;
+      break;
+    }
+    case "defend": {
+      c.enemyShield = (c.enemyShield || 0) + (intent.shield || 10);
+      msg += `${intent.intent} Se cubre (+${intent.shield || 10}).`;
+      break;
+    }
+    case "retreat-think": {
+      if (c.dist < DIST_MAX) { c.dist += 1; updateDistLabel(); msg += "Se aleja observándote. "; }
+      msg += "Está valorando tu siguiente movimiento.";
+      break;
+    }
+    default: {
+      doDamage(1, c.enemy.name);
+    }
+  }
+
+  setLog(msg);
+  runFX();
   if (game.hp <= 0) return die();
-  saveSlot(false);
+  c.round += 1;
+  saveSlotDebounced();
+  pickEnemyIntent(); // Nueva intención para la siguiente ronda.
   renderCombat();
 }
 
 function endCombat(msg) {
   const c = game.combat;
+  // El escudo del enemigo amortigua el golpe final si aún le quedaba.
+  let gain = Math.round(c.enemy.maxHp * 0.6 * xpMultiplier());
   game.combat = null;
-  const gain = Math.round(c.enemy.maxHp * 0.6 * xpMultiplier());
   game.xp += gain;
   game.recent.push(`Venciste a ${c.enemy.name}.`);
   checkLevel();
   saveSlot(false);
   setLog(`${msg} ¡Victoria! +${gain} XP.`);
+  endCombatUI();
   drawWorld();
   startScene(true);
+}
+
+function endCombatUI() {
+  document.body.classList.remove("in-combat");
+  $("combat").hidden = true;
+  resetEnemyIntent();
+  $("enemyThought").textContent = "";
+  battleFX.floats = [];
 }
 
 // ================= Niveles y subclases =================

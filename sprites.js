@@ -87,6 +87,27 @@ export const SPRITES = {
     "kmmmkmmmkmmk",
     "kkkkkkkkkkkk",
   ],
+  spider: [
+    "k..k....k..k",
+    ".k.k....k.k.",
+    "..kkkkkkkk..",
+    ".kkppppppkk.",
+    "kpkpkrkpkpkp",
+    ".k.kppppk.k.",
+    "k...kkkk...k",
+    ".k..k..k..k.",
+  ],
+  chimera: [
+    "..kkk........",
+    ".kyyyk..kk...",
+    "kyywyk.kyyk..",
+    ".kyyk.kyyyk..",
+    "..kkkkyyyk...",
+    "...krrrrk....",
+    "..krwrrwrk...",
+    "..krrrrrrk...",
+    "...kk..kk....",
+  ],
 };
 
 // Iconos de dados, armas e ítems (8x8).

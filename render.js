@@ -1,5 +1,6 @@
-// Dibujo en canvas: mapas por tiles con gradientes, sprites, batalla y HUD de iconos.
+// Dibujo en canvas: mapas por tiles con gradientes, sprites, batalla táctica y HUD de iconos.
 import { PALETTE, SPRITES, ICONS } from "./sprites.js";
+import { DIST_MAX } from "./world.js";
 
 const TILE = 16;
 const MAP_TILES = {
@@ -75,46 +76,177 @@ function shadow(g, x, y, r) {
   g.fill();
 }
 
-// Escena de batalla: fondo degradado, héroe y enemigo, barras y destellos.
-export function drawBattle(canvas, hero, enemy, flash = null) {
+// ================= Batalla táctica =================
+// Tamaño lógico fijo; el CSS lo escala. Se reajusta con devicePixelRatio para
+// que los sprites se vean nítidos en pantallas retina (iPad) sin coste por frame.
+const BW = 320, BH = 190;
+function ensureBattleCanvas(canvas) {
+  if (canvas.width !== BW || canvas.height !== BH) { canvas.width = BW; canvas.height = BH; }
+}
+// Posición horizontal del héroe y del enemigo según la distancia de combate.
+function combatX(dist) {
+  const heroX = 64;
+  const enemyBase = 250;
+  return { heroX, enemyX: enemyBase - (dist - 1) * 55 };
+}
+
+// Estado visual de la animación de batalla (se puebla desde game.js).
+export const battleFX = {
+  heroOffset: 0, enemyOffset: 0,       // desplazamiento de "acercarse"
+  heroHit: 0, enemyHit: 0,             // 0..1 temblor por recibir daño
+  floats: [],                            // números flotantes {x,y,vy,text,color,life}
+  enemyIntent: null,                     // intención telegrafiada del enemigo
+  round: 1,                             // ronda actual de combate
+};
+
+export function addFloat(text, color, x, y) {
+  battleFX.floats.push({ text, color, x, y, vy: -0.7, life: 1 });
+}
+export function setEnemyIntent(intent) { battleFX.enemyIntent = intent; }
+export function resetEnemyIntent() { battleFX.enemyIntent = null; }
+
+export function drawBattle(canvas, hero, enemy, state = {}) {
+  ensureBattleCanvas(canvas);
   const g = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
+  const W = BW, H = BH;
+  const dist = enemy.dist || 1;
+
+  // Fondo: cielo degradado + suelo con línea de horizonte.
   const sky = g.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#2a1b4a");
   sky.addColorStop(1, "#0d0a16");
   g.fillStyle = sky;
   g.fillRect(0, 0, W, H);
   g.fillStyle = "#2d2344";
-  g.fillRect(0, H * 0.7, W, H * 0.3);
+  g.fillRect(0, H * 0.72, W, H * 0.28);
+  // Puntos de tierra para dar sensación de suelo.
+  g.fillStyle = "rgba(255,255,255,0.05)";
+  for (let i = 0; i < 24; i++) g.fillRect((i * 37 + 13) % W, H * 0.75 + (i * 11 % 30), 2, 2);
 
-  shadow(g, 80, 130, 26);
-  shadow(g, 240, 130, 30);
-  drawSprite(g, "hero", 56, 74, 4);
-  const enemyName = enemy.sprite || "slime";
-  drawSprite(g, enemyName, 200, enemyName === "boss" ? 56 : 78, enemyName === "boss" ? 4 : 5);
+  const { heroX, enemyX } = combatX(dist);
+  const heroPX = heroX + (state.heroOffset || 0);
+  const enemyPX = enemyX - (state.enemyOffset || 0);
+  const heroShake = state.heroHit ? (Math.random() - 0.5) * 6 : 0;
+  const enemyShake = state.enemyHit ? (Math.random() - 0.5) * 6 : 0;
+  const floorY = H * 0.72;
 
-  bar(g, 16, 14, 120, hero.hp / hero.max, "#5ac98a", "Héroe");
-  bar(g, 184, 14, 120, enemy.hp / enemy.max, "#d65a6a", enemy.name);
+  // Sombras y sprites. Boss y quimera son más grandes.
+  const sp = enemy.sprite || "slime";
+  const big = sp === "boss" || sp === "chimera";
+  const escale = big ? 4 : 5;
+  const enemyW = (enemy.spriteW || (big ? 14 : 12)) * escale;
+  const enemyH = (enemy.spriteH || (big ? 10 : 8)) * escale;
+  const heroW = 12 * 4, heroH = 12 * 4;
+  shadow(g, heroPX + heroW / 2, floorY + 4, 24);
+  shadow(g, enemyPX + enemyW / 2, floorY + 4, 26);
+  drawSprite(g, "hero", heroPX + heroShake, floorY - heroH + 2, 4);
+  drawSprite(g, sp, enemyPX + enemyShake, floorY - enemyH + 2, escale);
 
-  if (flash) {
-    g.globalAlpha = Math.max(0, flash.alpha);
-    g.fillStyle = flash.color;
-    g.fillRect(0, 0, W, H);
+  // Escudo del héroe (barrera translúcida encima).
+  if (hero.shield && hero.shield > 0) {
+    g.globalAlpha = 0.25;
+    g.strokeStyle = "#6aa8e0";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(heroPX + heroW / 2, floorY - heroH / 2, heroW * 0.7, heroH * 0.75, 0, 0, Math.PI * 2);
+    g.stroke();
     g.globalAlpha = 1;
+  }
+
+  // Barras de vida con cifras, estilo HUD de RPG.
+  bar(g, 14, 12, 130, hero.hp / hero.max, "#5ac98a", "Héroe", `${Math.max(0, Math.ceil(hero.hp))}/${hero.max}${hero.shield ? " +" + hero.shield : ""}`);
+  bar(g, 176, 12, 130, enemy.hp / enemy.max, "#d65a6a", enemy.name, `${Math.max(0, Math.ceil(enemy.hp))}/${enemy.max}`);
+
+  // Indicador de ronda arriba al centro.
+  g.fillStyle = "rgba(0,0,0,0.45)";
+  g.fillRect(W / 2 - 42, 8, 84, 16);
+  g.fillStyle = "#e0b95a";
+  g.font = "bold 11px system-ui";
+  g.textAlign = "center";
+  g.fillText(`Ronda ${state.round || 1}`, W / 2, 20);
+  g.textAlign = "left";
+
+  // Bocadillo de pensamiento del enemigo (intención telegrafiada).
+  if (battleFX.enemyIntent) {
+    const intent = battleFX.enemyIntent;
+    const text = intent.telegraph || "";
+    g.font = "11px system-ui";
+    const tw = g.measureText(text).width;
+    const bx = Math.min(Math.max(8, enemyPX - 10), W - tw - 46);
+    const by = floorY - enemyH - 34;
+    // globo
+    g.fillStyle = "rgba(20,14,32,0.88)";
+    g.strokeStyle = intent.telegraphColor || "#a99bc7";
+    g.lineWidth = 1.5;
+    roundRect(g, bx, by, tw + 20, 20, 6);
+    g.fill();
+    g.stroke();
+    // colita del globo hacia el enemigo
+    g.beginPath();
+    g.moveTo(Math.min(Math.max(bx + 16, enemyPX + enemyW / 2 - 6), bx + tw), by + 20);
+    g.lineTo(Math.min(Math.max(bx + 24, enemyPX + enemyW / 2), bx + tw + 6), by + 20);
+    g.lineTo(Math.min(Math.max(bx + 16, enemyPX + enemyW / 2 - 2), bx + tw - 4), by + 27);
+    g.fillStyle = "rgba(20,14,32,0.88)";
+    g.fill();
+    g.fillStyle = "#f1ebff";
+    g.fillText(text, bx + 10, by + 13);
+  }
+
+  // Números de daño flotantes.
+  for (const f of battleFX.floats) {
+    g.globalAlpha = Math.max(0, f.life);
+    g.fillStyle = f.color;
+    g.font = "bold 13px system-ui";
+    g.textAlign = "center";
+    g.strokeStyle = "rgba(0,0,0,0.7)";
+    g.lineWidth = 3;
+    g.strokeText(f.text, f.x, f.y);
+    g.fillText(f.text, f.x, f.y);
+    g.globalAlpha = 1;
+    g.textAlign = "left";
   }
 }
 
-function bar(g, x, y, w, pct, color, label) {
+// Un paso de animación (se llama con requestAnimationFrame SOLO mientras dura
+// una animación; en reposo no hay bucle y el navegador puede ahorrar batería).
+export function stepBattleFX(now) {
+  let alive = false;
+  if (battleFX.heroOffset !== 0) { battleFX.heroOffset *= 0.8; if (Math.abs(battleFX.heroOffset) < 1) battleFX.heroOffset = 0; alive = true; }
+  if (battleFX.enemyOffset !== 0) { battleFX.enemyOffset *= 0.8; if (Math.abs(battleFX.enemyOffset) < 1) battleFX.enemyOffset = 0; alive = true; }
+  if (battleFX.heroHit > 0) { battleFX.heroHit -= 0.08; if (battleFX.heroHit < 0) battleFX.heroHit = 0; alive = true; }
+  if (battleFX.enemyHit > 0) { battleFX.enemyHit -= 0.08; if (battleFX.enemyHit < 0) battleFX.enemyHit = 0; alive = true; }
+  for (const f of battleFX.floats) { f.y += f.vy; f.life -= 0.02; if (f.life > 0) alive = true; }
+  battleFX.floats = battleFX.floats.filter((f) => f.life > 0);
+  return alive;
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + r, y, x + w, y, r);
+  g.arcTo(x + w, y + h, x + w, y, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.closePath();
+}
+
+function bar(g, x, y, w, pct, color, label, value) {
+  pct = Math.max(0, Math.min(1, pct));
   g.fillStyle = "rgba(0,0,0,0.5)";
-  g.fillRect(x, y, w, 10);
+  roundRect(g, x - 2, y - 2, w + 4, 14, 4);
+  g.fill();
   const grad = g.createLinearGradient(x, 0, x + w, 0);
   grad.addColorStop(0, shade(color, -0.15));
   grad.addColorStop(1, color);
   g.fillStyle = grad;
-  g.fillRect(x, y, w * Math.max(0, Math.min(1, pct)), 10);
+  roundRect(g, x, y, w * pct, 10, 3);
+  g.fill();
   g.fillStyle = "#f1ebff";
   g.font = "10px system-ui";
-  g.fillText(label, x, y - 3);
+  g.fillText(label, x, y - 5);
+  g.textAlign = "right";
+  g.fillText(value || "", x + w, y - 5);
+  g.textAlign = "left";
 }
 
 // Icono de ítem o dado (para listas y el HUD).
