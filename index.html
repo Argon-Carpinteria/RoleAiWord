@@ -168,6 +168,25 @@
     cursor:not-allowed;
     box-shadow:none;
   }
+  /* Botón principal de la pantalla de título */
+  .btn-principal{
+    font-size:1.05rem;
+    padding:.95rem 2.4rem;
+    border-color:rgba(127,212,255,.55);
+    background:rgba(127,212,255,.12);
+    box-shadow:0 0 22px rgba(127,212,255,.12), inset 0 0 14px rgba(127,212,255,.05);
+    position:relative;
+  }
+  .btn-principal:hover{
+    background:rgba(127,212,255,.2);
+    box-shadow:0 0 34px rgba(127,212,255,.35), inset 0 0 20px rgba(127,212,255,.08);
+  }
+  /* Respiración suave: el faro invita a entrar */
+  .btn-principal{ animation:respirarBtn 4.2s ease-in-out infinite; }
+  @keyframes respirarBtn{
+    0%,100%{ box-shadow:0 0 16px rgba(127,212,255,.14), inset 0 0 12px rgba(127,212,255,.05); }
+    50%    { box-shadow:0 0 30px rgba(127,212,255,.32), inset 0 0 18px rgba(127,212,255,.08); }
+  }
   .btn-fila{ display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
   .btn-activo{ background:rgba(255,184,107,.16); border-color:var(--accent2); }
 
@@ -191,7 +210,53 @@
     text-transform:uppercase;
     color:#e8f2ff;
     text-shadow:0 0 28px rgba(127,212,255,.35);
-    animation:titileo 6s ease-in-out infinite;
+    animation:titileo 6s ease-in-out infinite,
+              llegarTitulo 2.6s cubic-bezier(.2,.7,.3,1) both;
+  }
+  /* Entrada cinematográfica: el título llega desde el velo */
+  @keyframes llegarTitulo{
+    from{ opacity:0; filter:blur(14px); transform:translateY(18px) scale(1.04); letter-spacing:.5em; }
+    to  { opacity:1; filter:blur(0);   transform:translateY(0) scale(1); }
+  }
+  .subtitulo, .btn-fila{
+    animation:llegarSuave 1.6s ease both;
+  }
+  .btn-fila{ animation-delay:.9s; }
+  #pantalla-titulo > .subtitulo:first-of-type{ animation-delay:.35s; }
+  #pantalla-titulo > .subtitulo:last-of-type{ animation-delay:1.5s; }
+  @keyframes llegarSuave{
+    from{ opacity:0; transform:translateY(12px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
+  /* Adorno bajo el título: línea de faro con luz que va y viene */
+  .adorno-titulo{
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    width:min(46vw,340px);
+    margin:0;
+    animation:llegarSuave 1.6s ease .7s both;
+  }
+  .adorno-titulo::before,
+  .adorno-titulo::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(127,212,255,.45));
+  }
+  .adorno-titulo::after{
+    background:linear-gradient(90deg,rgba(127,212,255,.45),transparent);
+  }
+  .adorno-titulo .faro-punto{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 14px 2px rgba(127,212,255,.8);
+    animation:pulsoFaro 3.4s ease-in-out infinite;
+  }
+  @keyframes pulsoFaro{
+    0%,100%{ box-shadow:0 0 6px 1px rgba(127,212,255,.5); }
+    50%    { box-shadow:0 0 22px 6px rgba(127,212,255,.95); }
   }
   @keyframes titileo{
     0%,100%{ opacity:1; }
@@ -425,6 +490,7 @@
     width:100%;
   }
 
+  /* Turno en píldora */
   #barra-turno{
     display:flex;
     align-items:center;
@@ -438,9 +504,14 @@
   #indicador-turno{
     margin:0;
     font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
-    font-size:.8rem;
-    letter-spacing:.16em;
+    font-size:.74rem;
+    letter-spacing:.14em;
     text-transform:uppercase;
+    padding:.42rem .95rem;
+    border-radius:99px;
+    border:1px solid var(--border);
+    background:rgba(13,21,32,.66);
+    transition:border-color .4s, box-shadow .4s;
   }
   #indicador-turno::before{
     content:'';
@@ -457,8 +528,16 @@
     0%,100%{ transform:scale(1); opacity:1; }
     50%{ transform:scale(1.45); opacity:.6; }
   }
-  #indicador-turno.turno-A{ color:var(--accent); }
-  #indicador-turno.turno-B{ color:var(--accent2); }
+  #indicador-turno.turno-A{
+    color:var(--accent);
+    border-color:rgba(127,212,255,.45);
+    box-shadow:0 0 16px rgba(127,212,255,.14);
+  }
+  #indicador-turno.turno-B{
+    color:var(--accent2);
+    border-color:rgba(255,184,107,.45);
+    box-shadow:0 0 16px rgba(255,184,107,.14);
+  }
   #indicador-turno.destello{ animation:destello .8s ease both; }
   @keyframes destello{
     0%  { opacity:0; transform:translateY(-7px); filter:brightness(2.2); text-shadow:0 0 26px currentColor; }
@@ -470,13 +549,30 @@
     padding:.5rem .95rem;
   }
 
+  /* El lugar, como chip de localización */
   .lugar{
     margin:0 0 1.6rem;
-    font-size:.72rem;
-    letter-spacing:.28em;
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+    font-size:.66rem;
+    letter-spacing:.26em;
     text-transform:uppercase;
     color:var(--accent);
-    opacity:.8;
+    opacity:.9;
+    align-self:flex-start;
+    padding:.38rem .8rem;
+    border:1px solid rgba(127,212,255,.3);
+    border-radius:99px;
+    background:rgba(127,212,255,.05);
+  }
+  .lugar::before{
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px rgba(127,212,255,.8);
+    flex:none;
   }
 
   #texto{
@@ -515,6 +611,16 @@
   }
 
   #opciones{ display:flex; flex-direction:column; gap:.6rem; }
+  /* Las opciones entran en escalera: cada una un poco más tarde */
+  .opcion{
+    opacity:0;
+    animation:opcionEntra .5s ease both;
+    animation-delay:calc(var(--n, 0) * 90ms);
+  }
+  @keyframes opcionEntra{
+    from{ opacity:0; transform:translateY(10px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
   .sin-acciones{
     margin:0;
     color:var(--ink-dim);
@@ -538,6 +644,7 @@
     background:rgba(127,212,255,.09);
     border-left-color:var(--accent);
     padding-left:1.35rem;
+    box-shadow:0 0 14px rgba(127,212,255,.12);
   }
   .opcion::before{ content:'›'; margin-right:.6rem; color:var(--accent); }
   .opcion.pasaturno::after{
@@ -554,7 +661,9 @@
   /* ============ PANEL LATERAL ============ */
   aside{
     border-left:1px solid var(--border);
-    background:var(--panel);
+    background:rgba(11,17,27,.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
     padding:1.5rem 1.2rem;
     display:flex;
     flex-direction:column;
@@ -563,6 +672,15 @@
     font-size:.85rem;
     z-index:4;
   }
+  /* Cada panel del lateral como tarjeta con caja sutil */
+  .panel{
+    border:1px solid rgba(127,212,255,.14);
+    border-radius:8px;
+    padding:.9rem .85rem;
+    background:rgba(127,212,255,.025);
+    transition:border-color .3s;
+  }
+  .panel:hover{ border-color:rgba(127,212,255,.3); }
   .panel h3{
     margin:0 0 .6rem;
     font-size:.68rem;
@@ -570,6 +688,18 @@
     text-transform:uppercase;
     color:var(--ink-dim);
     font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:.5rem;
+  }
+  .panel h3::before{
+    content:'';
+    width:5px; height:5px;
+    flex:none;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px rgba(127,212,255,.7);
+    opacity:.75;
   }
   .nota-comp{
     font-size:.56rem;
@@ -1039,10 +1169,11 @@
 <section id="pantalla-titulo">
   <p class="subtitulo">Puerto Niebla · 21:40</p>
   <h1>El Faro<br>de las Voces</h1>
+  <p class="adorno-titulo" aria-hidden="true"><span class="faro-punto"></span></p>
   <p class="subtitulo">Un misterio para dos · El faro cuenta nombres</p>
   <p id="aviso-video" class="ayuda-centrada oculta"></p>
   <div class="btn-fila">
-    <button class="btn" id="btn-empezar">Comenzar</button>
+    <button class="btn btn-principal" id="btn-empezar">Comenzar</button>
     <button class="btn" id="btn-noche2" style="display:none">Comenzar la segunda noche</button>
     <button class="btn" id="btn-continuar">Continuar partida</button>
     <button class="btn" id="btn-ajustes-ia">Ajustes IA</button>
@@ -1180,7 +1311,7 @@
 
     <div class="botones-panel">
       <button class="btn" id="btn-telefono-lateral">Teléfono</button>
-      <button class="btn" id="btn-teclas" title="Sonido de teclas (M)">Teclas: sí</button>
+      <button class="btn" id="btn-narrador" title="Voz del narrador (V)">Voz: sí</button>
       <button class="btn" id="btn-guardar">Guardar</button>
       <button class="btn" id="btn-cargar">Cargar</button>
       <button class="btn" id="btn-reiniciar">Reiniciar</button>
@@ -1294,8 +1425,6 @@ let skipEscritura = false;
    ========================================================= */
 const Sonido = {
   ctx: null, master: null, activo: true,
-  gDrone: null, gViento: null, gLatido: null,
-  tCampana: null, tLatido: null,
 
   iniciar() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
@@ -1305,53 +1434,15 @@ const Sonido = {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.9;
       this.master.connect(this.ctx.destination);
-
-      // --- Drone grave con batimiento ---
-      this.gDrone = this.ctx.createGain();
-      this.gDrone.gain.value = 0.05;
-      const lpD = this.ctx.createBiquadFilter();
-      lpD.type = 'lowpass'; lpD.frequency.value = 240; lpD.Q.value = 2;
-      this.gDrone.connect(this.master); lpD.connect(this.gDrone);
-      [55, 55.7, 110.3].forEach((f, i) => {
-        const o = this.ctx.createOscillator();
-        o.type = i === 2 ? 'triangle' : 'sine';
-        o.frequency.value = f;
-        const g = this.ctx.createGain(); g.gain.value = i === 2 ? 0.35 : 1;
-        o.connect(g); g.connect(lpD); o.start();
-      });
-
-      // --- Viento: ruido en bucle filtrado con LFO ---
-      const len = this.ctx.sampleRate * 4;
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      const ruido = this.ctx.createBufferSource();
-      ruido.buffer = buf; ruido.loop = true;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.45;
-      const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.07;
-      const lfoG = this.ctx.createGain(); lfoG.gain.value = 240;
-      lfo.connect(lfoG); lfoG.connect(bp.frequency); lfo.start();
-      this.gViento = this.ctx.createGain(); this.gViento.gain.value = 0.055;
-      ruido.connect(bp); bp.connect(this.gViento); this.gViento.connect(this.master);
-      ruido.start();
-
-      // Campana lejana periódica
-      this.tCampana = setInterval(() => this.campana(), 28000 + Math.random() * 20000);
-      // Latido (activado por niebla)
-      this.tLatido = setInterval(() => {
-        if (S.niebla >= 50 && this.activo) this.latido();
-      }, 1400);
+      // Sin ambiente de fondo: el drone grave y el viento sintetizados se
+      // eliminaron (ruido constante molesto; el vídeo del título ya lleva
+      // su propio audio). Solo quedan efectos puntuales de la historia:
+      // campana, trueno, stinger, tic de interfaz y buzz del teléfono.
     } catch (e) { /* sin audio disponible */ }
   },
 
   nivelNiebla() {
-    if (!this.ctx) return;
-    const n = (S.niebla || 0) / 100;
-    try {
-      this.gDrone.gain.setTargetAtTime(0.05 + n * 0.09, this.ctx.currentTime, 1.5);
-      this.gViento.gain.setTargetAtTime(0.05 + n * 0.07, this.ctx.currentTime, 1.5);
-    } catch (e) {}
+    // El ambiente sintetizado (drone/viento) se eliminó: nada que ajustar.
   },
 
   campana() {
@@ -1367,25 +1458,6 @@ const Sonido = {
       g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5);
       o.connect(g); g.connect(this.master);
       o.start(t); o.stop(t + 4.6);
-    } catch (e) {}
-  },
-
-  latido() {
-    if (!this.ctx) return;
-    try {
-      const golpear = (t, fuer) => {
-        const o = this.ctx.createOscillator();
-        o.type = 'sine'; o.frequency.setValueAtTime(58, t);
-        o.frequency.exponentialRampToValueAtTime(34, t + 0.14);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(fuer, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-        o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.2);
-      };
-      const n = Math.max(0, Math.min(1, (S.niebla - 45) / 55));
-      golpear(this.ctx.currentTime, 0.10 + n * 0.12);
-      golpear(this.ctx.currentTime + 0.28, 0.07 + n * 0.08);
     } catch (e) {}
   },
 
@@ -1461,88 +1533,88 @@ const Sonido = {
     } catch (e) {}
   },
 
-  /* --- Tarea 2: máquina de escribir --- */
-  teclasOn: true,        // sonido de teclas independiente de la música
-  gTeclas: null,
-  tUltimaTecla: 0,
-
-  tecla(fuerza = 1) {
-    // Golpe de tecla: ráfaga corta de ruido paso-banda + golpe grave de apoyo.
-    if (!this.ctx || !this.activo || !this.teclasOn) return;
-    try {
-      const t = this.ctx.currentTime;
-      // limitar cadencia: máx. ~28 golpes/s para que no suene a metrónomo
-      if (t - this.tUltimaTecla < 0.036) return;
-      this.tUltimaTecla = t;
-      const len = Math.ceil(this.ctx.sampleRate * 0.04);
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-      const src = this.ctx.createBufferSource(); src.buffer = buf;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass';
-      // desafinación humana: ±8 % alrededor de 2.75 kHz
-      bp.frequency.value = 2750 * (0.92 + Math.random() * 0.16);
-      bp.Q.value = 1.1;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.09 * fuerza, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-      src.connect(bp); bp.connect(g); g.connect(this.master);
-      src.start(t);
-      // golpe grave de apoyo
-      const o = this.ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = 200 * (0.92 + Math.random() * 0.16);
-      const g2 = this.ctx.createGain();
-      g2.gain.setValueAtTime(0.0001, t);
-      g2.gain.exponentialRampToValueAtTime(0.045 * fuerza, t + 0.005);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
-      o.connect(g2); g2.connect(this.master);
-      o.start(t); o.stop(t + 0.025);
-    } catch (e) {}
-  },
-
-  teclaParrafo() {
-    // Fin de párrafo: campanita + deslizamiento del carro
-    if (!this.ctx || !this.activo || !this.teclasOn) return;
-    try {
-      const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      o.type = 'sine'; o.frequency.value = 1180;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.06, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-      o.connect(g); g.connect(this.master);
-      o.start(t); o.stop(t + 0.42);
-      // carro: ruido filtrado que se desliza ~120 ms
-      const len = Math.ceil(this.ctx.sampleRate * 0.12);
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
-      const src = this.ctx.createBufferSource(); src.buffer = buf;
-      const hp = this.ctx.createBiquadFilter();
-      hp.type = 'highpass'; hp.frequency.value = 1400;
-      const g2 = this.ctx.createGain();
-      g2.gain.setValueAtTime(0.035, t);
-      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      src.connect(hp); hp.connect(g2); g2.connect(this.master);
-      src.start(t);
-    } catch (e) {}
-  },
-
-  toggleTeclas() {
-    this.teclasOn = !this.teclasOn;
-    return this.teclasOn;
+  /* --- Narrador tétrico (SpeechSynthesis) ---
+     Voz grave y lenta que lee la historia. Se eligió eliminar el sonido
+     de máquina de escribir: la voz del narrador ocupa ese lugar. */
+  narrar(txt) {
+    Narrador.narrar(txt);
   },
 
   toggle() {
     this.activo = !this.activo;
     if (this.master) this.master.gain.value = this.activo ? 0.9 : 0;
+    if (!this.activo) Narrador.detener();
     return this.activo;
   }
 };
+
+/* =========================================================
+   2b. NARRADOR — voz grave y tétrica (SpeechSynthesis)
+   Lee en voz alta el texto de cada escena: pitch muy bajo, ritmo
+   lento y, si el sistema la tiene, una voz varonil en español.
+   Se calla al saltar la escritura, al cambiar de escena y con el
+   botón "Voz" (tecla V).
+   ========================================================= */
+const Narrador = {
+  activo: true,        // lectura en voz alta (persistida)
+  vozElegida: null,    // voz del sistema que mejor encaja
+
+  _elegirVoz() {
+    if (this.vozElegida !== null) return this.vozElegida;
+    if (!('speechSynthesis' in window)) return null;
+    const voces = window.speechSynthesis.getVoices();
+    if (!voces.length) return null;
+    // Preferencia: española → masculina por nombre → cualquiera de es
+    const puntu = [
+      (v) => /es[-_]/i.test(v.lang) && /male|jorge|diego|carlos|juan|pablo|alvaro|arnau/i.test(v.name),
+      (v) => /es[-_]/i.test(v.lang) && !/female|helena|laura|paulina|luciana|monica|sabina/i.test(v.name),
+      (v) => /es[-_]/i.test(v.lang),
+      (v) => /^es/i.test(v.lang)
+    ];
+    for (const punt of puntu) {
+      const v = voces.find(punt);
+      if (v) { this.vozElegida = v; return v; }
+    }
+    return null;
+  },
+
+  narrar(txt) {
+    if (!this.activo) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();   // corta la lectura anterior
+      const limpio = String(txt || '')
+        .replace(/\s*\n\s*/g, ' ')      // saltos de línea → pausa
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      if (!limpio) return;
+      const frase = new SpeechSynthesisUtterance(limpio);
+      frase.lang = 'es-ES';
+      frase.rate = 0.82;   // lenta, de ritual
+      frase.pitch = 0.55;  // lo más grave que aceptan los sintetizadores
+      frase.volume = 1;
+      const voz = this._elegirVoz();
+      if (voz) frase.voice = voz;
+      window.speechSynthesis.speak(frase);
+    } catch (e) {}
+  },
+
+  detener() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  },
+
+  toggle() {
+    this.activo = !this.activo;
+    if (!this.activo) this.detener();
+    return this.activo;
+  }
+};
+
+/* Las voces del sistema cargan aparte y a destiempo: refrescar la
+   elegida cuando por fin lleguen. */
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => { Narrador.vozElegida = null; };
+}
 
 /* =========================================================
    3. EFECTOS VISUALES (relámpago, susurros, temblor)
@@ -2621,6 +2693,7 @@ function render() {
   const cont = $('opciones');
   cont.innerHTML = '';
   let hayOpciones = false;
+  let indiceOp = 0;   // escalera de entrada de las opciones
   const esMiTurno = (S.modo !== 'online' || S.turno === rolLocal);
   (esc.opciones || []).forEach((op) => {
     if (op.si && !op.si(S)) return;
@@ -2629,6 +2702,7 @@ function render() {
     hayOpciones = true;
     const b = document.createElement('button');
     b.className = 'opcion' + (op.pasaTurno ? ' pasaturno' : '');
+    b.style.setProperty('--n', indiceOp++);
     b.textContent = op.texto;
     b.disabled = !esMiTurno;
     if (!esMiTurno) b.style.opacity = '.45';
@@ -2638,6 +2712,7 @@ function render() {
   if (esc.final) {
     const b = document.createElement('button');
     b.className = 'opcion';
+    b.style.setProperty('--n', indiceOp++);
     b.textContent = '— Cerrar la noche y volver al título —';
     b.addEventListener('click', cerrarPartida);
     cont.appendChild(b);
@@ -2664,7 +2739,9 @@ function cerrarPartida() {
   $('btn-continuar').disabled = !hayPartida();
 }
 
-/* Typewriter: pulsa el texto para completar al instante */
+/* Typewriter sin sonido de teclas: las letras aparecen despacio
+   (2 caracteres por golpe, pausa extra en la puntuación) mientras el
+   narrador las lee en voz alta. Pulsa el texto para completarlo. */
 function escribirMaquina(el, txt) {
   const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mi = ++escrituraId;
@@ -2675,31 +2752,31 @@ function escribirMaquina(el, txt) {
   cursor.className = 'cursor-escritura';
   cursor.textContent = '▍';
   el.appendChild(cursor);
+  Narrador.narrar(txt);          // la voz lee la escena entera
   if (reduceMov) {
-    // accesibilidad: sin animación → texto instantáneo, y por tanto sin teclas
+    // accesibilidad: sin animación → texto instantáneo
     el.textContent = txt;
     escribiendo = false;
     $('pista-saltar').classList.add('oculta');
     return;
   }
   let i = 0;
-  let ultSonido = -1;
   const paso = () => {
     if (mi !== escrituraId) return; // llegó una escena nueva
     if (skipEscritura || i >= txt.length) {
       el.textContent = txt;
       escribiendo = false;
       $('pista-saltar').classList.add('oculta');
-      if (txt.trim()) Sonido.teclaParrafo(); // campanita al cerrar el párrafo
+      if (skipEscritura) Narrador.detener(); // texto completado a mano
       return;
     }
-    const trozo = txt.slice(i, i + 3);
-    i += 3;
+    const trozo = txt.slice(i, i + 2);
+    i += 2;
     el.insertBefore(document.createTextNode(trozo), cursor);
-    // golpe por carácter visible (letras y signos, no espacios ni saltos)
-    const letra = trozo.replace(/[\s\n]/g, '');
-    if (letra && ultSonido !== i) { Sonido.tecla(); ultSonido = i; }
-    setTimeout(paso, 14);
+    // respiración en la puntuación: el texto va más lento y cadencioso
+    const ultimo = trozo[trozo.length - 1];
+    const pausa = /[.,;:…!?—]/.test(ultimo) ? 150 : 34;
+    setTimeout(paso, pausa);
   };
   paso();
 }
@@ -3728,22 +3805,22 @@ document.addEventListener('pointerdown', function activarAudio() {
   Sonido.iniciar();
 }, { once: false });
 
-/* --- Sonido de teclas (Tarea 2) --- */
-function alternarTeclas() {
-  const on = Sonido.toggleTeclas();
-  $('btn-teclas').textContent = on ? 'Teclas: sí' : 'Teclas: no';
+/* --- Narrador: voz tétrica que lee la historia --- */
+function alternarNarrador() {
+  const on = Narrador.toggle();
+  $('btn-narrador').textContent = on ? 'Voz: sí' : 'Voz: no';
   Sonido.tic();
 }
-$('btn-teclas').addEventListener('click', alternarTeclas);
+$('btn-narrador').addEventListener('click', alternarNarrador);
 
-/* --- Atajos de teclado: M silencio de teclas --- */
+/* --- Atajos de teclado: V calla o enciende al narrador --- */
 document.addEventListener('keydown', (e) => {
   if ($('pantalla-juego').classList.contains('oculta')) return;
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA') return; // no interceptar mientras escribe
-  if (e.key === 'm' || e.key === 'M') {
+  if (e.key === 'v' || e.key === 'V') {
     e.preventDefault();
-    alternarTeclas();
+    alternarNarrador();
   }
 });
 
