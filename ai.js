@@ -21,7 +21,11 @@ export async function narrate({ apiKey, model, summary, recent, instruction }) {
     });
     if (!r.ok) return null;
     const data = await r.json();
-    const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    // Sin encadenamiento opcional (?.) para que el módulo cargue también en
+    // Safari anterior a 13.4 (el ?= en un módulo ES aborta TODO el juego).
+    const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content
+      && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+      ? data.candidates[0].content.parts[0].text : null;
     const parsed = JSON.parse(String(txt).trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
     if (!parsed.text) return null;
     return { text: String(parsed.text).slice(0, 800), choices: (parsed.choices || []).slice(0, 3).map(String) };
@@ -41,7 +45,10 @@ export async function summarize({ apiKey, model, previous, events }) {
     });
     if (!r.ok) return null;
     const data = await r.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.slice(0, 1200) || null;
+    const t = data && data.candidates && data.candidates[0] && data.candidates[0].content
+      && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+      ? data.candidates[0].content.parts[0].text : null;
+    return (t || "").slice(0, 1200) || null;
   } catch {
     return null;
   }
