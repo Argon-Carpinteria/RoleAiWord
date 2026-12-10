@@ -14,12 +14,25 @@
 <main>
   <section id="screenMenu" class="screen is-active">
     <p class="lead">Un mundo que cambia cada vez que empiezas. Tus decisiones escriben la historia, y la muerte es definitiva.</p>
+    <div class="hero-portrait" id="menuPortrait"></div>
+    <p id="menuMsg" class="hint"></p>
     <h2>Ranuras de guardado</h2>
     <div id="slots"></div>
+    <div class="row">
+      <button id="btnWipe" class="danger ghost">Borrar todas las partidas</button>
+    </div>
+    <div id="wipeConfirm" class="wipe-confirm" hidden>
+      <p>¿Seguro? Se borran las 3 ranuras y el cementerio. No hay vuelta atrás.</p>
+      <div class="row">
+        <button id="btnWipeYes" class="danger">Sí, borrar todo</button>
+        <button id="btnWipeNo" class="ghost">Cancelar</button>
+      </div>
+    </div>
   </section>
 
   <section id="screenCreate" class="screen">
     <h2>Crear personaje</h2>
+    <div class="hero-portrait" id="createPortrait"></div>
     <label>Nombre<input id="cName" maxlength="20" placeholder="Ej.: Lira"></label>
     <label>Clase
       <select id="cClass">
