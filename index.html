@@ -1,112 +1,585 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#14101f">
-<title>RoleAiWord</title>
-<link rel="stylesheet" href="./styles.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>El Faro de las Voces</title>
+<style>
+  :root{
+    --bg:#070b12;
+    --ink:#d9e2ec;
+    --ink-dim:#8b9bb0;
+    --accent:#7fd4ff;
+    --accent2:#ffb86b;
+    --border:rgba(127,212,255,.18);
+    --panel:rgba(13,21,32,.85);
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100dvh;
+    background-color:#070b12;
+    background-image:radial-gradient(circle at 50% 0%, #12283a 0%, #070b12 65%);
+    color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;
+  }
+
+  /* Niebla ambiental */
+  body::after{
+    content:'';
+    position:fixed; inset:0;
+    pointer-events:none;
+    background:radial-gradient(circle at 50% 130%, rgba(127,212,255,.10), transparent 60%);
+    animation:fog 14s ease-in-out infinite alternate;
+  }
+  @keyframes fog{
+    from{ opacity:.45; transform:translateY(0); }
+    to  { opacity:1;    transform:translateY(-12px); }
+  }
+
+  .oculta{ display:none !important; }
+
+  /* ---------- PANTALLA DE TÍTULO ---------- */
+  #pantalla-titulo{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.4rem;
+    padding:2rem;
+    text-align:center;
+    position:relative;
+    z-index:1;
+  }
+  #pantalla-titulo h1{
+    margin:0;
+    font-size:clamp(1.9rem,6vw,3.4rem);
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:#e8f2ff;
+    text-shadow:0 0 28px rgba(127,212,255,.35);
+  }
+  .subtitulo{
+    margin:0;
+    font-size:.72rem;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .btn{
+    font-family:inherit;
+    font-size:1rem;
+    padding:.8rem 1.6rem;
+    color:var(--ink);
+    background:rgba(127,212,255,.06);
+    border:1px solid var(--border);
+    border-radius:4px;
+    cursor:pointer;
+    letter-spacing:.05em;
+    transition:.25s;
+  }
+  .btn:hover{
+    background:rgba(127,212,255,.14);
+    border-color:var(--accent);
+    box-shadow:0 0 18px rgba(127,212,255,.25);
+  }
+  .btn:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+  .btn-fila{ display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------- PANTALLA DE JUEGO ---------- */
+  #pantalla-juego{
+    min-height:100dvh;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    position:relative;
+    z-index:1;
+  }
+
+  main{
+    padding:clamp(1.5rem,5vw,4rem);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    max-width:74ch;
+    margin:0 auto;
+    width:100%;
+  }
+
+  .lugar{
+    margin:0 0 1.6rem;
+    font-size:.72rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--accent);
+    opacity:.8;
+  }
+
+  #texto{
+    margin:0 0 2.2rem;
+    font-size:clamp(1.02rem,1.6vw,1.18rem);
+    line-height:1.85;
+    white-space:pre-wrap;
+    color:var(--ink);
+  }
+  #texto.fade{ animation:aparecer .6s ease both; }
+  @keyframes aparecer{
+    from{ opacity:0; transform:translateY(8px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
+
+  #opciones{ display:flex; flex-direction:column; gap:.6rem; }
+
+  .opcion{
+    font-family:inherit;
+    font-size:.98rem;
+    text-align:left;
+    padding:.85rem 1.1rem;
+    color:var(--ink);
+    background:rgba(127,212,255,.03);
+    border:1px solid var(--border);
+    border-left:3px solid transparent;
+    border-radius:3px;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .opcion:hover{
+    background:rgba(127,212,255,.09);
+    border-left-color:var(--accent);
+    padding-left:1.35rem;
+  }
+  .opcion::before{ content:'›'; margin-right:.6rem; color:var(--accent); }
+
+  /* ---------- PANEL LATERAL ---------- */
+  aside{
+    border-left:1px solid var(--border);
+    background:var(--panel);
+    padding:1.5rem 1.2rem;
+    display:flex;
+    flex-direction:column;
+    gap:1.2rem;
+    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:.85rem;
+  }
+  .panel h3{
+    margin:0 0 .6rem;
+    font-size:.68rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+  }
+  .panel ul{
+    margin:0;
+    padding:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:.35rem;
+    color:var(--ink);
+  }
+  .panel li{
+    padding:.4rem .55rem;
+    background:rgba(127,212,255,.05);
+    border-left:2px solid var(--border);
+    border-radius:2px;
+    line-height:1.35;
+  }
+  .vacio{ color:var(--ink-dim); font-style:italic; opacity:.6; padding:.2rem 0; }
+
+  .fog-barra{
+    height:8px;
+    background:rgba(127,212,255,.1);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  #fog-fill{
+    height:100%;
+    width:0%;
+    border-radius:99px;
+    background:linear-gradient(90deg,#7fd4ff,#ffb86b,#ff6b6b);
+    transition:width .8s ease;
+  }
+  #fog-texto{
+    margin-top:.45rem;
+    font-size:.72rem;
+    color:var(--ink-dim);
+    letter-spacing:.08em;
+  }
+
+  .botones-panel{ margin-top:auto; display:flex; flex-direction:column; gap:.5rem; }
+  .botones-panel .btn{ font-family:system-ui,sans-serif; font-size:.8rem; padding:.55rem; }
+
+  @media (max-width:820px){
+    #pantalla-juego{ grid-template-columns:1fr; }
+    aside{ border-left:none; border-top:1px solid var(--border); }
+    main{ justify-content:flex-start; padding-top:2.5rem; }
+  }
+</style>
 </head>
 <body>
-<header class="top"><h1>RoleAiWord</h1><button id="btnSettings" class="ghost">Ajustes</button></header>
 
-<main>
-  <section id="screenMenu" class="screen is-active">
-    <p class="lead">Un mundo que cambia cada vez que empiezas. Tus decisiones escriben la historia, y la muerte es definitiva.</p>
-    <div class="hero-portrait" id="menuPortrait"></div>
-    <p id="menuMsg" class="hint"></p>
-    <h2>Ranuras de guardado</h2>
-    <div id="slots"></div>
-    <div class="row">
-      <button id="btnWipe" class="danger ghost">Borrar todas las partidas</button>
-    </div>
-    <div id="wipeConfirm" class="wipe-confirm" hidden>
-      <p>¿Seguro? Se borran las 3 ranuras y el cementerio. No hay vuelta atrás.</p>
-      <div class="row">
-        <button id="btnWipeYes" class="danger">Sí, borrar todo</button>
-        <button id="btnWipeNo" class="ghost">Cancelar</button>
-      </div>
-    </div>
-  </section>
+<!-- ================= TÍTULO ================= -->
+<section id="pantalla-titulo">
+  <p class="subtitulo">Puerto Niebla · 21:40</p>
+  <h1>El Faro<br>de las Voces</h1>
+  <p class="subtitulo">Un misterio para dos</p>
+  <div class="btn-fila">
+    <button class="btn" id="btn-empezar">Comenzar</button>
+    <button class="btn" id="btn-continuar">Continuar partida</button>
+  </div>
+</section>
 
-  <section id="screenCreate" class="screen">
-    <h2>Crear personaje</h2>
-    <div class="hero-portrait" id="createPortrait"></div>
-    <label>Nombre<input id="cName" maxlength="20" placeholder="Ej.: Lira"></label>
-    <label>Clase
-      <select id="cClass">
-        <option value="guerrero">Guerrero · Centinela de hierro</option>
-        <option value="mago">Mago · Arcanista</option>
-        <option value="curandero">Curandero · Sanadora del alba</option>
-        <option value="defensor">Defensor · Guardián de la muralla</option>
-        <option value="arquero">Arquero · Cazador del viento</option>
-      </select>
-    </label>
-    <p id="classInfo" class="hint"></p>
-    <div class="row">
-      <button id="btnCreate" class="primary">Empezar aventura</button>
-      <button id="btnBackMenu" class="ghost">Volver</button>
-    </div>
-  </section>
+<!-- ================= JUEGO ================= -->
+<section id="pantalla-juego" class="oculta">
+  <main>
+    <p class="lugar" id="lugar"></p>
+    <p id="texto"></p>
+    <div id="opciones"></div>
+  </main>
 
-  <section id="screenGame" class="screen">
-    <div id="hud" class="hud"></div>
-
-    <!-- Mundo y combate comparten sitio: el canvas activo se ve siempre arriba,
-         junto a sus controles, para no perseguir botones por la página. -->
-    <div class="stage">
-      <canvas id="world" width="320" height="240"></canvas>
-      <div id="combat" class="combat" hidden>
-        <canvas id="battle" width="320" height="190"></canvas>
-        <div class="combat-info">
-          <p id="enemyThought" class="thought"></p>
-          <p id="distLabel" class="dist"></p>
-        </div>
-        <div class="row" id="combatBtns"></div>
-        <div class="row" id="combatMove"></div>
-      </div>
+  <aside>
+    <div class="panel">
+      <h3>Niebla</h3>
+      <div class="fog-barra"><div id="fog-fill"></div></div>
+      <p id="fog-texto">0 %</p>
     </div>
 
-    <!-- Exploración: d-pad y botón de acción -->
-    <div class="dpad">
-      <button id="up" class="dir">▲</button>
-      <div class="dpad-mid">
-        <button id="left" class="dir">◀</button>
-        <button id="act" class="act">Acción</button>
-        <button id="right" class="dir">▶</button>
-      </div>
-      <button id="down" class="dir">▼</button>
+    <div class="panel">
+      <h3>Inventario</h3>
+      <ul id="lista-inventario"></ul>
     </div>
 
-    <!-- Narrativa y decisiones -->
-    <article id="scene" class="scene"></article>
-    <div id="freeAction" class="free-action" hidden>
-      <input id="freeActionText" type="text" maxlength="200" placeholder="¿Qué haces? Escribe tu acción…">
-      <button id="freeActionSend" class="primary">Hacerlo</button>
-      <button id="freeActionCancel" class="ghost">Cancelar</button>
+    <div class="panel">
+      <h3>Pistas</h3>
+      <ul id="lista-pistas"></ul>
     </div>
-    <div id="choices" class="choices"></div>
 
-    <div class="row">
-      <button id="btnSave" class="ghost">Guardar</button>
-      <button id="btnMenu" class="ghost">Menú</button>
+    <div class="botones-panel">
+      <button class="btn" id="btn-guardar">Guardar</button>
+      <button class="btn" id="btn-cargar">Cargar</button>
+      <button class="btn" id="btn-reiniciar">Reiniciar</button>
     </div>
-    <p id="log" class="log"></p>
-  </section>
+  </aside>
+</section>
 
-  <section id="screenSettings" class="screen">
-    <h2>Ajustes</h2>
-    <label>Clave de Gemini (solo en este dispositivo)<input id="apiKey" type="password" autocomplete="off" placeholder="AIza…"></label>
-    <label>Modelo<input id="model" value="gemini-2.5-flash-lite"></label>
-    <div class="row">
-      <button id="btnSaveSettings" class="primary">Guardar</button>
-      <button id="btnBackSettings" class="ghost">Volver</button>
-    </div>
-    <p id="settingsStatus" class="hint"></p>
-  </section>
-</main>
+<script>
+/* =========================================================
+   1. ESTADO DEL JUEGO
+   ========================================================= */
+const CLAVE_GUARDADO = 'faro_voces_save_v1';
 
-<script type="module" src="./game.js"></script>
+function estadoInicial() {
+  return {
+    escena: 'inicio',
+    flags: {},        // verdades descubiertas, puertas abiertas, etc.
+    inventario: [],
+    pistas: [],
+    niebla: 0         // 0 a 100
+  };
+}
+
+let S = estadoInicial();
+
+/* =========================================================
+   2. DEFINICIÓN DE ESCENAS
+   Cada escena: lugar, texto (string o función), opciones.
+   Opción: { texto, ir, si(S), efecto(S) }
+   ========================================================= */
+const escenas = {
+
+  inicio: {
+    lugar: 'Muelle de Puerto Niebla · 21:40',
+    texto:
+`El motor de la lancha se apaga y el silencio del muelle te traga entero.
+
+La niebla sube del agua como si respirara. En algún lugar, colina arriba, la silueta del faro de Puerto Niebla sigue apagada desde hace cuarenta años.
+
+Un hombre con impermeable amarillo espera bajo la única farola encendida.`,
+    opciones: [
+      { texto: 'Acercarte al hombre del impermeable amarillo', ir: 'alcalde' },
+      { texto: 'Revisar los cabos del muelle',                 ir: 'muelle' },
+      { texto: 'Subir la colina hacia el faro',                ir: 'faro_puerta' }
+    ]
+  },
+
+  alcalde: {
+    lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    texto:
+`—Así que ustedes son los del faro —dice, sin tender la mano. Se llama Ordóñez y lleva el pueblo como quien sujeta una puerta que no cierra.
+
+—El generador falla. Suben, encienden la luz una noche, bajan. Nada más.
+
+Saca una llave de latón, gruesa como un dedo, y la deja en tu palma.
+
+—Y si encuentran un cuaderno ahí arriba... no lo lean. Está en mal estado.
+
+No dice "mentira" con la boca. Lo dice con los ojos.`,
+    alEntrar: (s) => {
+      if (s.flags.tieneLlave) return;
+      s.flags.tieneLlave = true;
+      s.inventario.push('Llave de latón del faro');
+    },
+    opciones: [
+      { texto: 'Preguntar por San Telmo', ir: 'alcalde_santelmo', si: (s) => !s.flags.preguntoSantelmo },
+      { texto: 'Volver al muelle',        ir: 'inicio' },
+      { texto: 'Subir al faro',           ir: 'faro_puerta' }
+    ]
+  },
+
+  alcalde_santelmo: {
+    lugar: 'Muelle de Puerto Niebla · Bajo la farola',
+    texto:
+`—San Telmo —repites—. El pueblo que desapareció.
+
+Ordóñez se queda muy quieto. La niebla, alrededor de la farola, parece espesarse un grado.
+
+—San Telmo nunca existió —dice, y la frase le sale como algo aprendido de memoria—. No hay mapa que lo nombre. No hay registro. Y le agradecería que no lo pregunte delante de la gente del pueblo.
+
+Se gira antes de que puedas responder. Pero no se aleja del muelle. Se queda mirando el agua.`,
+    alEntrar: (s) => {
+      s.flags.preguntoSantelmo = true;
+      s.pistas.push('Ordóñez niega San Telmo con una frase demasiado ensayada.');
+      s.niebla += 5;
+    },
+    opciones: [
+      { texto: 'Volver a hablar con Ordóñez', ir: 'alcalde' },
+      { texto: 'Ir hacia el faro',            ir: 'faro_puerta' }
+    ]
+  },
+
+  muelle: {
+    lugar: 'Muelle de Puerto Niebla · Cabos y redes',
+    texto:
+`Te agachas junto a los cabos. La sal cruje bajo tus dedos.
+
+Uno de ellos no está anudado como los demás: siete nudos apretados en fila, tan antiguos que la cuerda se ha vuelto casi piedra.
+
+Alguien contó algo con esto. Alguien contó hasta siete y se detuvo.
+
+Cuando levantas el cabo, la niebla a tu espalda se queda quieta un instante. Como si escuchara.`,
+    alEntrar: (s) => {
+      if (s.flags.caboRecogido) return;
+      s.flags.caboRecogido = true;
+      s.inventario.push('Cabo con siete nudos');
+      s.pistas.push('Un cabo del muelle tiene siete nudos alineados. Alguien contaba algo.');
+      s.niebla += 5;
+    },
+    opciones: [
+      { texto: 'Volver al muelle', ir: 'inicio' }
+    ]
+  },
+
+  faro_puerta: {
+    lugar: 'Colina del faro · Puerta de hierro',
+    texto: (s) => s.flags.tieneLlave
+      ? `La colina termina en una puerta de hierro comida por el óxido. La llave de latón entra con un chasquido seco que suena más fuerte de lo que debería.
+
+Dentro, alguien ha dejado una lámpara encendida. Alguien que no debería estar aquí.`
+      : `La colina termina en una puerta de hierro comida por el óxido.
+
+Está cerrada. Y no hay timbre, ni ventana, ni nadie que responda a los golpes.`,
+    opciones: [
+      { texto: 'Entrar en el faro',      ir: 'faro_interior', si: (s) => s.flags.tieneLlave },
+      { texto: 'Buscar al alcalde',      ir: 'alcalde',       si: (s) => !s.flags.tieneLlave },
+      { texto: 'Volver al muelle',       ir: 'inicio' }
+    ]
+  },
+
+  faro_interior: {
+    lugar: 'Faro de Puerto Niebla · Sala del mecanismo',
+    texto:
+`Dentro huele a aceite quemado y a algo dulce que no debería estar ahí.
+
+El mecanismo de rotación duerme bajo una lona. Sobre la mesa, un cuaderno con las tapas hinchadas por la humedad y la mitad de las páginas arrancadas.
+
+Y al fondo, en la pared curva, una puerta pequeña. En los planos que te dio Ordóñez, esa puerta no existe.`,
+    alEntrar: (s) => {
+      if (s.flags.entroFaro) return;
+      s.flags.entroFaro = true;
+      s.niebla += 10;
+    },
+    opciones: [
+      { texto: 'Leer el cuaderno',              ir: 'demo_cuaderno' },
+      { texto: 'Forzar la puerta pequeña',      ir: 'demo_sotano' }
+    ]
+  },
+
+  demo_cuaderno: {
+    lugar: 'Faro de Puerto Niebla · Mesa del cuaderno',
+    texto:
+`Pasas las páginas con cuidado. La mitad están arrancadas de raíz.
+
+Lo que queda está escrito con una letra apretada que se va desordenando hacia el final:
+
+"...el faro no guía barcos. El faro cuenta. Cada noche que se enciende, cuenta un nombre. Y el mar se lleva el nombre y nos deja otro año de niebla..."
+
+La última página legible tiene siete nombres tachados. El octavo está en blanco.
+
+Y está escrito con tu letra.
+
+—FIN DEL PROTOTIPO—`,
+    opciones: [
+      { texto: 'Volver al inicio', ir: 'inicio' }
+    ]
+  },
+
+  demo_sotano: {
+    lugar: 'Faro de Puerto Niebla · Puerta pequeña',
+    texto:
+`La madera cede antes de lo que esperabas.
+
+Detrás no hay sótano. Hay una escalera de piedra que baja más de lo que el faro es alto, y al fondo, muy lejos, una luz azul que late despacio, como una respiración.
+
+Desde abajo te llega una voz. Es la voz de alguien que conoces. Está pidiendo ayuda.
+
+—FIN DEL PROTOTIPO—`,
+    opciones: [
+      { texto: 'Volver al inicio', ir: 'inicio' }
+    ]
+  }
+};
+
+/* =========================================================
+   3. MOTOR
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+
+function render() {
+  const esc = escenas[S.escena];
+  if (!esc) return;
+
+  if (esc.alEntrar) esc.alEntrar(S);
+
+  $('lugar').textContent = esc.lugar || '';
+
+  const texto = typeof esc.texto === 'function' ? esc.texto(S) : esc.texto;
+  const elTexto = $('texto');
+  elTexto.textContent = texto;
+  elTexto.classList.remove('fade');
+  void elTexto.offsetWidth; // reinicia la animación
+  elTexto.classList.add('fade');
+
+  const cont = $('opciones');
+  cont.innerHTML = '';
+  (esc.opciones || []).forEach((op) => {
+    if (op.si && !op.si(S)) return;
+    const b = document.createElement('button');
+    b.className = 'opcion';
+    b.textContent = op.texto;
+    b.addEventListener('click', () => elegir(op));
+    cont.appendChild(b);
+  });
+
+  renderPanel();
+}
+
+function elegir(op) {
+  if (op.efecto) op.efecto(S);
+  if (op.ir) S.escena = op.ir;
+  render();
+}
+
+function renderPanel() {
+  // Niebla
+  const n = Math.min(100, Math.max(0, S.niebla));
+  $('fog-fill').style.width = n + '%';
+  $('fog-texto').textContent = n + ' %';
+
+  // Inventario
+  const inv = $('lista-inventario');
+  inv.innerHTML = '';
+  if (S.inventario.length === 0) {
+    inv.innerHTML = '<li class="vacio">Nada todavía.</li>';
+  } else {
+    S.inventario.forEach((i) => {
+      const li = document.createElement('li');
+      li.textContent = i;
+      inv.appendChild(li);
+    });
+  }
+
+  // Pistas
+  const pis = $('lista-pistas');
+  pis.innerHTML = '';
+  if (S.pistas.length === 0) {
+    pis.innerHTML = '<li class="vacio">Sin pistas.</li>';
+  } else {
+    S.pistas.forEach((p) => {
+      const li = document.createElement('li');
+      li.textContent = p;
+      pis.appendChild(li);
+    });
+  }
+}
+
+/* =========================================================
+   4. GUARDADO / CARGA
+   ========================================================= */
+function guardar() {
+  try {
+    localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(S));
+    alert('Partida guardada.');
+  } catch (e) {
+    alert('No se pudo guardar la partida.');
+  }
+}
+
+function cargar() {
+  try {
+    const raw = localStorage.getItem(CLAVE_GUARDADO);
+    if (!raw) { alert('No hay partida guardada.'); return false; }
+    S = JSON.parse(raw);
+    return true;
+  } catch (e) {
+    alert('La partida guardada está corrupta.');
+    return false;
+  }
+}
+
+function hayPartida() {
+  return !!localStorage.getItem(CLAVE_GUARDADO);
+}
+
+/* =========================================================
+   5. ARRANQUE E INTERFAZ
+   ========================================================= */
+function empezarJuego() {
+  $('pantalla-titulo').classList.add('oculta');
+  $('pantalla-juego').classList.remove('oculta');
+  render();
+}
+
+$('btn-empezar').addEventListener('click', () => {
+  S = estadoInicial();
+  empezarJuego();
+});
+
+$('btn-continuar').addEventListener('click', () => {
+  if (cargar()) empezarJuego();
+});
+
+$('btn-guardar').addEventListener('click', guardar);
+
+$('btn-cargar').addEventListener('click', () => {
+  if (cargar()) render();
+});
+
+$('btn-reiniciar').addEventListener('click', () => {
+  if (!confirm('¿Reiniciar la partida? Se perderá el progreso no guardado.')) return;
+  S = estadoInicial();
+  $('pantalla-juego').classList.add('oculta');
+  $('pantalla-titulo').classList.remove('oculta');
+});
+
+// Estado inicial del botón "Continuar"
+if (!hayPartida()) $('btn-continuar').disabled = true;
+</script>
 </body>
 </html>
