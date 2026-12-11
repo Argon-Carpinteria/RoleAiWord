@@ -526,25 +526,24 @@
     margin:0 0 1.2rem;
   }
 
-  /* Turno en píldora — estilo pluma y tinta */
+  /* Turno — una línea fina sobre el libro, casi un susurro */
   #barra-turno{
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:1rem;
-    flex-wrap:wrap;
-    margin-bottom:1.1rem;
+    justify-content:center;
+    margin:0 auto .35rem;
   }
   #indicador-turno{
     margin:0;
     font-family:'IM Fell English',Georgia,serif;
-    font-size:.86rem;
-    letter-spacing:.14em;
+    font-size:.68rem;
+    letter-spacing:.18em;
     text-transform:uppercase;
-    padding:.42rem .95rem;
+    padding:.18rem .7rem;
     border-radius:99px;
-    border:1px solid var(--border);
-    background:rgba(13,21,32,.66);
+    border:1px solid rgba(107,83,53,.5);
+    background:rgba(240,230,206,.6);
+    color:#5a4630;
     transition:border-color .4s, box-shadow .4s;
   }
   #indicador-turno::before{
@@ -562,26 +561,34 @@
     0%,100%{ transform:scale(1); opacity:1; }
     50%{ transform:scale(1.45); opacity:.6; }
   }
-  #indicador-turno.turno-A{
-    color:var(--accent);
-    border-color:rgba(233,195,124,.45);
-    box-shadow:0 0 16px rgba(233,195,124,.14);
-  }
-  #indicador-turno.turno-B{
-    color:var(--accent2);
-    border-color:rgba(255,184,107,.45);
-    box-shadow:0 0 16px rgba(255,184,107,.14);
-  }
+  #indicador-turno.turno-A{ color:#6b5335; }
+  #indicador-turno.turno-B{ color:#6b5335; }
   #indicador-turno.destello{ animation:destello .8s ease both; }
   @keyframes destello{
     0%  { opacity:0; transform:translateY(-7px); filter:brightness(2.2); text-shadow:0 0 26px currentColor; }
     100%{ opacity:1; transform:translateY(0);    filter:brightness(1);   text-shadow:none; }
   }
+  /* Pasar turno: sello discreto bajo el pliego, al pie del libro */
   #btn-pasar-turno{
-    font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
-    font-size:.75rem;
-    padding:.5rem .95rem;
+    position:absolute;
+    right:clamp(30px,7%,88px);
+    bottom:calc(clamp(18px,3.4%,40px) - 4px);
+    transform:translateY(50%);
+    z-index:4;
+    font-family:'IM Fell English',Georgia,serif;
+    font-size:.72rem;
+    letter-spacing:.14em;
+    padding:.32rem .9rem;
+    color:#f3e6c8;
+    background:linear-gradient(180deg, #6e5230 0%, #42301a 100%);
+    border:1px solid rgba(233,195,124,.55);
+    border-radius:3px;
+    cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.5);
+    transition:box-shadow .25s;
   }
+  #btn-pasar-turno:hover{ box-shadow:0 5px 16px rgba(0,0,0,.6), 0 0 12px rgba(233,195,124,.25); }
+  #btn-pasar-turno.oculta{ display:none; }
 
   /* El lugar vive ahora dentro del libro (ver bloque EL LIBRO): el
      chip azul anterior se retiró y el suyo es de tinta sobre papel. */
@@ -671,7 +678,7 @@
   #libro > .cinta-marca{
     position:absolute;
     left:calc(50% + 30px);        /* junto al lomo, lado derecho */
-    bottom:2px;                   /* nace pegada al filo del tomo */
+    bottom:calc(clamp(18px,3.4%,40px) - 26px);  /* del filo del tomo, asoma 26px */
     width:16px; height:40px;
     z-index:3;
     background:linear-gradient(180deg, #7a1f1f 0%, #5e1515 55%, #471111 100%);
@@ -879,24 +886,25 @@
       border-radius:0 10px 10px 0;
     }
   }
-  /* la SECUENCIA: papel alza del lomo → cúlmina arqueado → cae,
-     mientras el pliego de texto se desvanece por debajo */
+  /* la SECUENCIA: el papel se alza DESPACIO, cuelga un instante en
+     el aire y cae amortiguado; el texto se desvanece por debajo */
   #libro.volteando > .hoja-volteando{
-    animation:pasarHoja .55s cubic-bezier(.45,.05,.35,1) both;
+    animation:pasarHoja 1.05s cubic-bezier(.42,.02,.34,1) both;
   }
   @keyframes pasarHoja{
-    0%  { opacity:0; transform:rotateY(0deg); }
-    12% { opacity:1; }
-    50% { opacity:.96; transform:rotateY(-88deg) translateY(-4px); }
-    88% { opacity:.85; }
-    100%{ opacity:0; transform:rotateY(-178deg) translateY(2px); }
+    0%   { opacity:0;  transform:rotateY(0deg) scaleY(1); }
+    10%  { opacity:1;  transform:rotateY(-6deg) scaleY(1); }
+    35%  { opacity:1;  transform:rotateY(-58deg) scaleY(1.06) translateY(-3px); }
+    50%  { opacity:.96; transform:rotateY(-92deg) scaleY(1.08) translateY(-4px); }
+    72%  { opacity:.9; transform:rotateY(-142deg) scaleY(1.03); }
+    100% { opacity:0;  transform:rotateY(-178deg) scaleY(1); }
   }
   /* el pliego de texto se apaga suave mientras la hoja cae */
-  #libro.volteando #libro-pliego{ animation:pliegoBajoHoja .55s ease both; }
+  #libro.volteando #libro-pliego{ animation:pliegoBajoHoja 1.05s ease both; }
   @keyframes pliegoBajoHoja{
     0%  { opacity:1; }
-    40% { opacity:.25; }
-    60% { opacity:.25; }
+    35% { opacity:.3; }
+    55% { opacity:.3; }
     100%{ opacity:1; }
   }
   /* perspectiva global para que la hoja venga "hacia" el lector */
@@ -983,11 +991,15 @@
     box-shadow:0 6px 22px rgba(0,0,0,.7), 0 0 18px rgba(233,195,124,.35);
     transform:translateX(-50%) translateY(-1px);
   }
-  /* la apertura: tapa que voltea y se desvanece */
-  #libro-cerrado.abriendo{ animation:abrirLibro 1.15s cubic-bezier(.5,.05,.3,1) forwards; }
+  /* la apertura: la tapa se alza despacio (cuero pesado), cuelga y
+     cae por su peso; 1.6 s en total */
+  #libro-cerrado.abriendo{ animation:abrirLibro 1.6s cubic-bezier(.37,.01,.3,1) forwards; }
   @keyframes abrirLibro{
-    0%  { transform:rotateY(0deg); opacity:1; }
-    100%{ transform:rotateY(-96deg); opacity:0; }
+    0%   { transform:rotateY(0deg); opacity:1; }
+    18%  { transform:rotateY(-12deg); opacity:1; }      /* el arranque cuesta */
+    55%  { transform:rotateY(-64deg); opacity:1; }      /* cuelga en el aire */
+    82%  { transform:rotateY(-92deg); opacity:.6; }
+    100% { transform:rotateY(-96deg); opacity:0; }
   }
   #libro-cerrado.abierto{ display:none; }
   #btn-abrir-libro.oculta, #libro-cerrado.oculta{ display:none; }
@@ -1091,58 +1103,54 @@
   aside{
     border-top:3px solid rgba(74,46,27,.85);
     background:
-      /* vetas de madera clara en la repisa */
       repeating-linear-gradient(89deg,
         rgba(90,60,34,.25) 0 2px, transparent 2px 9px,
         rgba(255,235,200,.07) 9px 12px, transparent 12px 27px),
       radial-gradient(ellipse 120% 70% at 50% -40%, rgba(255,230,180,.14), transparent 70%),
       linear-gradient(180deg, #8a6a44 0%, #6e5230 55%, #52391f 100%);
     box-shadow:
-      0 -14px 34px rgba(0,0,0,.55),
+      0 -10px 26px rgba(0,0,0,.5),
       inset 0 2px 0 rgba(255,235,200,.22),
       inset 0 -3px 0 rgba(0,0,0,.4);
-    padding:.45rem clamp(.8rem,2.5vw,1.6rem) .55rem;
+    padding:.3rem clamp(.6rem,1.8vw,1.1rem) .4rem;
     display:flex;
     flex-wrap:wrap;
-    align-items:stretch;
-    gap:.45rem 1.1rem;
-    font-size:.8rem;
+    align-items:center;          /* todo en UNA línea baja */
+    gap:.3rem .8rem;
+    font-size:.72rem;
     z-index:4;
   }
   aside .panel{
-    flex:1 1 200px;
-    min-width:170px;
-    max-width:340px;
+    flex:0 1 auto;
+    display:flex;
+    align-items:center;
+    gap:.45rem;
     border:1px solid rgba(107,83,53,.5);
-    border-radius:6px;
-    padding:.4rem .6rem;
-    /* PAPEL marfil: texto oscuro encima, siempre legible */
+    border-radius:99px;
+    padding:.22rem .75rem;
     background:
       radial-gradient(ellipse 80% 120% at 20% 0%, rgba(255,252,240,.65), transparent 70%),
       linear-gradient(178deg, #f0e6cf 0%, #e8dcc0 60%, #ddcdae 100%);
     box-shadow:
-      0 3px 10px rgba(0,0,0,.4),
-      inset 0 0 26px rgba(120,94,58,.18),
-      inset 0 0 0 1px rgba(255,252,240,.4);
+      0 2px 6px rgba(0,0,0,.35),
+      inset 0 0 12px rgba(120,94,58,.16);
     color:#33261a;
-    transition:border-color .3s;
-    /* la repisa nunca crece sin fin: máx. ~11rem y scroll suave dentro */
-    max-height:11rem;
-    overflow-y:auto;
-    scrollbar-width:thin;
+    max-height:2.4rem;          /* píldora baja: ya no tarjeta */
   }
   aside .panel:hover{ border-color:rgba(107,83,53,.85); }
   aside .botones-panel{
     display:flex;
     flex-wrap:wrap;
-    gap:.45rem;
-    align-content:center;
+    gap:.3rem;
+    align-items:center;
     flex:0 1 auto;
     max-width:none;
+    margin-left:auto;             /* ancla a la derecha */
   }
   aside .botones-panel .btn{
-    font-size:.72rem;
-    padding:.32rem .7rem;
+    font-size:.68rem;
+    padding:.26rem .75rem;
+    white-space:nowrap;
     /* madera oscura con texto marfil: contraste alto */
     background:linear-gradient(180deg, #6e5230 0%, #52391f 100%);
     border:1px solid rgba(201,162,90,.45);
@@ -1163,6 +1171,17 @@
     transition:border-color .3s;
   }
   .panel:hover{ border-color:rgba(139,109,63,.5); }
+  /* en la barra baja, los títulos de píldora van EN LÍNEA */
+  aside .panel h3{
+    margin:0;
+    font-family:'IM Fell English',Georgia,serif;
+    font-size:.62rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#4a3a24;
+    font-weight:600;
+    white-space:nowrap;
+  }
   .panel h3{
     margin:0 0 .3rem;
     font-family:'IM Fell English',Georgia,serif;
@@ -1232,6 +1251,31 @@
   .fila-partida strong{ color:#241a10; font-weight:600; }
   #estado-red{ color:#2f5d2a; }          /* verde tinta */
   #estado-red.caido{ color:#8a3d2a; }    /* rojo tinta, no neón */
+  /* en la barra baja: fichas en línea, sin apilar */
+  aside #lista-jugadores{
+    display:flex;
+    gap:.45rem;
+    list-style:none;
+    margin:0;
+    padding:0;
+    max-width:40vw;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  aside #lista-jugadores .ficha{
+    white-space:nowrap;
+    padding:.1rem .45rem;
+    border-radius:99px;
+  }
+  aside .fila-partida.compacta{
+    gap:.4rem;
+    margin:0;
+    border-top:none;
+    padding-top:0;
+    font-size:.6rem;
+    white-space:nowrap;
+    flex-wrap:nowrap;
+  }
 
   .ficha{
     position:relative;
@@ -1269,6 +1313,15 @@
     flex-shrink:0;
   }
 
+  aside .fog-barra{
+    width:min(120px,20vw);
+    height:5px;
+    background:rgba(107,83,53,.25);
+    border-radius:99px;
+    overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.3);
+    flex:none;
+  }
   .fog-barra{
     height:8px;
     background:rgba(107,83,53,.25);
@@ -1283,6 +1336,13 @@
     background:linear-gradient(90deg, #8a6a2f, #9a5a28, #7a2f1f);
     transition:width .8s ease;
   }
+  aside #fog-texto{
+    margin:0;
+    font-size:.66rem;
+    color:#4a3a24;
+    letter-spacing:.06em;
+    white-space:nowrap;
+  }
   #fog-texto{
     margin-top:.45rem;
     font-size:.74rem;
@@ -1293,6 +1353,126 @@
   /* los botones de la franja van en fila, definidos arriba en el
      bloque de la BARRA DE JUGADORES ABAJO */
   .botones-panel .btn{ font-family:system-ui,sans-serif; font-size:.74rem; padding:.5rem .8rem; }
+
+  /* ============ BOTÓN FLOTANTE DE LA MOCHILA ============ */
+  #btn-mochila{
+    position:fixed;
+    left:1.1rem;
+    bottom:1.1rem;
+    z-index:60;
+    width:54px; height:54px;
+    border-radius:50%;
+    border:1px solid rgba(233,195,124,.5);
+    background:linear-gradient(180deg, #6e5230 0%, #42301a 100%);
+    color:#f3ead8;
+    cursor:pointer;
+    display:none;                /* solo durante la partida */
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 18px rgba(233,195,124,.15);
+    transition:.25s;
+  }
+  #btn-mochila.visible{ display:flex; }
+  #btn-mochila:hover{ box-shadow:0 0 26px rgba(233,195,124,.4); border-color:var(--accent); }
+  #badge-mochila{
+    position:absolute;
+    top:-4px; right:-4px;
+    min-width:19px; height:19px;
+    border-radius:99px;
+    background:var(--accent);
+    color:#241a10;
+    font-family:system-ui,sans-serif;
+    font-size:.64rem;
+    font-weight:700;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:0 5px;
+    border:2px solid #2a1a0e;
+  }
+  #badge-mochila.visible{ display:flex; }
+  /* panel de la mochila: sobre el escritorio, papel envejecido */
+  #overlay-mochila{
+    position:fixed; inset:0;
+    z-index:75;
+    background:rgba(8,5,2,.55);
+    backdrop-filter:blur(2px);
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-start;
+    padding:4.2rem 1rem 1rem 4.2rem;
+  }
+  @media (max-width:640px){
+    #overlay-mochila{ padding:3.4rem 1rem 1rem; justify-content:center; }
+  }
+  #mochila-panel{
+    width:min(340px,88vw);
+    max-height:min(60dvh,420px);
+    overflow-y:auto;
+    border-radius:10px;
+    border:1px solid rgba(201,162,90,.5);
+    background:
+      radial-gradient(ellipse 80% 120% at 20% 0%, rgba(255,252,240,.65), transparent 70%),
+      linear-gradient(178deg, #f0e6cf 0%, #e8dcc0 60%, #ddcdae 100%);
+    box-shadow:0 24px 60px rgba(0,0,0,.8), inset 0 0 30px rgba(120,94,58,.18);
+    padding:.9rem 1rem 1rem;
+    font-family:'IM Fell English',Georgia,serif;
+    color:#33261a;
+    animation:mochilaEntra .3s ease both;
+  }
+  @keyframes mochilaEntra{
+    from{ opacity:0; transform:translateY(10px); }
+    to  { opacity:1; transform:translateY(0); }
+  }
+  #mochila-panel header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:.2rem;
+  }
+  #mochila-panel h3{
+    margin:0;
+    font-size:.95rem;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#3a2c1a;
+  }
+  #mochila-cerrar{
+    background:none;
+    border:none;
+    font-size:1rem;
+    color:#6b5335;
+    cursor:pointer;
+    padding:.2rem .4rem;
+  }
+  .mochila-nota{
+    margin:0 0 .5rem;
+    font-size:.68rem;
+    color:#6b5335;
+    font-style:italic;
+  }
+  #mochila-lista{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:.3rem;
+  }
+  #mochila-lista li{
+    padding:.4rem .6rem;
+    border-left:2px solid rgba(107,83,53,.5);
+    background:rgba(255,250,236,.5);
+    border-radius:2px;
+    font-size:.8rem;
+    line-height:1.35;
+  }
+  #mochila-lista li.vacio{
+    border-left-style:dotted;
+    color:#6b5335;
+    font-style:italic;
+    background:none;
+  }
 
   /* ============ BOTÓN FLOTANTE DEL TELÉFONO ============ */
   #btn-celular{
@@ -1543,6 +1723,42 @@
     border:2px solid #101014;
   }
   .cel-app-badge.visible{ display:flex; }
+  .cel-pistas-vista{
+    flex:1;
+    overflow-y:auto;
+    padding:.8rem .9rem;
+  }
+  #cel-pistas-lista{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:.5rem;
+  }
+  #cel-pistas-lista li{
+    background:#1b1b22;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;
+    padding:.6rem .8rem;
+    font-size:.8rem;
+    line-height:1.5;
+    color:#e5e5ea;
+  }
+  #cel-pistas-lista li.vacia{
+    background:none;
+    border:1px dashed rgba(255,255,255,.14);
+    color:#6b6b78;
+    font-style:italic;
+    text-align:center;
+  }
+  #cel-pistas-lista li::before{
+    content:'🔎';
+    margin-right:.5rem;
+    opacity:.75;
+  }
+  #cel-pistas-lista li.vacia::before{ content:''; margin:0; }
+
   .cel-home-nota{
     margin-top:auto;
     font-size:.66rem;
@@ -1977,7 +2193,6 @@
   <main>
     <div id="barra-turno">
       <p id="indicador-turno" aria-live="polite"></p>
-      <button class="btn" id="btn-pasar-turno">Pasar turno</button>
     </div>
 
     <!-- ====== EL LIBRO ====== -->
@@ -2006,6 +2221,7 @@
         </div>
       </div>
       <button id="btn-abrir-libro" class="btn">Abrir libro</button>
+      <button id="btn-pasar-turno" class="btn oculta">Pasar turno</button>
       <div id="libro-fallo" class="oculta"></div>
     </div>
 
@@ -2029,25 +2245,39 @@
       <p id="fog-texto">0 %</p>
     </div>
 
-    <div class="panel">
-      <h3>Inventario<span class="nota-comp">· compartido</span></h3>
-      <ul id="lista-inventario"></ul>
-    </div>
-
-    <div class="panel">
-      <h3>Pistas<span class="nota-comp">· compartido</span></h3>
-      <ul id="lista-pistas"></ul>
-    </div>
-
     <div class="botones-panel">
-      <button class="btn" id="btn-telefono-lateral">Teléfono</button>
       <button class="btn" id="btn-narrador" title="Voz del narrador (V)">Voz: sí</button>
       <button class="btn" id="btn-guardar">Guardar</button>
       <button class="btn" id="btn-cargar">Cargar</button>
       <button class="btn" id="btn-reiniciar">Reiniciar</button>
     </div>
+
+    <!-- la mochila y las pistas viven FUERA de la barra: en su
+         botón flotante (mochila) y en el teléfono (app Pistas) -->
+    <ul id="lista-inventario" class="oculta" aria-hidden="true"></ul>
+    <ul id="lista-pistas" class="oculta" aria-hidden="true"></ul>
   </aside>
 </section>
+
+<!-- ================= MOCHILA (inventario) ================= -->
+<button id="btn-mochila" aria-label="Abrir la mochila">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 9V7a6 6 0 0 1 12 0v2"/>
+    <rect x="4" y="9" width="16" height="12" rx="3"/>
+    <path d="M9 13h6"/>
+  </svg>
+  <span class="badge" id="badge-mochila"></span>
+</button>
+<div id="overlay-mochila" class="oculta" role="dialog" aria-label="Mochila">
+  <div id="mochila-panel">
+    <header>
+      <h3>Mochila</h3>
+      <button id="mochila-cerrar" aria-label="Cerrar la mochila">✕</button>
+    </header>
+    <p class="mochila-nota">Lo que lleváis encima, compartido.</p>
+    <ul id="mochila-lista"></ul>
+  </div>
+</div>
 
 <!-- ================= TELÉFONO ================= -->
 <button id="btn-celular" class="oculta" aria-label="Abrir el teléfono">
@@ -2088,6 +2318,10 @@
           <span class="cel-app-icono" style="--ic:#2f8fd6">📞</span>
           <span class="cel-app-nombre">Llamadas</span>
         </button>
+        <button class="cel-app" id="app-pistas" aria-label="Pistas">
+          <span class="cel-app-icono" style="--ic:#8e5a2f">🔎</span>
+          <span class="cel-app-nombre">Pistas</span>
+        </button>
         <button class="cel-app cel-app-off" aria-disabled="true" aria-label="Cámara">
           <span class="cel-app-icono" style="--ic:#8a8a92">📷</span>
           <span class="cel-app-nombre">Cámara</span>
@@ -2097,7 +2331,7 @@
           <span class="cel-app-nombre">Ajustes</span>
         </button>
       </div>
-      <p class="cel-home-nota">En Puerto Niebla solo funcionan el reloj y los mensajes. Lo demás, sin cobertura.</p>
+      <p class="cel-home-nota">En Puerto Niebla funcionan el reloj, los mensajes y las pistas. Lo demás, sin cobertura.</p>
     </div>
 
     <!-- APP MENSAJES: cabecera, lista y chat (lo de antes) -->
@@ -2130,6 +2364,18 @@
         <p class="vista-hora" id="reloj-hora-grande">21:40</p>
         <p class="vista-fecha" id="reloj-fecha-larga">sábado, 12 de octubre</p>
         <p class="vista-nota" id="reloj-nota">La hora del pueblo no siempre es la del mar.</p>
+      </div>
+    </div>
+
+    <!-- APP PISTAS: todo lo averiguado, en notas -->
+    <div class="cel-app-pantalla oculta" id="cel-pantalla-pistas">
+      <div class="cel-cabecera">
+        <button class="cel-btn-atras" id="pistas-atras" aria-label="Volver al inicio">←</button>
+        <div class="cel-avatar" style="background:#8e5a2f">🔎</div>
+        <div class="cel-nombre"><strong>Pistas</strong><span>cuaderno de notas</span></div>
+      </div>
+      <div class="cel-pistas-vista">
+        <ul id="cel-pistas-lista"></ul>
       </div>
     </div>
 
@@ -2288,30 +2534,40 @@ const Sonido = {
     } catch (e) {}
   },
 
-  pagina() { // crujido seco de página al pasar la hoja
+  pagina() { // frote de papel: la hoja que se desliza, suave y corto
     if (!this.ctx || !this.activo) return;
     try {
       const t = this.ctx.currentTime;
-      const dur = 0.42;
+      const dur = 0.9;                       // acompasa el volteo lento
       const len = Math.floor(this.ctx.sampleRate * dur);
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0);
+      // ruido base casi pardo (energía menguante) SIN crepitar
+      let ultimo = 0;
       for (let i = 0; i < len; i++) {
-        const p = i / len;                    // 0→1
-        const deca = Math.pow(1 - p, 1.6);    // golpe seco y caída
-        // crepitar: ráfagas cortas moduladas por el barrido de la hoja
-        const burst = (Math.random() < 0.22 + 0.3 * Math.sin(p * 28)) ? 1 : 0.12;
-        d[i] = (Math.random() * 2 - 1) * deca * burst * 0.5;
+        const p = i / len;                   // 0→1: alzar → giro → caer
+        const blanco = Math.random() * 2 - 1;
+        ultimo = 0.82 * ultimo + 0.18 * blanco;      // pardo: suave
+        // envolvente: sube al alzarse, dos pliegues al girar, cae al asentar
+        let env = Math.sin(Math.min(p * 1.15, 1) * Math.PI) * 0.8;
+        env += 0.25 * Math.sin(p * 6.3) * Math.sin(p * Math.PI); // pliegues
+        d[i] = ultimo * env;
       }
       const src = this.ctx.createBufferSource(); src.buffer = buf;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = 'bandpass'; bp.Q.value = 0.7;
-      bp.frequency.setValueAtTime(2600, t);
-      bp.frequency.exponentialRampToValueAtTime(900, t + dur);
+      // filtro que barre: grave (hoja alzándose) → medio (giro) → grave (cae)
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.Q.value = 0.5;
+      lp.frequency.setValueAtTime(700, t);
+      lp.frequency.linearRampToValueAtTime(1800, t + dur * 0.45);
+      lp.frequency.linearRampToValueAtTime(500, t + dur);
+      const hp = this.ctx.createBiquadFilter();     // quita el retumbo
+      hp.type = 'highpass'; hp.frequency.value = 180;
       const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.85, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(this.master);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.30, t + 0.08);   // entra suave
+      g.gain.setValueAtTime(0.30, t + dur * 0.55);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur); // se apaga suave
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(this.master);
       src.start(t);
     } catch (e) {}
   },
@@ -4107,6 +4363,9 @@ function render() {
   ind.classList.remove('turno-A', 'turno-B');
   ind.classList.add('turno-' + S.turno);
   $('btn-pasar-turno').disabled = (S.modo === 'online' && S.turno !== rolLocal) || !!esc.final;
+  // el sello de turno solo asoma cuando el tomo está abierto
+  $('btn-pasar-turno').classList.toggle('oculta',
+    !$('libro-cerrado').classList.contains('abierto'));
   if (turnoAnim) {
     ind.classList.remove('destello');
     void ind.offsetWidth;
@@ -4299,7 +4558,7 @@ function escribirMaquina(el, txt) {
     libro.classList.remove('volteando');
     void libro.offsetWidth;
     libro.classList.add('volteando');
-    setTimeout(() => libro.classList.remove('volteando'), 600);
+    setTimeout(() => libro.classList.remove('volteando'), 1100);
   };
 
   // nº de página al que pertenece cada span (para saber cuándo volviar)
@@ -4459,23 +4718,14 @@ function renderPanel() {
     lj.appendChild(li);
   });
 
-  const inv = $('lista-inventario');
+  const inv = $('lista-inventario');   // oculto: kept para compat
   inv.innerHTML = '';
-  if (!S.inventario.length) inv.innerHTML = '<li class="vacio">Nada todavía.</li>';
-  else S.inventario.forEach((i) => {
-    const li = document.createElement('li');
-    li.textContent = i;
-    inv.appendChild(li);
-  });
+  S.inventario.forEach((i) => { const li = document.createElement('li'); li.textContent = i; inv.appendChild(li); });
+  renderMochila();
 
-  const pis = $('lista-pistas');
+  const pis = $('lista-pistas');   // oculto: kept para compat
   pis.innerHTML = '';
-  if (!S.pistas.length) pis.innerHTML = '<li class="vacio">Sin pistas.</li>';
-  else S.pistas.forEach((p) => {
-    const li = document.createElement('li');
-    li.textContent = p;
-    pis.appendChild(li);
-  });
+  S.pistas.forEach((p) => { const li = document.createElement('li'); li.textContent = p; pis.appendChild(li); });
 
   actualizarBadge();
   actualizarBateria();
@@ -4524,6 +4774,31 @@ function actualizarBadge() {
   badge.classList.toggle('visible', total > 0);
 }
 
+/* — MOCHILA: el inventario en su propio panel — */
+function renderMochila() {
+  const ul = $('mochila-lista');
+  const items = S.inventario || [];
+  ul.innerHTML = '';
+  if (!items.length) {
+    ul.innerHTML = '<li class="vacio">Vacía. Lo que encontréis irá aquí.</li>';
+  } else {
+    items.forEach((i) => {
+      const li = document.createElement('li');
+      li.textContent = i;
+      ul.appendChild(li);
+    });
+  }
+  const badge = $('badge-mochila');
+  badge.textContent = items.length ? String(items.length) : '';
+  badge.classList.toggle('visible', items.length > 0);
+}
+
+function abrirMochila() {
+  renderMochila();
+  $('overlay-mochila').classList.remove('oculta');
+  Sonido.tic();
+}
+
 function actualizarBateria() {
   actualizarRelojCel();
   const barra = document.querySelector('#cel-bateria');
@@ -4539,6 +4814,7 @@ function abrirHomeCelular() {
   chatAbierto = null;
   $('cel-pantalla-msg').classList.add('oculta');
   $('cel-pantalla-reloj').classList.add('oculta');
+  $('cel-pantalla-pistas').classList.add('oculta');
   $('cel-home').classList.remove('oculta');
   $('cel-lista').classList.remove('oculta');
   $('cel-chat').classList.add('oculta');
@@ -4547,15 +4823,37 @@ function abrirHomeCelular() {
   actualizarBadgeApps();
 }
 
-function abrirAppCelular(app) {          /* 'msg' | 'reloj' */
+function abrirAppCelular(app) {          /* 'msg' | 'reloj' | 'pistas' */
   $('cel-home').classList.add('oculta');
+  $('cel-pantalla-msg').classList.add('oculta');
+  $('cel-pantalla-reloj').classList.add('oculta');
+  $('cel-pantalla-pistas').classList.add('oculta');
   if (app === 'reloj') {
     $('cel-pantalla-reloj').classList.remove('oculta');
     actualizarRelojCel();
+  } else if (app === 'pistas') {
+    $('cel-pantalla-pistas').classList.remove('oculta');
+    renderPistasApp();
   } else {
     $('cel-pantalla-msg').classList.remove('oculta');
     cerrarChat();
   }
+}
+
+/* la libreta de Pistas dentro del teléfono */
+function renderPistasApp() {
+  const ul = $('cel-pistas-lista');
+  const pistas = S.pistas || [];
+  ul.innerHTML = '';
+  if (!pistas.length) {
+    ul.innerHTML = '<li class="vacia">Aún no hay pistas. Explorad Puerto Niebla…</li>';
+    return;
+  }
+  pistas.forEach((p) => {
+    const li = document.createElement('li');
+    li.textContent = p;
+    ul.appendChild(li);
+  });
 }
 
 /* badge de la app Mensajes en el home */
@@ -4583,6 +4881,8 @@ setInterval(() => {
 }, 30000);
 
 $('app-mensajes').addEventListener('click', () => { abrirAppCelular('msg'); Sonido.tic(); });
+$('app-pistas').addEventListener('click', () => { abrirAppCelular('pistas'); Sonido.tic(); });
+$('pistas-atras').addEventListener('click', abrirHomeCelular);
 $('cel-reloj').addEventListener('click', () => { abrirAppCelular('reloj'); Sonido.tic(); });
 $('reloj-atras').addEventListener('click', abrirHomeCelular);
 $('cel-home-btn').addEventListener('click', abrirHomeCelular);
@@ -5099,6 +5399,8 @@ function mostrarPantalla(id) {
   );
   const enJuego = id === 'pantalla-juego';
   $('btn-celular').classList.toggle('oculta', !enJuego);
+  $('btn-mochila').classList.toggle('oculta', !enJuego);
+  $('btn-mochila').classList.toggle('visible', enJuego);
   // El vídeo de fondo solo vive en la pantalla de título: al salir se pausa,
   // al volver se reanuda donde estaba (los navegadores lo permiten porque
   // está silenciado).
@@ -5144,20 +5446,19 @@ function abrirElLibro() {
   const tapa = $('libro-cerrado');
   const btn = $('btn-abrir-libro');
   if (tapa.classList.contains('abriendo')) return;
-  Sonido.pagina();             // crujido de la tapa al abrir
+  Sonido.pagina();             // frote de la tapa al abrir
   tapa.classList.add('abriendo');
   btn.classList.add('oculta');
-  setTimeout(() => {
-    tapa.classList.remove('abriendo');
-    tapa.classList.add('abierto');
-  }, 1150);
+  // la tapa queda "abierta" un pelín antes de que el texto arranque,
+  // para que el sello de turno asome ya con el libro abierto
+  setTimeout(() => { tapa.classList.remove('abriendo'); tapa.classList.add('abierto'); }, 1450);
   // el texto/voz arrancan al caer la tapa: se reescribe la página
   // desde cero (la clave se limpia para que escribirMaquina repita)
   setTimeout(() => {
     const elTexto = $('pagina');
     delete elTexto.dataset.clave;
     render();
-  }, 1050);
+  }, 1500);
 }
 
 $('btn-abrir-libro').addEventListener('click', abrirElLibro);
@@ -5435,7 +5736,11 @@ $('btn-celular').addEventListener('click', () => {
   Sonido.iniciar();
 });
 
-$('btn-telefono-lateral').addEventListener('click', () => $('btn-celular').click());
+$('btn-mochila').addEventListener('click', abrirMochila);
+$('mochila-cerrar').addEventListener('click', () => { $('overlay-mochila').classList.add('oculta'); Sonido.tic(); });
+$('overlay-mochila').addEventListener('click', (e) => {
+  if (e.target === $('overlay-mochila')) $('overlay-mochila').classList.add('oculta');
+});
 
 $('cel-atras').addEventListener('click', cerrarChat);
 
