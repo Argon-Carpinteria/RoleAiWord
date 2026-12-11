@@ -626,6 +626,15 @@
     z-index:-2;
     border-radius:14px;
     background:
+      /* arañazos finos de uso (casi plateados sobre la veta) */
+      repeating-linear-gradient(87deg,
+        transparent 0 37px, rgba(255,240,214,.05) 37px 38px, transparent 38px 91px,
+        rgba(255,240,214,.04) 91px 92px, transparent 92px 173px),
+      /* huella de taza de café, dos manchas viejas */
+      radial-gradient(ellipse 7% 10% at 16% 22%, rgba(46,26,10,.35), rgba(60,34,16,.18) 55%, transparent 75%),
+      radial-gradient(ellipse 5% 8% at 86% 12%, rgba(46,26,10,.28), transparent 70%),
+      /* laca desgastada donde el tomo reposa (fricción de décadas) */
+      radial-gradient(ellipse 70% 60% at 50% 52%, rgba(255,232,190,.07), transparent 72%),
       /* veta de madera con nudos, tono nogal */
       repeating-linear-gradient(93deg,
         rgba(0,0,0,.16) 0 2px, transparent 2px 7px,
@@ -648,6 +657,10 @@
     z-index:-1;
     border-radius:10px 14px 14px 10px;
     background:
+      /* rozaduras del uso en las esquinas (cuero pelado) */
+      radial-gradient(ellipse 6% 9% at 3% 6%, rgba(120,80,40,.5), transparent 70%),
+      radial-gradient(ellipse 5% 8% at 97% 94%, rgba(120,80,40,.45), transparent 70%),
+      radial-gradient(ellipse 10% 5% at 8% 99%, rgba(90,58,28,.4), transparent 72%),
       /* brillo especular del cuero (arriba) */
       linear-gradient(180deg, rgba(255,226,170,.18) 0%, transparent 22%),
       /* repujado: DOBLE FILETE DE ORO visible (bandas de 3-4px) */
@@ -669,6 +682,23 @@
       0 10px 30px rgba(0,0,0,.7),
       inset 0 0 60px rgba(0,0,0,.55),
       inset 0 1px 0 rgba(255,226,170,.25);
+  }
+  /* COSTURA del canto interior: puntadas visibles junto al lomo,
+     como un tomo cosido de verdad (hilo de lino sobre cuero) */
+  #libro > .costura-lomo{
+    position:absolute;
+    top:clamp(18px,3.4%,40px); bottom:clamp(18px,3.4%,40px);
+    left:calc(50% - clamp(30px,7%,88px) - 14px);
+    width:9px;
+    z-index:1;
+    pointer-events:none;
+    background:
+      repeating-linear-gradient(180deg,
+        transparent 0 9px,
+        rgba(222,204,160,.75) 9px 13px,
+        transparent 13px 24px);
+    opacity:.55;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));
   }
   /* — CINTA marcadora: cinta de lectura que asoma bajo el tomo,
      DESPLAZADA del centro (para no chocar con el lomo) y con muesca
@@ -707,10 +737,46 @@
       inset -3px 0 5px rgba(90,70,40,.45),
       inset 3px 0 5px rgba(255,250,230,.25);
   }
+  /* — PLIEGOS APIOADOS: el GROSOR del tomo, hoja sobre hoja,
+     con tonos de papel desiguales y descentrado progresivo — */
+  /* cada hoja asoma por ABAJO y hacia el lomo: descentradas ya en
+     el inset, para que se vean alrededor del pliego vivo */
+  .pliego-apiado{
+    position:absolute;
+    inset:calc(clamp(18px,3.4%,40px) - 2px) clamp(30px,7%,88px) calc(clamp(18px,3.4%,40px) - 8px);
+    border-radius:8px 10px 10px 8px;
+    background:linear-gradient(176deg, #e4d6b4 0%, #d9c9a2 60%, #cbb88d 100%);
+    box-shadow:0 2px 5px rgba(0,0,0,.4);
+    z-index:0;
+    pointer-events:none;
+  }
+  .pliego-apiado.apiado-2{
+    inset:calc(clamp(18px,3.4%,40px) - 4px) calc(clamp(30px,7%,88px) + 4px) calc(clamp(18px,3.4%,40px) - 15px);
+    transform:rotate(-.4deg);
+    background:linear-gradient(176deg, #ddcdA6 0%, #d0bd93 60%, #c2ae81 100%);
+    box-shadow:0 4px 10px rgba(0,0,0,.45);
+  }
+  .pliego-apiado.apiado-3{
+    inset:calc(clamp(18px,3.4%,40px) - 6px) calc(clamp(30px,7%,88px) + 9px) calc(clamp(18px,3.4%,40px) - 22px);
+    transform:rotate(.55deg);
+    background:linear-gradient(176deg, #d5c39a 0%, #c8b285 60%, #b9a273 100%);
+    box-shadow:0 7px 16px rgba(0,0,0,.5);
+  }
+  /* sombra de contacto del bloque de hojas con la mesa */
+  .pliego-sombra{
+    position:absolute;
+    inset:calc(clamp(18px,3.4%,40px) + 8px) calc(clamp(30px,7%,88px) - 12px) calc(clamp(18px,3.4%,40px) - 6px);
+    border-radius:12px;
+    background:radial-gradient(ellipse 60% 45% at 50% 58%, rgba(0,0,0,.4), transparent 75%);
+    filter:blur(10px);
+    z-index:-2;
+    pointer-events:none;
+  }
   /* y el pliego sube un mínimo para dar relieve a las hojas */
   #libro-pliego{
     position:absolute;
     inset:clamp(18px,3.4%,40px) clamp(30px,7%,88px);  /* marco de cuero PROFUNDO */
+    z-index:2;                                        /* sobre los pliegos apilados */
     display:flex; flex-direction:column;
     padding:clamp(1.6rem,7%,3rem) clamp(1.2rem,12%,3.2rem);
     padding-bottom:clamp(2.2rem,9%,3.4rem);   /* aire para el folio */
@@ -836,26 +902,52 @@
      pequeño asentamiento vertical, como quien apoya la pluma). */
   #pagina .pal-voz{
     display:inline;
-    opacity:0;
-    transform:translateY(.18em) scaleX(.94);
-    filter:blur(1.6px);
-    transition:opacity .22s ease, transform .22s ease, filter .22s ease;
   }
+  /* aún no escrita: en el papel no hay nada */
   #pagina .pal-voz.apagada{
-    /* aún no dicha: en el papel no hay nada */
     opacity:0;
-    transform:translateY(.18em) scaleX(.94);
-    filter:blur(1.6px);
+  }
+  /* ESCRITURA A MANO: cada letra nace de la pluma — brochazo de
+     tinta que fluye, se asienta y afila. La palabra entera es un
+     grupo de letras (.lit); se escriben UNA A UNA. */
+  #pagina .pal-voz .lit{
+    display:inline;
+    opacity:0;
+    transform:translateY(.14em) scale(1.06);
+    filter:blur(2.2px);
+    transition:opacity .34s ease, transform .34s ease, filter .34s ease;
+  }
+  #pagina .pal-voz:not(.apagada) .lit{
+    /* la letra fue escrita: tinta asentada y afilada */
+    opacity:1;
+    transform:translateY(0) scale(1);
+    filter:blur(0);
   }
   #pagina .pal-voz:not(.apagada){
-    /* dicha: la tinta aparece, se asienta y toma su sitio */
-    opacity:1;
-    transform:translateY(0) scaleX(1);
-    filter:blur(0);
     color:#3f2c17;                                /* tinta de hierro viejo */
     text-shadow:
       0 .5px 0 rgba(58,40,20,.25),                /* sangrado leve */
       0 0 1px rgba(255,248,230,.2);               /* grano del papel */
+  }
+  /* la pluma que escribe: curso en el punto de la tinta fresca */
+  #pagina .pluma-viva{
+    position:relative;
+  }
+  #pagina .pluma-viva::after{
+    content:'✒';
+    position:absolute;
+    right:-1.05em;
+    top:-.62em;
+    font-size:.92em;
+    color:#5a4630;
+    opacity:.85;
+    text-shadow:0 1px 2px rgba(255,250,230,.5);
+    animation:plumaFlota .5s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes plumaFlota{
+    from{ transform:translateY(0) rotate(-6deg); }
+    to  { transform:translateY(2px) rotate(4deg); }
   }
   /* — HOJA QUE VOLTEA en 3D: un folio de papel se alza desde el
      lomo, gira sobre su eje y cae plana, como pasar página real — */
@@ -933,19 +1025,17 @@
       /* repujado: doble filete de oro, como la contraportada */
       linear-gradient(90deg, transparent 0 5px, rgba(226,182,110,.85) 5px 8px, transparent 8px calc(100% - 8px), rgba(226,182,110,.85) calc(100% - 8px) calc(100% - 5px), transparent calc(100% - 5px)),
       linear-gradient(180deg, transparent 0 4px, rgba(226,182,110,.7) 4px 7px, transparent 7px calc(100% - 7px), rgba(226,182,110,.7) calc(100% - 7px) calc(100% - 4px), transparent calc(100% - 4px)),
-      /* cuero con veta y sombra de canto */
-      radial-gradient(ellipse 140% 110% at 50% 50%, rgba(70,44,24,.5), rgba(28,16,9,.75) 92%),
-      linear-gradient(90deg,
-        #4a2e1b 0%, #3a2416 3%,
-        #55351f 6%, #3a2416 8%,
-        #4a2e1b 12%, #33200f 47%,
-        #24160d 49%, #1c1108 50%, #24160d 51%,
-        #33200f 52.5%, #4a2e1b 88%, #3a2416 92%,
-        #55351f 94%, #3a2416 97%, #4a2e1b 100%);
+      /* cuero LISO de tapa (el canal del lomo solo existe en las
+         hojas internas, no en la portada) con veta fina horizontal */
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='c'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%2000.22%200%200%200%200%200.13%200%200%200%200%2000.07%200%200%200%2000.28%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23c)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 130% 105% at 50% 46%, rgba(84,54,28,.55), rgba(30,17,9,.82) 96%),
+      linear-gradient(172deg, #4d3120 0%, #422816 30%, #382012 65%, #2c190c 100%);
     box-shadow:
       0 26px 70px rgba(0,0,0,.9),
+      0 3px 10px rgba(0,0,0,.5),
       inset 0 0 60px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,226,170,.25);
+      inset 0 1px 0 rgba(255,226,170,.25),
+      inset 0 -2px 6px rgba(0,0,0,.5);
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -1124,10 +1214,10 @@
     flex:0 1 auto;
     display:flex;
     align-items:center;
-    gap:.45rem;
+    gap:.5rem;
     border:1px solid rgba(107,83,53,.5);
     border-radius:99px;
-    padding:.22rem .75rem;
+    padding:.28rem .9rem;
     background:
       radial-gradient(ellipse 80% 120% at 20% 0%, rgba(255,252,240,.65), transparent 70%),
       linear-gradient(178deg, #f0e6cf 0%, #e8dcc0 60%, #ddcdae 100%);
@@ -1135,7 +1225,8 @@
       0 2px 6px rgba(0,0,0,.35),
       inset 0 0 12px rgba(120,94,58,.16);
     color:#33261a;
-    max-height:2.4rem;          /* píldora baja: ya no tarjeta */
+    max-height:none;             /* la píldora mide su contenido */
+    align-items:center;
   }
   aside .panel:hover{ border-color:rgba(107,83,53,.85); }
   aside .botones-panel{
@@ -1175,8 +1266,8 @@
   aside .panel h3{
     margin:0;
     font-family:'IM Fell English',Georgia,serif;
-    font-size:.62rem;
-    letter-spacing:.14em;
+    font-size:.66rem;
+    letter-spacing:.16em;
     text-transform:uppercase;
     color:#4a3a24;
     font-weight:600;
@@ -1254,19 +1345,25 @@
   /* en la barra baja: fichas en línea, sin apilar */
   aside #lista-jugadores{
     display:flex;
-    gap:.45rem;
+    gap:.5rem;
     list-style:none;
     margin:0;
     padding:0;
-    max-width:40vw;
-    overflow:hidden;
+    overflow:visible;        /* sin recorte: la píldora mide lo que hace falta */
     white-space:nowrap;
   }
+  /* nombres LEGIBLES: la ficha respira, sin recortar el nombre */
   aside #lista-jugadores .ficha{
     white-space:nowrap;
-    padding:.1rem .45rem;
+    padding:.12rem .6rem;
     border-radius:99px;
+    overflow:visible;
+    text-overflow:clip;
+    line-height:1.2;
+    align-items:baseline;
   }
+  aside #lista-jugadores .ficha strong{ font-size:.92rem; }
+  aside #lista-jugadores .ficha .ficha-rol{ font-size:.64rem; }
   aside .fila-partida.compacta{
     gap:.4rem;
     margin:0;
@@ -1358,7 +1455,7 @@
   #btn-mochila{
     position:fixed;
     left:1.1rem;
-    bottom:1.1rem;
+    bottom:4.6rem;              /* por encima de la barra de abajo */
     z-index:60;
     width:54px; height:54px;
     border-radius:50%;
@@ -1478,7 +1575,7 @@
   #btn-celular{
     position:fixed;
     right:1.1rem;
-    bottom:1.1rem;
+    bottom:4.6rem;             /* por encima de la barra de abajo */
     z-index:60;
     width:54px; height:54px;
     border-radius:50%;
@@ -2042,7 +2139,7 @@
     main{ padding-top:1rem; }
     .tarjetas-fila{ flex-direction:column; align-items:stretch; max-width:420px; }
     .tarjeta{ max-width:none; }
-    #btn-celular{ right:.8rem; bottom:.8rem; }
+    #btn-celular{ right:.8rem; bottom:6.4rem; }
   }
 
   /* — el libro en pantallas estrechas: una sola página legible — */
@@ -2202,6 +2299,13 @@
       <div class="cinta-marca" aria-hidden="true"></div>
       <!-- bloque de hojas: el filo de página asoma bajo el pliego -->
       <div class="filo-hojas" aria-hidden="true"></div>
+      <div class="costura-lomo" aria-hidden="true"></div>
+      <!-- PLIEGOS APIOADOS: capas de papel bajo el pliego vivo, con
+           descentramientos y tonos distintos = grosor de un tomo -->
+      <div class="pliego-sombra" aria-hidden="true"></div>
+      <div class="pliego-apiado" aria-hidden="true"></div>
+      <div class="pliego-apiado apiado-2" aria-hidden="true"></div>
+      <div class="pliego-apiado apiado-3" aria-hidden="true"></div>
       <div id="libro-pliego">
         <!-- sombra del lomo y textura de papel pintadas por CSS -->
         <p class="lugar" id="lugar"></p>
@@ -4465,6 +4569,9 @@ function escribirMaquinaDetener() {
   Locutor.saltar();
 }
 
+/* El LIBRO como objeto: voltear la hoja desde donde haga falta */
+const Libro = { voltearHoja: null };
+
 function escribirMaquina(el, txt) {
   const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mi = ++escrituraId;
@@ -4486,7 +4593,9 @@ function escribirMaquina(el, txt) {
     }
     const s = document.createElement('span');
     s.className = 'pal-voz';
-    s.textContent = t;
+    /* ESCRITURA A MANO: la palabra se guarda en letras individuales
+       .lit; el revelado escribe una a una, como la pluma en el papel */
+    s.dataset.txt = t;
     pagina.push(s);
     palabras.push(s);
     if (pagina.filter((x) => x && x.classList.contains('pal-voz')).length
@@ -4551,8 +4660,36 @@ function escribirMaquina(el, txt) {
     palabras.forEach((s) => s.classList.add('apagada'));
   };
 
+  /* — escritura a mano: la palabra se parte en letras .lit y la
+     tinta fluye una a una; la pluma (✒) acompaña la palabra en curso — */
+  const escribirLetras = (spanPal) => {
+    if (spanPal.querySelector('.lit')) return;       // ya escrita
+    const txt = spanPal.dataset.txt || spanPal.textContent;
+    spanPal.textContent = '';
+    [...txt].forEach((ch) => {
+      const l = document.createElement('span');
+      l.className = 'lit';
+      l.textContent = ch;
+      spanPal.appendChild(l);
+    });
+    let k = 0;
+    const letras = spanPal.querySelectorAll('.lit');
+    const gota = () => {                              // cae una letra
+      if (!spanPal.isConnected) return;              // escena cambió
+      if (k < letras.length) {
+        letras[k].classList.add('escrita');
+        k++;
+        setTimeout(gota, 26 + Math.random() * 22);   // ritmo de pluma
+      } else {
+        spanPal.classList.remove('pluma-viva');      // retira la pluma
+      }
+    };
+    spanPal.classList.add('pluma-viva');
+    gota();
+  };
+
   const voltear = () => {
-    // crujido + hoja que cae (la voz sigue sonando)
+    // frote de papel + hoja que cae (la voz sigue sonando)
     Sonido.pagina();
     const libro = $('libro');
     libro.classList.remove('volteando');
@@ -4560,16 +4697,22 @@ function escribirMaquina(el, txt) {
     libro.classList.add('volteando');
     setTimeout(() => libro.classList.remove('volteando'), 1100);
   };
+  Libro.voltearHoja = voltear;   // exportado: decisiones también voltean
 
   // nº de página al que pertenece cada span (para saber cuándo volviar)
   const paginaDe = new Map();
   paginas.forEach((pg, i) => pg.forEach((s) => { if (s) paginaDe.set(s, i); }));
 
   const pintar = (n) => {
-    // enciende las n primeras palabras; cambia de página si toca
+    // enciende las n primeras palabras — cada una se ESCRIBE con la
+    // pluma, letra a letra; cambia de página si toca
     let ult = -1;
     for (let i = 0; i < Math.min(n, palabras.length); i++) {
-      palabras[i].classList.remove('apagada');
+      const p = palabras[i];
+      if (p.classList.contains('apagada')) {
+        p.classList.remove('apagada');
+        if (p.dataset.txt) escribirLetras(p);
+      }
       ult = i;
     }
     if (ult < 0) return;
@@ -4656,6 +4799,9 @@ function elegir(op) {
   if (S.modo === 'online' && S.turno !== rolLocal) return;
   if (op.efecto) op.efecto(S);
   if (op.ir) {
+    // la pluma firma la decisión: la hoja voltea ANTES de que la
+    // escena nueva se escriba (como pasar página de verdad)
+    if (Libro.voltearHoja) Libro.voltearHoja();
     S.escena = op.ir;
     const esc = escenas[op.ir];
     if (esc && esc.alEntrar) esc.alEntrar(S);
@@ -4673,7 +4819,7 @@ function alternarTurno() {
   S.turno = (S.turno === 'A') ? 'B' : 'A';
   avanzarHora(S);
   turnoAnim = true;
-  Sonido.tic();
+  if (Libro.voltearHoja) Libro.voltearHoja();   // el libro también pasa
   render();
 }
 
