@@ -2699,9 +2699,10 @@ const Sonido = {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.9;
       this.master.connect(this.ctx.destination);
-      // El AMBIENTE real (sonidos/ambiente.mp3), si el jugador lo subió,
-      // suena en bucle bajito; si no, silencio (el frote de hoja y los
-      // efectos puntuales bastan). El vídeo del título lleva su audio.
+      // El AMBIENTE real (sonidos/ambiente.mp3 o ambiente.wav), si el
+      // jugador lo subió, suena en bucle bajito; si no, silencio (el
+      // frote de hoja y los efectos puntuales bastan). El vídeo del
+      // título lleva su propio audio.
       this._arrancarAmbiente();
     } catch (e) { /* sin audio disponible */ }
   },
@@ -2709,23 +2710,25 @@ const Sonido = {
   _arrancarAmbiente() {
     if (this._ambArrancado) return;
     this._ambArrancado = true;
-    const a = new Audio('sonidos/ambiente.mp3');
+    const a = new Audio();
     a.loop = true;
     a.volume = 0.16;                    // ambiente, telón de fondo
+    a.preload = 'auto';
+    let intento = 0;                    // 0:mp3 → 1:wav → 2:se acabó
+    a.addEventListener('error', () => {
+      intento++;
+      if (intento === 1) a.src = 'sonidos/ambiente.wav';
+      // si el wav tampoco está, se queda sin ambiente: nada más que hacer
+    });
     a.addEventListener('canplaythrough', () => {
       a.play().catch(() => {});          // si falla, sigue sin ambiente
     });
-    a.addEventListener('error', () => { /* sin archivo: nada */ });
-    a.preload = 'auto';
+    a.src = 'sonidos/ambiente.mp3';     // mp3 primero, wav de repuesto
     this._ambEl = a;
   },
 
   nivelNiebla() {
-    // El ambiente es un mp3 real a volumen fijo: nada que ajustar.
-  },
-
-  nivelNiebla() {
-    // El ambiente sintetizado (drone/viento) se eliminó: nada que ajustar.
+    // El ambiente es un archivo real a volumen fijo: nada que ajustar.
   },
 
   campana() {
@@ -2786,20 +2789,23 @@ const Sonido = {
     } catch (e) {}
   },
 
-  // — HOJA REAL: se carga una sola vez «sonidos/hoja.mp3» (el
-  // archivo que el jugador sube al repo; ver README). Si no está,
-  // se cae al sintetizado de siempre sin romper nada —
+  // — HOJA REAL: se carga una sola vez «sonidos/hoja.mp3» o
+  // «sonidos/hoja.wav» (el primero que exista; ver sonidos/LEEME.txt).
+  // Si no está ninguno, se cae al sintetizado de siempre sin romper —
   hojaBuf: null, _hojaProm: null,
   cargarHoja() {
     if (this._hojaProm) return this._hojaProm;
     this._hojaProm = (async () => {
       if (!this.ctx) return null;
-      try {
-        const r = await fetch('sonidos/hoja.mp3');
-        if (!r.ok) return null;
-        this.hojaBuf = await this.ctx.decodeAudioData(await r.arrayBuffer());
-        return this.hojaBuf;
-      } catch (e) { return null; }
+      for (const ext of ['mp3', 'wav']) {
+        try {
+          const r = await fetch('sonidos/hoja.' + ext);
+          if (!r.ok) continue;        // no está: prueba el otro
+          const buf = await this.ctx.decodeAudioData(await r.arrayBuffer());
+          if (buf) { this.hojaBuf = buf; return buf; }
+        } catch (e) { /* formato ilegible: prueba el otro */ }
+      }
+      return null;                    // ninguno: frote sintetizado
     })();
     return this._hojaProm;
   },
