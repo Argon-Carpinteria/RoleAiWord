@@ -657,6 +657,8 @@
     z-index:-1;
     border-radius:10px 14px 14px 10px;
     background:
+      /* cuero agrietado: textura de décadas (turbulence fina) */
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='140'%20height='140'%3E%3Cfilter%20id='grieta'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.4'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%2000.05%200%200%200%200%200.03%200%200%200%200%2000.015%200%200%200%2000.35'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23grieta)'/%3E%3C/svg%3E"),
       /* rozaduras del uso en las esquinas (cuero pelado) */
       radial-gradient(ellipse 6% 9% at 3% 6%, rgba(120,80,40,.5), transparent 70%),
       radial-gradient(ellipse 5% 8% at 97% 94%, rgba(120,80,40,.45), transparent 70%),
@@ -683,6 +685,28 @@
       inset 0 0 60px rgba(0,0,0,.55),
       inset 0 1px 0 rgba(255,226,170,.25);
   }
+  /* — ESQUINAS DE LATÓN: protectores, abolladas por el uso — */
+  .esquina-laton{
+    position:absolute;
+    width:clamp(28px,4.5%,56px); height:clamp(28px,4.5%,56px);
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 70% at 30% 30%, rgba(255,240,200,.5), transparent 60%),
+      linear-gradient(135deg, #b9903f 0%, #8a6828 45%, #5e4416 80%);
+    -webkit-mask:linear-gradient(135deg, #000 0 38%, transparent 38.5%) ,
+                 linear-gradient(315deg, #000 0 38%, transparent 38.5%);
+    -webkit-mask-composite:source-in;
+    mask:linear-gradient(135deg, #000 0 38%, transparent 38.5%),
+         linear-gradient(315deg, #000 0 38%, transparent 38.5%);
+    mask-composite:intersect;
+    box-shadow:inset 0 1px 2px rgba(255,235,190,.4), inset 0 -1px 2px rgba(0,0,0,.5);
+    opacity:.92;
+  }
+  .esq-sup-izq{ top:-2px; left:-2px; }
+  .esq-inf-izq{ bottom:-2px; left:-2px; transform:scaleY(-1); }
+  .esq-sup-der{ top:-2px; right:-2px; transform:scaleX(-1); }
+  .esq-inf-der{ bottom:-2px; right:-2px; transform:scale(-1); }
   /* COSTURA del canto interior: puntadas visibles junto al lomo,
      como un tomo cosido de verdad (hilo de lino sobre cuero) */
   #libro > .costura-lomo{
@@ -910,17 +934,22 @@
   /* ESCRITURA A MANO: cada letra nace de la pluma — brochazo de
      tinta que fluye, se asienta y afila. La palabra entera es un
      grupo de letras (.lit); se escriben UNA A UNA. */
+  /* LA LETRA SE ESCRIBE: el trazo la revela de izquierda a derecha
+     (clip-path animado), la tinta se asienta y el papel la absorbe */
   #pagina .pal-voz .lit{
     display:inline;
     opacity:0;
-    transform:translateY(.14em) scale(1.06);
-    filter:blur(2.2px);
-    transition:opacity .34s ease, transform .34s ease, filter .34s ease;
+    transform:translateY(.16em) scale(1.12) rotate(.8deg);
+    clip-path:inset(0 100% 0 0);            /* nada aún: el trazo no llegó */
+    filter:blur(2.4px);
+    transition:opacity .3s ease, transform .3s ease, filter .3s ease,
+               clip-path .3s cubic-bezier(.2,.7,.3,1);
   }
-  #pagina .pal-voz:not(.apagada) .lit{
+  #pagina .pal-voz .lit.escrita{
     /* la letra fue escrita: tinta asentada y afilada */
     opacity:1;
-    transform:translateY(0) scale(1);
+    transform:translateY(0) scale(1) rotate(0deg);
+    clip-path:inset(0 0 0 0);               /* el trazo la completó */
     filter:blur(0);
   }
   #pagina .pal-voz:not(.apagada){
@@ -929,25 +958,53 @@
       0 .5px 0 rgba(58,40,20,.25),                /* sangrado leve */
       0 0 1px rgba(255,248,230,.2);               /* grano del papel */
   }
-  /* la pluma que escribe: curso en el punto de la tinta fresca */
-  #pagina .pluma-viva{
-    position:relative;
+  /* tinta fresca: la letra recién caída brilla un instante y se apaga */
+  #pagina .pal-voz .lit.escrita{
+    animation:tintaFresca .5s ease-out;
   }
-  #pagina .pluma-viva::after{
-    content:'✒';
+  @keyframes tintaFresca{
+    0%  { text-shadow:0 0 3px rgba(120,80,30,.55), 0 0 1px rgba(255,248,230,.2); }
+    100%{ text-shadow:0 .5px 0 rgba(58,40,20,.25), 0 0 1px rgba(255,248,230,.2); }
+  }
+  /* (la pluma pequeña ✒ se retiró: ahora hay una PLUMA DE VERDAD,
+     en SVG, que acompaña la letra que cae — ver #pluma-manuscrita) */
+  /* espejo horizontal cuando escribe en la columna derecha:
+     el plumín queda a la derecha y el cuerpo hacia la izquierda */
+  #pluma-manuscrita.espejo{
+    transform:scaleX(-1) rotate(14deg);
+  }
+  /* inclinada hacia arriba: el cuerpo se alza, no cruza las líneas */
+  #pluma-manuscrita{
+    transform:rotate(-14deg);
+    transform-origin:25px 128px;        /* pivote: el plumín */
+  }
+  /* — LA PLUMA GRANDE: escribe el libro, letra a letra — */
+  #pluma-manuscrita{
     position:absolute;
-    right:-1.05em;
-    top:-.62em;
-    font-size:.92em;
-    color:#5a4630;
-    opacity:.85;
-    text-shadow:0 1px 2px rgba(255,250,230,.5);
-    animation:plumaFlota .5s ease-in-out infinite alternate;
+    width:clamp(140px,17vw,230px);      /* pluma grande pero no tapa la tinta */
+    height:auto;
+    left:0; top:0;
+    z-index:6;                           /* sobre la tinta, bajo la hoja */
     pointer-events:none;
+    opacity:0;
+    filter:drop-shadow(0 8px 14px rgba(20,10,4,.5));
+    transition:opacity .55s ease, left .16s ease-out, top .16s ease-out,
+               transform .4s ease;
   }
-  @keyframes plumaFlota{
-    from{ transform:translateY(0) rotate(-6deg); }
-    to  { transform:translateY(2px) rotate(4deg); }
+  #pluma-manuscrita.escribiendo{ opacity:.88; }
+  /* la pluma se inclina un pelín más al escribir la primera línea */
+  /* el cuerpo late suave, como la mano que la sostiene */
+  #pluma-manuscrita.escribiendo #pluma-cuerpo{
+    animation:canaPulso 1.5s ease-in-out infinite;
+    transform-box:view-box;
+    transform-origin:25px 128px;            /* recta */
+  }
+  #pluma-manuscrita.espejo #pluma-cuerpo{
+    transform-origin:235px 128px;           /* espejada */
+  }
+  @keyframes canaPulso{
+    0%,100%{ transform:rotate(0deg) translateY(0); }
+    50%    { transform:rotate(-.8deg) translateY(1.5px); }
   }
   /* — HOJA QUE VOLTEA en 3D: un folio de papel se alza desde el
      lomo, gira sobre su eje y cae plana, como pasar página real — */
@@ -2300,6 +2357,15 @@
       <!-- bloque de hojas: el filo de página asoma bajo el pliego -->
       <div class="filo-hojas" aria-hidden="true"></div>
       <div class="costura-lomo" aria-hidden="true"></div>
+      <!-- ESQUINAS DE LATÓN: protectoras, como los tomos antiguos -->
+      <div class="esquina-laton esq-sup-izq" aria-hidden="true"></div>
+      <div class="esquina-laton esq-inf-izq" aria-hidden="true"></div>
+      <div class="esquina-laton esq-sup-der" aria-hidden="true"></div>
+      <div class="esquina-laton esq-inf-der" aria-hidden="true"></div>
+      <!-- LA PLUMA que escribe el libro: SVG de gran tamaño — caña
+           torneada, calamo con anillos, barbas fibra a fibra y espina
+           central. Pivota en el plumín, que toca el papel -->
+      
       <!-- PLIEGOS APIOADOS: capas de papel bajo el pliego vivo, con
            descentramientos y tonos distintos = grosor de un tomo -->
       <div class="pliego-sombra" aria-hidden="true"></div>
@@ -2307,6 +2373,70 @@
       <div class="pliego-apiado apiado-2" aria-hidden="true"></div>
       <div class="pliego-apiado apiado-3" aria-hidden="true"></div>
       <div id="libro-pliego">
+      <svg id="pluma-manuscrita" aria-hidden="true" viewBox="0 0 260 130">
+        <!-- SOMBRA de la pluma sobre el papel -->
+        <ellipse cx="40" cy="126" rx="56" ry="8" fill="rgba(30,18,8,.33)"/>
+        <g id="pluma-cuerpo">
+          <!-- PLUMIN: acero pavonado, punta al papel -->
+          <path d="M8,128 C18,116 24,106 25,94 C32,112 42,122 56,126 Z"
+                fill="url(#grad-plumin)" stroke="#100a04" stroke-width="1"/>
+          <path d="M23,110 C32,120 40,124 50,126" fill="none"
+                stroke="rgba(255,246,220,.5)" stroke-width="1.6"/>
+          <line x1="25" y1="106" x2="48" y2="122" stroke="#180d04" stroke-width="1"/>
+          <circle cx="31" cy="112" r="2.2" fill="#0c0703"/>
+          <!-- CALAMO: junco claro y corto -->
+          <path d="M52,124 C80,108 106,90 138,64 L150,76 C118,102 92,118 64,130 Z"
+                fill="url(#grad-cana)" stroke="rgba(24,14,6,.6)" stroke-width="1.2"/>
+          <path d="M52,124 C80,108 106,90 138,64" fill="none"
+                stroke="rgba(255,226,168,.4)" stroke-width="1.6"/>
+          <ellipse cx="68" cy="114" rx="6" ry="4" fill="url(#grad-laton)" stroke="#3a2810" stroke-width=".5" transform="rotate(26 68 114)"/>
+          <ellipse cx="86" cy="102" rx="6" ry="4" fill="url(#grad-laton)" stroke="#3a2810" stroke-width=".5" transform="rotate(26 86 102)"/>
+          <!-- BARBAS: tres capas con matices distintos, contorno
+               claro para que se lea el emplumado sobre el papel -->
+          <path d="M92,106 C130,80 164,52 200,30 C190,54 158,82 118,104 Z"
+                fill="url(#grad-pluma-a)" stroke="rgba(240,228,200,.55)" stroke-width="1"/>
+          <path d="M84,112 C124,84 160,56 196,34 C184,60 148,86 110,110 Z"
+                fill="url(#grad-pluma-b)" stroke="rgba(240,228,200,.4)" stroke-width=".9"/>
+          <path d="M76,118 C118,90 152,62 186,40 C172,68 132,94 98,116 Z"
+                fill="url(#grad-pluma-c)" stroke="rgba(240,228,200,.3)" stroke-width=".8"/>
+          <path d="M76,118 C118,90 152,62 186,40" fill="none" stroke="rgba(250,240,214,.6)" stroke-width="1.5"/>
+          <path d="M84,112 C124,84 160,56 196,34" fill="none" stroke="rgba(250,240,214,.45)" stroke-width="1.3"/>
+          <!-- filamentos de las barbas, marcados uno a uno -->
+          <path d="M96,104 C130,72 160,44 192,30 M104,100 C136,68 166,44 196,38 M112,94 C144,66 172,46 198,44 M122,88 C152,62 178,48 200,50 M132,82 C160,58 184,52 202,56"
+                stroke="rgba(235,220,190,.6)" stroke-width="1.1" fill="none"/>
+          <!-- RAQUIS -->
+          <path d="M70,130 C120,88 164,52 206,26" fill="none"
+                stroke="#2c1c0e" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M70,130 C120,88 164,52 206,26" fill="none"
+                stroke="rgba(255,228,170,.55)" stroke-width="1.2"/>
+          <!-- irisaciones -->
+          <ellipse cx="146" cy="72" rx="24" ry="7" fill="rgba(160,140,90,.35)" transform="rotate(30 146 72)"/>
+          <ellipse cx="176" cy="50" rx="26" ry="7" fill="rgba(160,140,90,.3)" transform="rotate(27 176 50)"/>
+        </g>
+        <defs>
+          <linearGradient id="grad-cana" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c8a468"/><stop offset=".5" stop-color="#9a7440"/>
+            <stop offset="1" stop-color="#6a4c20"/>
+          </linearGradient>
+          <linearGradient id="grad-laton" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#eed399"/><stop offset=".55" stop-color="#a8853f"/>
+            <stop offset="1" stop-color="#6a4c1c"/>
+          </linearGradient>
+          <linearGradient id="grad-pluma-a" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#7a5c34"/><stop offset="1" stop-color="#3a2a14"/>
+          </linearGradient>
+          <linearGradient id="grad-pluma-b" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#5c4426"/><stop offset="1" stop-color="#241a0c"/>
+          </linearGradient>
+          <linearGradient id="grad-pluma-c" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#42301a"/><stop offset="1" stop-color="#181008"/>
+          </linearGradient>
+          <linearGradient id="grad-plumin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e6d09a"/><stop offset=".45" stop-color="#a08448"/>
+            <stop offset="1" stop-color="#5c4218"/>
+          </linearGradient>
+        </defs>
+      </svg>
         <!-- sombra del lomo y textura de papel pintadas por CSS -->
         <p class="lugar" id="lugar"></p>
         <div id="pagina" aria-live="polite"></div>
@@ -2569,11 +2699,29 @@ const Sonido = {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.9;
       this.master.connect(this.ctx.destination);
-      // Sin ambiente de fondo: el drone grave y el viento sintetizados se
-      // eliminaron (ruido constante molesto; el vídeo del título ya lleva
-      // su propio audio). Solo quedan efectos puntuales de la historia:
-      // campana, trueno, stinger, tic de interfaz y buzz del teléfono.
+      // El AMBIENTE real (sonidos/ambiente.mp3), si el jugador lo subió,
+      // suena en bucle bajito; si no, silencio (el frote de hoja y los
+      // efectos puntuales bastan). El vídeo del título lleva su audio.
+      this._arrancarAmbiente();
     } catch (e) { /* sin audio disponible */ }
+  },
+
+  _arrancarAmbiente() {
+    if (this._ambArrancado) return;
+    this._ambArrancado = true;
+    const a = new Audio('sonidos/ambiente.mp3');
+    a.loop = true;
+    a.volume = 0.16;                    // ambiente, telón de fondo
+    a.addEventListener('canplaythrough', () => {
+      a.play().catch(() => {});          // si falla, sigue sin ambiente
+    });
+    a.addEventListener('error', () => { /* sin archivo: nada */ });
+    a.preload = 'auto';
+    this._ambEl = a;
+  },
+
+  nivelNiebla() {
+    // El ambiente es un mp3 real a volumen fijo: nada que ajustar.
   },
 
   nivelNiebla() {
@@ -2638,8 +2786,44 @@ const Sonido = {
     } catch (e) {}
   },
 
+  // — HOJA REAL: se carga una sola vez «sonidos/hoja.mp3» (el
+  // archivo que el jugador sube al repo; ver README). Si no está,
+  // se cae al sintetizado de siempre sin romper nada —
+  hojaBuf: null, _hojaProm: null,
+  cargarHoja() {
+    if (this._hojaProm) return this._hojaProm;
+    this._hojaProm = (async () => {
+      if (!this.ctx) return null;
+      try {
+        const r = await fetch('sonidos/hoja.mp3');
+        if (!r.ok) return null;
+        this.hojaBuf = await this.ctx.decodeAudioData(await r.arrayBuffer());
+        return this.hojaBuf;
+      } catch (e) { return null; }
+    })();
+    return this._hojaProm;
+  },
+
   pagina() { // frote de papel: la hoja que se desliza, suave y corto
     if (!this.ctx || !this.activo) return;
+    // primera vez: intenta el archivo real, luego el sintetizado
+    this.cargarHoja().then((buf) => { if (buf) this._paginaReal(); else this._paginaSint(); });
+  },
+
+  _paginaReal() {
+    if (!this.ctx || !this.activo) return;
+    try {
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.hojaBuf;
+      const g = this.ctx.createGain();
+      g.gain.value = 0.85;
+      src.connect(g); g.connect(this.master);
+      src.start(t);
+    } catch (e) {}
+  },
+
+  _paginaSint() {
     try {
       const t = this.ctx.currentTime;
       const dur = 0.9;                       // acompasa el volteo lento
@@ -4660,9 +4844,49 @@ function escribirMaquina(el, txt) {
     palabras.forEach((s) => s.classList.add('apagada'));
   };
 
+  /* — LA PLUMA GRANDE persigue la letra que está cayendo: se
+     posa en el rect de la letra (coordenadas del pliego) y da un
+     pequeño asentimiento con cada trazo — */
+  const plumaEl = $('pluma-manuscrita');
+  const posarPluma = (letra) => {
+    if (!plumaEl || !letra || !letra.isConnected) return;
+    const lr = letra.getBoundingClientRect();
+    const pr = plumaEl.parentElement.getBoundingClientRect();
+    // escala del SVG: viewBox 260×130 → ancho real px
+    const w = plumaEl.getBoundingClientRect().width || 1;
+    const k = w / 260;                  // px por unidad de viewBox
+    // columna derecha: la pluma se espeja para no salirse del papel
+    const mitad = pr.left + pr.width / 2;
+    const espejo = lr.left > mitad;
+    plumaEl.classList.toggle('espejo', espejo);
+    // ancla: la punta del plumín cae al FINAL de la letra (borde
+    // derecho): la caña cruza el hueco entre palabras, no la tinta
+    const ax = espejo ? 235 : 25;
+    // la punta cae al final de la letra, línea base (baja ~70% alto)
+    let top = lr.top - pr.top - 128 * k + lr.height * .7;
+    // desplaza al borde derecho de la letra (recta) o izquierdo (espejo)
+    const dx = espejo ? 0 : lr.width * .9;
+    const alto = 130 * k * .88;          /* el cuerpo rotado ocupa menos */
+    const margenRot = 130 * k * Math.sin(14 * Math.PI / 180) + 16;  /* cuerpo alzado + aire */
+    const minTop = margenRot;             /* el box rotado no sale arriba */
+    const maxTop = pr.height - alto - margenRot;
+    if (top < minTop) top = minTop;
+    if (top > maxTop) top = Math.max(minTop, maxTop);
+    // al agacharse, la punta del plumín baja del lugar de la letra:
+    // compensar recortando la inclinación (translate del pivote)
+    const agachada = Math.max(0, minTop - (lr.top - pr.top - 128 * k));
+    plumaEl.style.left = (lr.left - pr.left - ax * k + dx) + 'px';
+    plumaEl.style.top  = top + 'px';
+    plumaEl.style.setProperty('--agacha', agachada.toFixed(1) + 'px');
+    plumaEl.classList.add('escribiendo');
+  };
+  const retirarPluma = () => {
+    if (plumaEl) plumaEl.classList.remove('escribiendo');
+  };
+
   /* — escritura a mano: la palabra se parte en letras .lit y la
-     tinta fluye una a una; la pluma (✒) acompaña la palabra en curso — */
-  const escribirLetras = (spanPal) => {
+     tinta fluye una a una; la PLUMA acompaña cada letra — */
+  const escribirLetras = (spanPal, cadencia) => {
     if (spanPal.querySelector('.lit')) return;       // ya escrita
     const txt = spanPal.dataset.txt || spanPal.textContent;
     spanPal.textContent = '';
@@ -4675,16 +4899,14 @@ function escribirMaquina(el, txt) {
     let k = 0;
     const letras = spanPal.querySelectorAll('.lit');
     const gota = () => {                              // cae una letra
-      if (!spanPal.isConnected) return;              // escena cambió
+      if (!spanPal.isConnected) { retirarPluma(); return; }  // escena cambió
       if (k < letras.length) {
+        posarPluma(letras[k]);                       // plumín en la letra
         letras[k].classList.add('escrita');
         k++;
-        setTimeout(gota, 26 + Math.random() * 22);   // ritmo de pluma
-      } else {
-        spanPal.classList.remove('pluma-viva');      // retira la pluma
+        setTimeout(gota, cadencia ? cadencia() : 26 + Math.random() * 22);
       }
     };
-    spanPal.classList.add('pluma-viva');
     gota();
   };
 
@@ -4711,7 +4933,12 @@ function escribirMaquina(el, txt) {
       const p = palabras[i];
       if (p.classList.contains('apagada')) {
         p.classList.remove('apagada');
-        if (p.dataset.txt) escribirLetras(p);
+        // con voz sonando: las letras caen al compás de la sílaba
+        // (más rápido); sin voz: la pluma ligera del respaldo
+        const hayVoz = !!(Locutor.audio && !Locutor.audio.paused);
+        if (p.dataset.txt) escribirLetras(p, hayVoz
+          ? () => 12 + Math.random() * 10
+          : null);
       }
       ult = i;
     }
@@ -4724,6 +4951,7 @@ function escribirMaquina(el, txt) {
     }
     if (n >= palabras.length && escribiendo) {
       escribiendo = false;
+      retirarPluma();                        // la pluma descansa
       $('pista-saltar').classList.add('oculta');
     }
   };
@@ -4781,6 +5009,7 @@ $('pagina').addEventListener('click', () => {
 let _paginasTexto = null;   // [{spans…}] de la escena en curso
 
 function escribirMaquinaCompleta() {
+  retirarPluma();
   const caja = $('pagina');
   if (!_paginasTexto) return;
   const pg = _paginasTexto[_paginasTexto.length - 1];
