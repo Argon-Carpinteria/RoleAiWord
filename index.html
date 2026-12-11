@@ -503,6 +503,17 @@
     margin:0 auto;
     width:100%;
   }
+  /* …pero el LIBRO puede ser más ancho que el cajetín de texto:
+     sale a buscar su propio ancho para que las dos columnas del
+     pliego respiren (máx. 880px). */
+  main #libro{
+    width:min(880px, calc(100% + 12vw));
+    position:relative;
+    left:50%;
+    transform:translateX(-50%);
+    margin-left:0;
+    margin-right:0;
+  }
 
   /* Turno en píldora */
   #barra-turno{
@@ -574,7 +585,6 @@
   #libro{
     position:relative;
     margin:0 auto 2.2rem;
-    width:min(640px,100%);
     aspect-ratio:640/384;
     flex:none;
   }
@@ -611,13 +621,19 @@
     position:absolute; inset:0;
     display:flex; flex-direction:column;
     padding:clamp(1.6rem,7%,3rem) clamp(1.2rem,12%,3.2rem);
+    padding-bottom:clamp(2.2rem,9%,3.4rem);   /* aire para el folio */
     border-radius:6px;
+    overflow:hidden;          /* nada se sale del pliego */
   }
   /* el texto vive en las dos páginas del pliego */
   #pagina{
     flex:1;
-    display:flex; flex-direction:column; justify-content:center;
+    min-height:0;              /* clave: permite encogerse al flex */
+    /* NADA de display:flex aquí: los spans de palabra son inline y
+       fluyen solos por las 2 columnas (flex los apilaría en vertical,
+       una palabra por línea) */
     column-count:2;
+    column-fill:balance;       /* reparte el texto en las 2 columnas */
     column-gap:clamp(1.4rem,8%,3rem);
     font-family:'IM Fell English',Georgia,serif;
     font-size:clamp(1rem,1.45vw,1.22rem);
@@ -625,6 +641,7 @@
     color:#f0e6cf;
     text-shadow:0 1px 0 rgba(0,0,0,.55), 0 0 14px rgba(0,0,0,.6);
     letter-spacing:.015em;
+    overflow-wrap:break-word;          /* palabras largas sin reventar la columna */
     hyphens:manual;
     cursor:pointer;
   }
@@ -675,7 +692,7 @@
 
   /* — palabras del karaoke sobre papel viejo — */
   #pagina .pal-voz{ transition:opacity .18s ease, color .18s ease; }
-  #pagina .pal-voz.apagada{ opacity:.07; }
+  #pagina .pal-voz.apagada{ opacity:.34; }   /* tinta aún no revelada: visible pero claramente apagada */
   #pagina .pal-voz:not(.apagada){
     opacity:1;
     color:#f6edda;
@@ -1272,7 +1289,12 @@
   @media (max-width:640px){
     #pagina{ column-count:1; }
     #libro{ width:100%; }
-    #libro-pliego{ padding:1.4rem 1.1rem 2rem; }
+    /* en vertical el pliego es más alto (como un libro abierto en
+       un móvil: formato apaisado pero más profundo) para que quepa
+       una página de texto legible */
+    #libro{ aspect-ratio:5/4; }
+    main #libro{ width:100%; left:50%; }
+    #libro-pliego{ padding:1.4rem 1.1rem 2.4rem; }
     #pagina{ font-size:1.02rem; line-height:1.62; }
   }
 </style>
@@ -2980,15 +3002,27 @@ function cerrarPartida() {
 }
 
 /* Escritura en EL LIBRO, sincronizada con la VOZ REAL:
-   El texto de la escena se reparte por páginas del pliego (~85
-   palabras por página). Cada palabra es un span invisible que la
-   voz enciende JUSTO cuando la pronuncia (karaoke). Cuando la voz
-   llega a palabras de la página siguiente, la hoja VOLTEA con su
-   crujido (Sonido.pagina + animación), la voz sigue sonando y las
-   letras siguen apareciendo en la nueva página. Sin audio, el
-   texto cae al typewriter lento con las mismas vueltas de hoja.
-   Tocar el pliego completa el texto entero (todas las páginas). */
-const PALABRAS_POR_PAGINA = 85;
+   El texto de la escena se reparte por páginas del pliego. Cada
+   palabra es un span invisible que la voz enciende JUSTO cuando
+   la pronuncia (karaoke). Cuando la voz llega a palabras de la
+   página siguiente, la hoja VOLTEA con su crujido (Sonido.pagina
+   + animación), la voz sigue sonando y las letras siguen
+   apareciendo en la nueva página. Sin audio, el texto cae al
+   typewriter lento con las mismas vueltas de hoja. Tocar el
+   pliego completa el texto entero (todas las páginas).
+   Las palabras por página se adaptan al tamaño real del pliego:
+   en pantallas estrechas caben menos y salen más páginas. */
+function palabrasPorPagina() {
+  const caja = $('pagina');
+  if (!caja) return 85;
+  const w = caja.clientWidth || 640;
+  const h = caja.clientHeight || 384;
+  const cols = parseFloat(getComputedStyle(caja).columnCount) || 1;
+  // regla de bibliotecario: ~0.42 palabras legibles por (px·columna)²
+  // calibrado para IM Fell 16px: 640px×2col ≈ 85 palabras; 375×1col ≈ 30
+  const estimado = Math.max(18, Math.round((w * cols * h) / 5100));
+  return Math.min(110, estimado);
+}
 
 function escribirMaquina(el, txt) {
   const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3001,6 +3035,7 @@ function escribirMaquina(el, txt) {
   const palabras = [];   // {span, pagina}
   let pagina = [];       // spans de la página actual
   const paginas = [pagina];
+  const CAPACIDAD = palabrasPorPagina();   // según tamaño real del pliego
   toks.forEach((t) => {
     if (/^\s+$/.test(t)) {
       // los saltos de línea marcan párrafo: nueva línea en el pliego
@@ -3014,7 +3049,7 @@ function escribirMaquina(el, txt) {
     pagina.push(s);
     palabras.push(s);
     if (pagina.filter((x) => x && x.classList.contains('pal-voz')).length
-        >= PALABRAS_POR_PAGINA) {
+        >= CAPACIDAD) {
       pagina = [];
       paginas.push(pagina);
     }
@@ -3024,6 +3059,36 @@ function escribirMaquina(el, txt) {
   const caja = $('pagina');
   let paginaActual = 0;
   _paginasTexto = paginas;   // para poder completar a mano con un toque
+
+  /* — ajuste de la letra al pliego: los libros reales no recortan,
+     reducen el cuerpo. El scrollHeight de un multicol no es fiable
+     (cuenta el contenido en tira, no por columnas), así que se mide
+     con un clon invisible en UNA columna: su alto ÷ nº columnas es
+     el alto real que ocuparán. */
+  const ajustarALaPagina = () => {
+    const nCols = parseFloat(getComputedStyle(caja).columnCount) || 2;
+    const visible = caja.clientHeight || 1;
+    caja.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(caja).fontSize);
+    const mide = () => {
+      const clon = caja.cloneNode(true);
+      clon.style.cssText = 'position:absolute;visibility:hidden;width:' +
+        (caja.clientWidth / nCols) + 'px;column-count:1;font-size:' + fs + 'px;' +
+        'font-family:' + getComputedStyle(caja).fontFamily + ';line-height:' +
+        getComputedStyle(caja).lineHeight + ';';
+      caja.parentNode.appendChild(clon);
+      const alto = clon.scrollHeight / nCols;   // alto ≈ repartido en columnas
+      clon.remove();
+      return alto;
+    };
+    let guarda = 0;
+    // margen de 2 líneas: column-fill:balance puede descuadrar una
+    while (mide() > visible - fs && guarda < 20 && fs > 8) {
+      fs -= 0.5;
+      caja.style.fontSize = fs + 'px';
+      guarda++;
+    }
+  };
 
   const pintarPagina = (n) => {
     caja.textContent = '';
@@ -3089,6 +3154,7 @@ function escribirMaquina(el, txt) {
 
   // arranca: primera página en blanco, todo apagado
   pintarPagina(0);
+  ajustarALaPagina();          // la letra encoge hasta caber en el pliego
   apagarTodo();
 
   Locutor.reproducir(txt, pintar).then((conVoz) => {
@@ -3825,6 +3891,10 @@ function mostrarPantalla(id) {
       vid.pause();
     }
   }
+  // Los vídeos del LIBRO viven en la pantalla de juego: al entrar se
+  // empuja su arranque, al salir (título, menús…) se pausan.
+  if (enJuego) VideoLibro.arranqueInicial();
+  else VideoLibro.pausar();
 }
 
 function empezarJuego() {
@@ -4088,23 +4158,30 @@ $('btn-empezar').addEventListener('click', () => mostrarPantalla('pantalla-modo'
 
 /* --- Vídeo del LIBRO (pliego de la pantalla de juego) ---
    Dos piezas opcionales:
-     · video/libro-abrir.mp4 (o libro.mp4): la APERTURA — se
-       reproduce UNA sola vez al entrar en la primera escena de
-       cada partida y luego se sustituye por el bucle.
-     · video/libro-pagina.mp4 (o libro.mp4): el VUELTO de página
-       en bucle, detrás del texto de todas las escenas.
-   Se mira con HEAD que exista un mp4 de verdad antes de asignarlo.
-   Si no está, el libro pintado en CSS toma su sitio y el juego
-   sigue igual — solo se pierde el vídeo, no la función. */
+     · video/libro-abrir.mp4: la APERTURA — se reproduce UNA sola
+       vez al entrar en la primera escena de cada partida y luego
+       se sustituye por el bucle.
+     · video/libro-pagina.mp4: el VUELTO de página en bucle,
+       detrás del texto de todas las escenas.
+   Carga con chequeo HEAD (que exista un mp4 de verdad) y ARRANQUE
+   RESISTENTE (patrón del intro): el play() se reintenta en
+   loadeddata/canplay/playing, en el primer gesto del jugador y al
+   entrar a la pantalla de juego — iOS/iPadOS rechazan el autoplay
+   si el vídeo carga oculto, así que no hay condiciones que se
+   den por vencidas: cada empujón vuelve a intentarlo.
+   Si un vídeo no está, el libro pintado en CSS toma su sitio y
+   el juego sigue igual — solo se pierde el vídeo, no la función. */
 const VideoLibro = {
   abrir: null,          // <video> de la apertura
   bucle: null,          // <video> del bucle
   _vistoApertura: false,
+  _enJuego: false,
 
+  /* — chequeo HEAD con reintentos (GitHub Pages puede tardar) — */
   _cargar(vid, fuentes) {
+    const INTENTOS = 3;
     return new Promise((resolver) => {
-      let resuelto = false;
-      const fin = (ok) => { if (!resuelto) { resuelto = true; resolver(ok); } };
+      let n = 0;
       const intentar = async () => {
         for (const url of fuentes) {
           try {
@@ -4114,35 +4191,63 @@ const VideoLibro = {
             if (r.ok && tipo.indexOf('video/') === 0 && peso > 100000) {
               vid.src = url;
               vid.load();
-              fin(true);
+              resolver(true);
               return;
             }
           } catch (e) {
-            // sin respuesta (pruebas locales sin servidor): directo
+            // sin respuesta (pruebas locales sin servidor): directo,
+            // que el propio <video> decida si lo puede usar
             vid.src = url;
             vid.load();
-            fin(true);
+            resolver(true);
             return;
           }
         }
-        fin(false);   // sin vídeo: libro CSS de respaldo
+        n++;
+        if (n < INTENTOS) { setTimeout(intentar, 4000); }
+        else resolver(false);      // sin vídeo: libro CSS de respaldo
       };
       intentar();
     });
   },
 
+  /* — el empujón: siempre reintenta, nunca asume nada — */
+  _arrancar(vid) {
+    if (!vid || !vid.src) return;
+    if (vid.readyState >= 2 && vid.paused) vid.play().catch(() => {});
+  },
+  _empujar() {
+    if (!this._enJuego) return;   // fuera del juego no corre
+    if (!this._vistoApertura) { this._arrancar(this.abrir); return; }
+    this._arrancar(this.bucle);
+  },
+
   async iniciar() {
     if (this.bucle) return;
     const b = $('video-libro');
+    if (!b) return;
     const a = document.createElement('video');
     a.muted = true; a.playsInline = true; a.preload = 'auto';
     a.setAttribute('disablepictureinpicture', '');
     a.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
-    if (!b) return;
     this.bucle = b;
     this.abrir = a;
 
-    const okB = await this._cargar(b, ['video/libro-pagina.mp4', 'libro.mp4']);
+    // reintentos de arranque en cada avance de la carga
+    [a, b].forEach((v) => {
+      v.addEventListener('loadeddata', () => this._empujar());
+      v.addEventListener('canplay',   () => this._empujar());
+    });
+    // primer gesto del jugador: los navegadores siempre permiten play()
+    ['pointerdown', 'touchstart', 'keydown'].forEach((ev) =>
+      window.addEventListener(ev, () => this._empujar(), { capture: true })
+    );
+    // pestaña oculta → al volver, empuja otra vez
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) this._empujar();
+    });
+
+    const okB = await this._cargar(b, ['video/libro-pagina.mp4', 'video/libro.mp4', 'libro.mp4']);
     const okA = okB && await this._cargar(a, ['video/libro-abrir.mp4']);
     if (okA) {
       // la apertura va ENCIMA del bucle y se quita al acabar
@@ -4150,43 +4255,38 @@ const VideoLibro = {
       a.addEventListener('ended', () => {
         a.remove();
         this._vistoApertura = true;
-        this._arrancar(b);
+        this._arrancar(this.bucle);   // relevo inmediato al bucle
       }, { once: true });
+      // seguro por si el ended no dispara (vídeo ya visto/dañado)
+      setTimeout(() => {
+        if (!this._vistoApertura && a.ended) {
+          a.remove();
+          this._vistoApertura = true;
+          this._arrancar(this.bucle);
+        }
+      }, 15000);
     } else {
       this._vistoApertura = true;   // sin apertura: directo al bucle
     }
-    if (okB) this._arrancar(b);
-  },
-
-  _arrancar(vid) {
-    if (vid.readyState >= 2 && vid.paused) vid.play().catch(() => {});
+    this._empujar();
   },
 
   arranqueInicial() {
-    // se llama al entrar en pantalla-juego: reproduce la apertura
-    if (!this.abrir || this._vistoApertura) {
-      this._arrancar(this.bucle);
-      return;
-    }
-    this._arrancar(this.abrir);
-    const primerToque = () => this._arrancar(this.abrir);
-    window.addEventListener('pointerdown', primerToque, { once: true, capture: true });
+    // se llama al entrar en pantalla-juego (la primera y las demás):
+    // reproduce la apertura si toca, si no el bucle directamente
+    this._enJuego = true;
+    this._empujar();
+  },
+
+  pausar() {
+    // al salir de pantalla-juego (título, teléfono…) el libro para
+    if (this.abrir) this.abrir.pause();
+    if (this.bucle) this.bucle.pause();
+    this._enJuego = false;
   }
 };
 
-/* El libro corre mudo; el primer gesto del jugador arranca el bucle
-   por si el autoplay se había bloqueado. */
-(() => {
-  const vid = $('video-libro');
-  if (!vid) return;
-  vid.addEventListener('loadeddata', () => {
-    if (VideoLibro._vistoApertura) VideoLibro._arrancar(vid);
-  });
-  window.addEventListener('pointerdown', () => {
-    if (VideoLibro._vistoApertura) VideoLibro._arrancar(vid);
-  }, { once: true, capture: true });
-  VideoLibro.iniciar();
-})();
+(() => { VideoLibro.iniciar(); })();
 
 $('btn-continuar').addEventListener('click', () => {
   if (cargar()) empezarJuego();
