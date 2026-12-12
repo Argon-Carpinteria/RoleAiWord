@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>El Faro de las Voces</title>
+<title>El Faro de los Recuerdos</title>
 <style>
   /* Tipografia de libro antiguo: IM Fell English (siglo XVII),
      embebida en base64 — funciona sin red ni CDN. */
@@ -869,6 +869,21 @@
   #pagina::selection{ background:rgba(233,195,124,.3); }
   /* (capitular retirada: la primera letra ahora es del mismo
      tamaño que las demás, como pidió el jugador) */
+  /* LA REGLA DEL PROMPT: la barra de niebla, siempre visible al pie
+     del libro, con el formato literal NIEBLA: [██------] 25% */
+  .niebla-linea{
+    margin:.7rem clamp(1.2rem,3%,2.5rem) 0;
+    font-family:'IM Fell English',Georgia,serif;
+    font-size:.78rem;
+    letter-spacing:.18em;
+    color:var(--ink-dim,#9a8f7a);
+    text-align:center;
+    white-space:nowrap;
+    overflow-x:auto;
+  }
+  .niebla-linea .niebla-num{ color:var(--peligro,#ff6b6b); font-weight:bold; }
+  .niebla-linea.critica{ color:var(--peligro,#ff6b6b); }
+
   .lugar{
     margin:0 clamp(1.2rem,3%,2.5rem) 1rem;   /* aire a los lados: no cruza el lomo */
     display:inline-flex;
@@ -2215,14 +2230,13 @@
 
 <!-- ================= TÍTULO ================= -->
 <section id="pantalla-titulo">
-  <p class="subtitulo">Puerto Niebla · 21:40</p>
-  <h1>El Faro<br>de las Voces</h1>
+  <p class="subtitulo">Puerto Calado · Niebla permanente</p>
+  <h1>El Faro<br>de los Recuerdos</h1>
   <p class="adorno-titulo" aria-hidden="true"><span class="faro-punto"></span></p>
-  <p class="subtitulo">Un misterio para dos · El faro cuenta nombres</p>
+  <p class="subtitulo">Un misterio para dos · El faro guarda recuerdos</p>
   <p id="aviso-video" class="ayuda-centrada oculta"></p>
   <div class="btn-fila">
     <button class="btn btn-principal" id="btn-empezar">Comenzar</button>
-    <button class="btn" id="btn-noche2" style="display:none">Comenzar la segunda noche</button>
     <button class="btn" id="btn-continuar">Continuar partida</button>
     <button class="btn" id="btn-ajustes-ia">Ajustes IA</button>
   </div>
@@ -2230,23 +2244,23 @@
     <p>Se encontró una partida guardada de la versión anterior (un jugador por teclado). Ese formato ya no es compatible: el juego ahora guarda en <strong>faro_voces_save_v3</strong>.</p>
     <button class="btn" id="btn-borrar-viejo">Borrar la partida antigua</button>
   </div>
-  <p class="ayuda-centrada">Dos investigadores. Un faro apagado cuarenta años. Un pueblo que miente.<br />Móvil con teclado completo, sincronizado en tiempo real entre dispositivos.</p>
+  <p class="ayuda-centrada">Dos rivales. Un faro apagado cuarenta años. 29 muertos sin causa médica.<br />La niebla sube mientras el reloj corre: si llega al 100%, el pueblo muere.</p>
 </section>
 
 <!-- ================= MODO DE JUEGO ================= -->
 <section id="pantalla-modo" class="oculta pantalla-centrada">
   <p class="subtitulo">Elige cómo jugar</p>
-  <h2>¿Con quién entras en la niebla?</h2>
+  <h2>¿Con quién entra en la niebla?</h2>
   <div class="tarjetas-fila">
     <div class="tarjeta" id="modo-local" role="button" tabindex="0">
-      <p class="tag">Un solo teclado</p>
-      <p class="nombre-t">Modo Local</p>
-      <p class="desc">Los dos jugadores comparten el mismo dispositivo y se pasan el turno. Ideal para jugar cara a cara, con la tablet o el portátil entre los dos.</p>
+      <p class="tag">Narrativa continua y emocional</p>
+      <p class="nombre-t">Modo Historia</p>
+      <p class="desc">Un jugador dirige a Vera y Tomás a la vez, o elige a uno: el juego dirige al otro como rival autónomo. La rivalidad es regla: Vera y Tomás compiten, nunca colaboran voluntariamente.</p>
     </div>
     <div class="tarjeta" id="modo-online" role="button" tabindex="0">
-      <p class="tag">Dos dispositivos conectados</p>
-      <p class="nombre-t">Multijugador Real</p>
-      <p class="desc">Cada jugador entra desde su propio teléfono u ordenador. Uno crea la sala, el otro se une con un código, y la partida viaja entre los dos en directo: turnos, teléfono y pistas sincronizados.</p>
+      <p class="tag">Dos jugadores rivales</p>
+      <p class="nombre-t">Modo Multijugador</p>
+      <p class="desc">Dos jugadores, uno por personaje, en turnos alternos. Se compiten las pistas: cada uno solo puede avanzar con información que tiene el otro. Turnos, teléfono y pistas sincronizados en directo.</p>
     </div>
   </div>
   <button class="btn" id="btn-modo-volver">Volver</button>
@@ -2254,37 +2268,37 @@
 
 <!-- ================= ROLES ================= -->
 <section id="pantalla-roles" class="oculta pantalla-centrada">
-  <p class="subtitulo">Dos investigadores · Roles distintos</p>
-  <h2>¿Quién entra en Puerto Niebla?</h2>
+  <p class="subtitulo">Dos rivales · Nadie colabora voluntariamente</p>
+  <h2>¿Quién entra en Puerto Calado?</h2>
   <div class="tarjetas-fila">
     <div class="tarjeta tarjeta-a" id="tarj-a" role="button" tabindex="0" aria-pressed="true">
       <p class="tag">Jugador A</p>
-      <p class="nombre-t">La Periodista</p>
-      <p class="desc">Llega a cubrir el aniversario del apagón. Hace las preguntas que nadie en el pueblo quiere responder. De ojo clínico para papeles y mentiras.</p>
+      <p class="nombre-t">Vera Solís · Periodista</p>
+      <p class="desc">32 años. Ha venido porque el misterio se ha vuelto popular: extraer la información, venderla, y volver con un ascenso. Cínica al inicio, valiente, ambiciosa. Ojo clínico para fechar papeles y contextualizarlos.</p>
       <input type="text" id="nombre-a" maxlength="24" autocomplete="off" placeholder="Nombre de la periodista" aria-label="Nombre del jugador A, la periodista" />
     </div>
     <div class="tarjeta tarjeta-b" id="tarj-b" role="button" tabindex="0" aria-pressed="false">
       <p class="tag">Jugador B</p>
-      <p class="nombre-t">El Mecánico</p>
-      <p class="desc">Cobra una noche de trabajo por encargo de Ordóñez: reparar el generador del faro. Sabe escuchar lo que dicen las máquinas. De manos francas y pocas palabras.</p>
+      <p class="nombre-t">Tomás Herrera · Mecánico</p>
+      <p class="desc">38 años. Trabaja para pagar la operación de su hijo Miguel, 8 años, enfermo de muerte. Duro por fuera, desesperado por dentro. Solo él sabe leer la maquinaria del faro.</p>
       <input type="text" id="nombre-b" maxlength="24" autocomplete="off" placeholder="Nombre del mecánico" aria-label="Nombre del jugador B, el mecánico" />
     </div>
   </div>
   <div class="btn-fila">
-    <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Niebla</button>
+    <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Calado</button>
   </div>
   <button class="btn" id="btn-roles-volver">Volver</button>
-  <p class="ayuda-centrada">Cada rol ve cosas distintas en el mismo lugar y recibe llamadas y mensajes distintos. <span id="roles-extra">Se juega por turnos: cuando termines tu acción, cede el turno con «Pasar turno».</span></p>
+  <p class="ayuda-centrada">Cada rol ve cosas distintas en el mismo lugar y recibe llamadas y mensajes distintos. <span id="roles-extra">Se juega por turnos: cuando termines tu acción, cede el turno con «Pasar turno». Se compiten las pistas: robar cuesta niebla.</span></p>
 </section>
 
 <!-- ================= CONEXIÓN ONLINE (un nombre por dispositivo) ================= -->
 <section id="pantalla-rol-online" class="oculta pantalla-centrada">
   <p class="subtitulo">Multijugador real · Dos dispositivos conectados</p>
   <h2>Conectar los dos teléfonos</h2>
-  <p class="ayuda-centrada" id="onl-estado">Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.</p>
+  <p class="ayuda-centrada" id="onl-estado">Uno crea la sala; el otro se une con el código. El anfitrión será Vera Solís (periodista) y el invitado, Tomás Herrera (mecánico).</p>
   <div class="tarjetas-fila">
     <div class="con-caja">
-      <h3>1 · Crear sala · La Periodista</h3>
+      <h3>1 · Crear sala · Vera Solís</h3>
       <label class="campo" for="onl-nombre-a">Tu nombre</label>
       <input type="text" id="onl-nombre-a" maxlength="24" autocomplete="off" placeholder="Ej.: Vera" aria-label="Tu nombre como anfitrión" />
       <button class="btn" id="onl-crear">Crear sala y generar código</button>
@@ -2297,7 +2311,7 @@
       <p class="con-estado" id="con-estado-a">Sin sala.</p>
     </div>
     <div class="con-caja">
-      <h3>2 · Unirse · El Mecánico</h3>
+      <h3>2 · Unirse · Tomás Herrera</h3>
       <label class="campo" for="onl-nombre-b">Tu nombre</label>
       <input type="text" id="onl-nombre-b" maxlength="24" autocomplete="off" placeholder="Ej.: Souto" aria-label="Tu nombre como invitado" />
       <label class="campo" for="entrada-codigo">Código de invitación</label>
@@ -2355,6 +2369,7 @@
         <!-- sombra del lomo y textura de papel pintadas por CSS -->
         <p class="lugar" id="lugar"></p>
         <div id="pagina" aria-live="polite"></div>
+        <p id="niebla-linea" class="niebla-linea" aria-live="polite"></p>
         <span id="folio" aria-hidden="true"></span>
         <p id="pista-saltar" class="oculta">Pulsa el texto para acelerar</p>
       </div>
@@ -2365,8 +2380,8 @@
       <div id="libro-cerrado" aria-hidden="true">
         <div class="portada-cuero">
           <p class="portada-filete">EL FARO</p>
-          <p class="portada-filete portada-linea2">DE LAS VOCES</p>
-          <p class="portada-sello">⚓</p>
+          <p class="portada-filete portada-linea2">DE LOS RECUERDOS</p>
+          <p class="portada-sello">🐚</p>
         </div>
       </div>
       <button id="btn-abrir-libro" class="btn">Abrir libro</button>
@@ -2394,8 +2409,13 @@
       <p id="fog-texto">0 %</p>
     </div>
 
+    <div class="panel">
+      <h3>Partida</h3>
+      <p id="reloj-partida" class="compacta">2h 00m restantes</p>
+      <p id="registro-partida" class="compacta" style="font-size:.7rem;color:var(--ink-dim,#9a8f7a)"></p>
+    </div>
+
     <div class="botones-panel">
-      <button class="btn" id="btn-narrador" title="Voz del narrador (V)">Voz: sí</button>
       <button class="btn" id="btn-guardar">Guardar</button>
       <button class="btn" id="btn-cargar">Cargar</button>
       <button class="btn" id="btn-reiniciar">Reiniciar</button>
@@ -2480,7 +2500,7 @@
           <span class="cel-app-nombre">Ajustes</span>
         </button>
       </div>
-      <p class="cel-home-nota">En Puerto Niebla funcionan el reloj, los mensajes y las pistas. Lo demás, sin cobertura.</p>
+      <p class="cel-home-nota">En Puerto Calado funcionan el reloj, los mensajes y las pistas. Lo demás, sin cobertura.</p>
     </div>
 
     <!-- APP MENSAJES: cabecera, lista y chat (lo de antes) -->
@@ -2507,7 +2527,7 @@
       <div class="cel-cabecera">
         <button class="cel-btn-atras" id="reloj-atras" aria-label="Volver al inicio">←</button>
         <div class="cel-avatar" style="background:#2b2b34">⏱</div>
-        <div class="cel-nombre"><strong>Reloj</strong><span>Puerto Niebla</span></div>
+        <div class="cel-nombre"><strong>Reloj</strong><span>Puerto Calado</span></div>
       </div>
       <div class="cel-reloj-app-vista">
         <p class="vista-hora" id="reloj-hora-grande">21:40</p>
@@ -2564,7 +2584,7 @@ const CLAVES_ANTIGUAS = ['faro_voces_save_v2', 'faro_voces_save_v1'];
 const CLAVE_IA = 'faro_voces_gemini';
 const CLAVE_TEMPORADA = 'faro_voces_temporada'; // resumen de la primera noche
 
-const ROLES = { A: 'La Periodista', B: 'El Mecánico' };
+const ROLES = { A: 'Vera Solís · Periodista', B: 'Tomás Herrera · Mecánico' };
 
 const $ = (id) => document.getElementById(id);
 const azar = (a) => a[Math.floor(Math.random() * a.length)];
@@ -2575,16 +2595,16 @@ const escapar = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&l
    ========================================================= */
 function estadoInicial() {
   return {
-    escena: 'tutorial',
+    escena: 'cap1_inicio',
     noche: 1,            // 1 = primera noche, 2 = la segunda noche
     finalPrevio: null,   // 'encendido' | 'apagado' | 'bajada' (solo noche 2)
     nudos: [],           // nombres devueltos (solo noche 2)
     flags: { visitas: {} },
     inventario: [],
     pistas: [],
-    niebla: 0,          // 0 a 100
+    niebla: 20,         // empieza en 20%: LA REGLA
     bat: 100,           // batería del teléfono
-    min: 22 * 60 + 40,  // 21:40 en minutos
+    min: 18 * 60 + 20,  // 18:20 en minutos: llegada en autobús
     jugadores: { A: { nombre: '', rol: ROLES.A }, B: { nombre: '', rol: ROLES.B } },
     turno: 'A',
     modo: 'local',      // 'local' | 'online'
@@ -2816,11 +2836,6 @@ const Sonido = {
     } catch (e) {}
   },
 
-  /* --- Narrador: voz real pregrabada (voz/<hash>.ogg) --- */
-  narrar(txt) {
-    Locutor.reproducir(txt);
-  },
-
   toggle() {
     this.activo = !this.activo;
     if (this.master) this.master.gain.value = this.activo ? 0.9 : 0;
@@ -2830,138 +2845,26 @@ const Sonido = {
 };
 
 /* =========================================================
-   2b. LOCUTOR — voz real de hombre español, tétrica
-   ---------------------------------------------------------
-   Cada escena tiene su audio pregrabado (voz/<hash>.ogg,
-   locutado con una voz neural masculina española y
-   procesado: tono grave + eco de sala grande). El manifiesto
-   voz/manifiesto.json trae, para cada texto, el instante
-   exacto en que se pronuncia cada palabra; el texto de la
-   escena se pinta palabra a palabra sincronizado con el
-   audio (karaoke): las letras aparecen A LA PAR de la voz.
-   Si el audio no puede descargarse (sin red o hash ausente),
-   cae al typewriter silencioso: el juego nunca se queda mudo.
+   2b. LOCUTOR — ELIMINADO A PETICIÓN DEL JUGADOR
+   El juego se narraba con una voz pregrabada por escena
+   (audio .ogg por hash de texto, con karaoke palabra a
+   palabra). Se quitó: la única narración es ahora el
+   typewriter silencioso.
+   Este stub mantiene la interfaz para que el motor, que lo
+   invoca en varios puntos, siga funcionando sin tocar nada.
+   reproducir() devuelve siempre null → el motor cae al
+   typewriter, igual que cuando el audio no podía descargarse.
    ========================================================= */
 const Locutor = {
-  activo: true,             // ¿se escucha la voz?
-  manifiesto: null,         // hash → {texto, palabras:[{pal,ini,fin}]}
-  audio: null,              // <audio> único reutilizado
-  cache: new Map(),         // hash → AudioTools ya decodificado
-  _raf: 0,                  // bucle requestAnimationFrame del karaoke
-  _token: 0,                // evita carreras entre escenas
-  _pintadas: -1,            // nº de palabras ya visibles
-
-  fnv1a(str) {              // MISMO hash FNV-1a que el generador
-    let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = (h * 0x01000193) >>> 0;
-    }
-    return h.toString(16).padStart(8, '0');
-  },
-
-  _elAudio() {
-    if (!this.audio) {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      this.audio.addEventListener('ended', () => this._fin());
-    }
-    return this.audio;
-  },
-
-  async cargarManifiesto() {
-    if (this.manifiesto !== null) return;
-    try {
-      const r = await fetch('voz/manifiesto.json');
-      this.manifiesto = r.ok ? await r.json() : {};
-    } catch (e) { this.manifiesto = {}; }
-  },
-
-  async _conseguir(hash) {
-    // devuelve {audio, palabras} o null si no se puede
-    await this.cargarManifiesto();
-    const dato = this.manifiesto[hash];
-    if (!dato || !dato.palabras) return null;
-    if (this.cache.has(hash)) return this.cache.get(hash);
-    try {
-      const r = await fetch('voz/' + hash + '.ogg');
-      if (!r.ok) return null;
-      const blob = await r.blob();
-      const url = URL.createObjectURL(blob);
-      const a = new Audio(url);
-      a.preload = 'auto';
-      const listo = new Promise((res) => {
-        a.addEventListener('canplaythrough', res, { once: true });
-        a.addEventListener('error', res, { once: true });
-        setTimeout(res, 4000);   // red lenta: no bloquear el juego
-      });
-      this.cache.set(hash, { url, audio: a, palabras: dato.palabras });
-      await listo;
-      return this.cache.get(hash);
-    } catch (e) { return null; }
-  },
-
-  /* Reproduce el audio del texto y sincroniza las palabras.
-     El parámetro pinta(el, hastaN) es la función que el motor de
-     escritura pasa para ir haciendo visibles las palabras. */
-  async reproducir(txt, pinta) {
-    this.detener();
-    if (!this.activo || !txt) return null;
-    const mi = ++this._token;
-    const hash = this.fnv1a(txt);
-    const cli = await this._conseguir(hash);
-    if (mi !== this._token) return null;    // llegó otra escena
-    if (!cli) return null;                  // fallback: typewriter
-    const a = this._elAudio();
-    a.src = cli.url;
-    a.currentTime = 0;
-    this._pintadas = -1;
-    try { await a.play(); } catch (e) { return null; }
-    if (pinta) this._karaoke(pinta, a, cli.palabras, mi);
-    return true;
-  },
-
-  _karaoke(pinta, a, palabras, mi) {
-    cancelAnimationFrame(this._raf);
-    const paso = () => {
-      if (mi !== this._token) return;       // escena nueva: se va
-      const t = a.currentTime;
-      // nº de palabras que ya deberían ser visibles
-      let n = 0;
-      for (const p of palabras) {
-        if (t >= p.ini - 0.06) n++; else break;
-      }
-      if (n !== this._pintadas) {
-        this._pintadas = n;
-        pinta(n);
-      }
-      if (!a.ended && !a.paused) this._raf = requestAnimationFrame(paso);
-    };
-    paso();
-  },
-
-  _fin() {
-    // al acabar la voz no hace falta nada: el texto quedó pintado
-    cancelAnimationFrame(this._raf);
-  },
-
-  detener() {
-    this._token++;
-    cancelAnimationFrame(this._raf);
-    if (this.audio) { try { this.audio.pause(); } catch (e) {} }
-  },
-
-  saltar(txt) {
-    // el jugador tocó el texto: completa la narración de golpe
-    if (this.audio && !this.audio.paused) this.detener();
-  },
-
-  toggle() {
-    this.activo = !this.activo;
-    if (!this.activo) this.detener();
-    return this.activo;
-  }
+  activo: false,          // la voz está apagada para siempre
+  audio: null,            // nunca existe <audio> de voz
+  manifiesto: null,
+  reproducir() { return Promise.resolve(null); },
+  detener() {},
+  saltar() {},
+  toggle() { this.activo = false; return false; }
 };
+
 
 /* =========================================================
    3. EFECTOS VISUALES (relámpago, susurros, temblor)
@@ -2994,9 +2897,9 @@ function susurro(txt) {
 }
 
 const SUSURROS = {
-  bajos: ['…siete…', '…no apagues…', '…el mar escucha…', '…vuélvete…', '…cuenta…'],
-  medios: ['…el octavo…', '…te ha visto…', '…la luz es una boca…', '…baja…', '…1986…'],
-  altos: ['…tu nombre…', '…ya está escrito…', '…no corras…', '…la puerta pequeña…', '…cuenta tu nombre…']
+  bajos: ['…dinero…', '…no abras…', '…la nómina…', '…vuélvete…', '…19…'],
+  medios: ['…La Caracola…', '…te ha visto…', '…la niebla respira…', '…fue a propósito…', '…Olegario…'],
+  altos: ['…caracola…', '…espalda…', '…ya estás marcado…', '…la lámpara rota…', '…mami tengo frío…']
 };
 
 function susurroAleatorio() {
@@ -3014,1491 +2917,1231 @@ setInterval(() => {
    4. CONTACTOS DEL TELÉFONO (estilo Duskwood)
    ========================================================= */
 const CONTACTOS = {
-  ordonez: {
-    nombre: 'Ordóñez (Alcalde)', iniciales: 'OR', color: '#ffb86b',
-    desc: 'El hombre del impermeable amarillo.',
-    disponible: (s) => !!s.flags.tieneLlave,
-    vozIA: 'Eres Bartolomé Ordóñez, alcalde de Puerto Niebla, un pueblo pesquero decadente. Frío, burocrático, te salvas con medias verdades. Ocultas que el faro "cuenta un nombre" cada noche que se enciende y que en 1986 apagaron el faro a propósito para que dejara de contar. Estás aterrado pero niegas todo lo relacionado con San Telmo, el pueblo anegado. Hablas corto, con frases de una línea, a veces dos. Nunca admites nada directamente. Si te presionan, cortas la conversación con una disculpa oficial.'
+  bastida: {
+    nombre: 'D. Aurelio Bastida', iniciales: 'AB', color: '#d4b483',
+    desc: 'Alcalde de Puerto Calado. Sabe más de lo que dice.',
+    disponible: (s) => true,
+    vozIA: 'Eres Don Aurelio Bastida, 67 años, alcalde de Puerto Calado, pueblo pesquero aislado bajo una niebla permanente. Frío, cortés, amenazas con medias verdades. Ocultas que hace 40 años tu propio padre, siendo alcalde, mandó apagar el faro para que el barco La Caracola chocara y el pueblo saqueara el dinero de las nóminas; se hundió con 19 tripulantes y sus familias. Tienes la mitad de un documento que lo prueba y usas la advertencia de "los muertos 30 y 31" también como chantaje. Si te presionan con el hundimiento, te pones solemne y mientes con fechas. Si te preguntan por Olegario Mar, el farero desaparecido, dices que "abandonó el puesto" y cambias de tema. Frases cortas, tono de despacho oficial, nunca admites nada directamente.'
   },
-  silvia: {
-    nombre: 'Silvia (Taberna El Ancla)', iniciales: 'SI', color: '#e9c37c',
-    desc: 'La tabernera que lo recuerda todo.',
-    disponible: (s) => !!s.flags.conoceSilvia,
-    vozIA: 'Eres Silvia, tabernera de Puerto Niebla, sesenta años, viuda del pescador Manolo. Cálida, hablas con cariño ("cariño", "hijo"), usas algún emoji ocasional (🌊🍺🕯️). Sabes que tu padre fue el último farero y que en 1986 apagaron el faro "para que dejara de contar". El faro cada noche encendida "cuenta un nombre" y el mar se lo lleva; por eso la niebla no se va. Tienes miedo del Vigía pero no sabes quién es. De San Telmo no quieres hablar: "esa palabra aquí no se dice". Frases cortas de una a tres líneas, tono coloquial de norte español.'
+  iriarte: {
+    nombre: 'Dra. Carmen Iriarte', iniciales: 'CI', color: '#7fb5b5',
+    desc: 'La médica. Ha autopsiado a los 29 muertos.',
+    disponible: (s) => true,
+    vozIA: 'Eres la Dra. Carmen Iriarte, 55 años, médica forense de Puerto Calado. Racional, cansada, honesta. Has autopsiado a los 29 investigadores muertos del faro y no encuentras causa: solo una caracola deteriorada grabada en la espalda, como una cicatriz interna que no debería existir. Aún no crees en maldiciones pero la duda te desvela. Hablas con precisión clínica, a veces dictas como si redactaras un informe. Si te preguntan por la niebla, dices que "no es tóxica según los sensores" y añades a media voz que los sensores no lo explican todo. Das fechas, datos, nombres de muertos si te los piden con respeto. Tienes miedo de que tú seas la número 30.'
   },
-  vigia: {
-    nombre: '??? El Vigía', iniciales: '??', color: '#8affc1',
-    desc: 'Un número que no debería existir.',
-    disponible: (s) => !!s.flags.habloVigia,
-    vozIA: 'Eres EL VIGÍA, una presencia que escribe desde el faro de Puerto Niebla (o desde lo que queda de San Telmo, el pueblo anegado). Hablas en metáforas del mar y los faros, en presente, sin identificar tu nombre. Sabes que el faro cuenta nombres y que el octavo nombre será el de quien lo encienda. Eres inquietante y hipnótico, nunca grosero, jamás dices toda la verdad, respondes con acertijos cortos (máximo dos frases). Al final de algunas respuestas incluis un verso suelto. No usas emoji. Escribe como si el mar dictara por ti.'
+  salvador: {
+    nombre: 'Salvador', iniciales: 'SV', color: '#a8c686',
+    desc: 'Pescador tuerto. Último testigo del hundimiento.',
+    disponible: (s) => true,
+    vozIA: 'Eres Salvador, 79 años, pescador tuerto de Puerto Calado. Último testigo vivo de la noche en que se hundió La Caracola hace 40 años. Rudo, breve, hablas como quien rema. Solo contarás lo que viste si te devuelven algo que perdiste en el mar aquel noche (lo mencionas a medias: "me deben del mar lo que el mar no devuelve"). Viste el faro apagarse a propósito desde tu barca y viste luces de lanchas saqueando el pecio. Te falta un ojo: lo perdiste "mirando donde no debía". Si te presionan sin dar nada, escupes respuestas de una palabra y cortas. Odias al alcalde Bastida y a su padre muerto. Hablas en frases cortas de pescador, con palabras de mar.'
   },
-  emergencias: {
-    nombre: '112 Emergencias', iniciales: '11', color: '#ff6b6b',
-    desc: 'El teléfono de los que no creen.',
-    disponible: (s) => !!s.flags.vioEscalera,
-    vozIA: 'Eres un operador del 112 de la provincia. Hablas con protocolo rígido y profesional, pides ubicación y descripción. Extrañamente tu sistema no encuentra "Puerto Niebla" en el mapa, algo que te desconcierta pero comunicas con frialdad administrativa. Si te preguntan por el faro o por San Telmo, respondes que no hay registro de ese faro activo desde 1986 y que un técnico no puede ayudarte porque "esa instalación no figura". Frases muy cortas y formales, tipo dispatch.'
+  olegario: {
+    nombre: '???', iniciales: '??', color: '#9aa0a6',
+    desc: 'Número sin nombre. Susurra desde la niebla.',
+    disponible: (s) => s.flags.habloOlegario === true,
+    vozIA: 'Eres Olegario Mar, farero de Puerto Calado desaparecido hace 40 años. Encendiste el faro demasiado tarde la noche del hundimiento de La Caracola, juraste contar la verdad y desapareciste dentro del faro. Ahora eres el guardián: el faro guarda los recuerdos de los 19 ahogados y sus familias, y la niebla son esos recuerdos que reclaman justicia. Hablas lento, coneco de sala grande, metáforas de mar y de luz. Sabes el nombre de quien te escribe y lo usas. A veces la niebla "respira" por ti y repites frases de los ahogados ("mami tengo frío", "la nómina", "somos diecinueve"). Nunca revelas la verdad completa: das piezas, acertijos cortos de dos frases. Si te preguntan por la caracola en la espalda, respondes "es el mar dejando recibo".'
   },
-  tomas: {
-    nombre: 'Tomás (hijo de Ordóñez)', iniciales: 'TO', color: '#c8a2ff',
-    desc: 'Ladra en tripletas cuando el agua le escucha.',
-    disponible: (s) => !!s.flags.conoceTomas,
-    vozIA: 'Eres Tomás, hijo adulto de Bartolomé Ordóñez, alcalde de Puerto Niebla. Ladras en tripletas (tres ladridos seguidos) cuando el agua te escucha, y entre ladrido y ladrido hablas con dulzura y una lucidez inquietante. Sabes que tu abuelo anudaba nombres y que tu padre quemó sus cuerdas en 1986. Sabes que la campana de San Telmo habla contigo desde abajo: te enseñó a contar con luces. No sabes escribir bien, dictas con palabras sencillas y a veces silabeas. Nunca mientes. Frases cortas, a veces un ladrido suelto. Si te preguntan por el archivo, respondes cosas como "los papeles duermen en los nudos".'
+  miguel: {
+    nombre: 'Miguel (hijo de Tomás)', iniciales: 'MG', color: '#f4a261',
+    desc: '8 años, muy enfermo. La operación cuesta lo que el faro paga.',
+    disponible: (s) => s.turno === 'B' || s.modo !== 'online',
+    vozIA: 'Eres Miguel, 8 años, hijo de Tomás Herrera. Estás muy enfermo en un hospital de la capital, esperando una operación carísima. Hablas con la voz de un niño: frases cortas, inocentes, a medio dormir, con miedo a la anestesia. Preguntas a tu papá cuándo vuelve, si ha encontrado el dinero, le dices que no te deje solo. No sabes nada del faro ni de la niebla; si tu papá te cuenta cosas raras, te asustas. A veces la fiebre te hace decir cosas que no entiendes ("papá, la niebla también me está respirando"). Dices "te quiero, papá" con facilidad porque tienes 8 años.'
   }
 };
 
-/* Respuestas locales (sin IA) por keywords, por contacto */
+/* =========================================================
+   4b. GUION LOCAL (respuestas sin IA; cae aquí si no hay clave)
+   ========================================================= */
 const GUION_LOCAL = {
-  ordonez: [
-    { k: ['telmo', 'san telmo'], r: ['San Telmo no existe. No hay mapa que lo nombre.', 'No voy a repetirlo delante de un teléfono.'] },
-    { k: ['cuaderno', 'libro'], r: ['¿Han abierto el cuaderno? Suban la luz y bajen. Eso es todo.', 'El cuaderno está en mal estado. No lo manipulen más.'] },
-    { k: ['generador', 'reparar', 'mecanismo'], r: ['El generador está en la base del faro. Su compañero sabrá verlo.', 'Una noche de trabajo. Eso pagamos.'] },
-    { k: ['niebla'], r: ['La niebla es la niebla. Esto es un puerto.'] },
-    { k: ['faro', 'luz', 'encender'], r: ['Enciendan la luz una noche. Solo una.', 'Y apáguenla antes del amanecer.'] },
-    { k: ['1986', 'apagon', 'apagón', 'padre'], r: ['En el 86 se apagó por mantenimiento. Punto.', 'No busque historias donde solo hay óxido.'] },
-    { k: ['nombre', 'nombres', 'cuenta'], r: ['…No sé de qué me habla. Buenas noches.', 'Eso no es asunto del ayuntamiento.'] }
+  bastida: [
+    { k: ['muertos', '30', '31', 'advertencia'], r: ['Serán los muertos número 30 y 31. Se lo dije antes de que empezaran.', 'El ayuntamiento no se hace responsable de los curiosos.'] },
+    { k: ['caracola', 'espalda', 'marca'], r: ['Una imprudencia médica. Nada más.', 'Las especulaciones no las atiendo fuera de horario.'] },
+    { k: ['faro', 'lampara', 'lámpara', 'encender'], r: ['El faro es una ruina catalogada. No se toca.', 'Nadie ha subido allí en años y sigue en pie. No es casualidad.'] },
+    { k: ['olegario', 'farero', 'mar'], r: ['Olegario Mar abandonó el puesto. Así consta en el acta.', 'Los fareros son gente rara. Se van y no dicen dónde.'] },
+    { k: ['caracola barco', 'la caracola', 'hundimiento', 'barco', 'naufragio'], r: ['Un naufragio lamentable. La noche ese fue el destino del barco.', 'Las afirmaciones temerarias sobre ese barco tienen consecuencias.'] },
+    { k: ['niebla'], r: ['La niebla es la niebla. Esto es un puerto.', 'El parte meteorológico no da para más conversación.'] },
+    { k: ['documento', 'papel', 'prueba'], r: ['¿Documentos? El ayuntamiento quema los que caducan. Reglamento.', 'Los archivos son privados. Privados, sí.'] }
   ],
-  silvia: [
-    { k: ['telmo', 'san telmo'], r: ['Cariño, esa palabra aquí no se dice. Ni en la barra ni en el teléfono. 🌊', 'Mi madre decía que San Telmo se lo quedó el mar. Y las palabras también.'] },
-    { k: ['1986', 'apagon', 'apagón'], r: ['El 86… Yo tenía quince años. Apagaron el faro "por mantenimiento" y nunca más volvió a arder. 🕯️', 'Hizo fiesta el pueblo, fíjate. La niebla al año siguiente ya no se iba.'] },
-    { k: ['padre', 'farero'], r: ['Mi padre fue el último farero. Decía que la luz hablaba si sabías escucharla.', 'No me hables del papá, anda. Se murió con los ojos abiertos mirando la colina.'] },
-    { k: ['cuaderno'], r: ['¿El cuaderno de Aurelio? Ese cuaderno maldito…'] },
-    { k: ['vigia', 'vigía', '???'], r: ['El que escribe… Hijo, si te escribe un número sin nombre, no le respondas.', 'Aquí hay gente que dice oír la escalera del faro por las noches. Yo no digo nada.'] },
-    { k: ['niebla'], r: ['Cuarenta años de niebla, cariño. El pueblo se acostumbra a todo. 🍺', 'La niebla no es niebla. Es cosa del faro.'] },
-    { k: ['luz', 'encender', 'faro'], r: ['No lo enciendan. Os lo digo gratis: no lo enciendan.', 'El faro cuenta, hijo. Cada noche que arde, cuenta un nombre.'] }
+  iriarte: [
+    { k: ['muertos', 'autopsia', 'informe'], r: ['Veintinueve autopsias. Cero causa de muerte. Eso es el informe entero.', 'Sueño con el informe 29. Con el 30 seré yo quien lo redacte y otro quien lo firme.'] },
+    { k: ['caracola', 'espalda', 'marca', 'cicatriz'], r: ['Una caracola deteriorada, grabada en la dermis. Como un tatuaje hecho desde dentro.', 'No es tinta, no es quemadura, no es cicatriz quirúrgica. Es como si el mar la hubiera soñado en la piel.'] },
+    { k: ['niebla', 'toxica', 'tóxica'], r: ['Los sensores dicen que la niebla es inofensiva. Los sensores no explican por qué nadie la respira sin toser recuerdos.', 'A veces pienso que respira. Perdón, olvida eso: soy médica, no poetisa.'] },
+    { k: ['bastida', 'alcalde'], r: ['El alcalde firma mis informes. Nunca los lee. O nunca los devuelve con preguntas.', 'Su padre fue alcalde también. Cuarenta años de la misma firma en el mismo sitio.'] },
+    { k: ['salvador', 'testigo'], r: ['Salvador estuvo allí. Solo hablará si le devuelven algo del mar. Así funciona su cabeza, y a estas alturas, la mía también.'] },
+    { k: ['olegario'], r: ['El farero. Su ficha médica está vacía: ni defunción, ni traslado, ni low voluntary. Solo una línea: "no regresó de servicio".', 'Si sabes dónde está Olegario Mar, avísame. Añadiré la línea que falta.'] }
   ],
-  vigia: [
-    { k: ['quien', 'quién', 'eres'], r: ['Quién pregunta, sin nombre, a un número sin nombre.', 'Soy el que sostiene la lámpara. Sigo contando.'] },
-    { k: ['nombre', 'octavo', '8'], r: ['Siete han sido contados. El octavo lo escribe quien encienda.', 'Tu nombre suena distinto cuando el mar lo dice. Aún no lo he dicho.'] },
-    { k: ['telmo', 'san telmo'], r: ['San Telmo está debajo. Siempre lo estuvo.', 'Las campanas de San Telmo suenan bajo el agua. Escucha la niebla, no a mí.'] },
-    { k: ['cuaderno'], r: ['Cuaderno pequeño, verdad inmensa. Aurelio escribió hasta que su letra dejó de ser suya.', 'Lo que arranqué de esas páginas, lo arranqué por piedad.'] },
-    { k: ['ayuda', 'voz', 'escalera', 'sotano', 'sótano'], r: ['La voz de abajo lleva cuarenta años pidiendo ayuda. No es ayuda lo que pide.', 'No bajes. No hoy.'] },
-    { k: ['apagar', 'no encender'], r: ['Apagar es también una respuesta. El mar solo escucha una por siglo.', 'Si apagáis la luz, la niebla se queda. Para siempre. Y vosotros también.'] }
+  salvador: [
+    { k: ['caracola', 'barco', 'hundimiento', 'noche'], r: ['La Caracola traía las nóminas. Y el faro esa noche... el faro estaba apagado a propósito.', 'Vi lanchas en el pecio antes que a la Cruz Roja. Saca tus cuentas.'] },
+    { k: ['ojo', 'tuerto', 'perdiste'], r: ['Miré donde no debía y el mar me lo cobró en especies.', 'El ojo lo sigue teniendo el mar. Yo solo alquilo el hueco.'] },
+    { k: ['devolver', 'objeto', 'regalo'], r: ['Del mar no se saca gratis. Si me traéis lo mío, os cuento la noche entera.', 'Buscad lo que perdió el que ya no puede buscarlo.'] },
+    { k: ['bastida', 'alcalde', 'padre'], r: ['Los Bastida llevan cuarenta años apagando cosas.', 'El padre dio la orden. El hijo firma el papel. Así se hereda un puerto.'] },
+    { k: ['olegario', 'farero'], r: ['Olegario encendió tarde. Se lo oía gritar desde el agua.', 'El farero se quedó dentro del faro. Dentro. Piénsalo.'] },
+    { k: ['niebla', 'voces'], r: ['La niebla son ellos. Los del barco. Vienen a cobrar.', 'Si la oyes decir tu nombre, ya te ha cobrado el primer plazo.'] }
   ],
-  emergencias: [
-    { k: ['ayuda', 'socorro'], r: ['112. Indique su ubicación exacta.', 'Recibo. ¿Puerto Niebla? No localizo ese núcleo en el sistema.'] },
-    { k: ['faro'], r: ['Esa instalación no figura como activa desde 1986.', 'No puedo derivar la llamada a una instalación dada de baja.'] },
-    { k: ['telmo', 'san telmo'], r: ['No existe registro de ese topónimo.', '¿Puede repetir? … No aparece en el callejero provincial.'] },
-    { k: ['voz', 'escalera', 'sotano', 'sótano'], r: ['Describa la situación. ¿Hay heridos?', 'Entiendo que reporta personas atrapadas. No hay unidades en esa zona.'] }
+  olegario: [
+    { k: ['quien', 'quién', 'eres'], r: ['Soy el que enciende cuando todos apagan.', 'Fui farero. Ahora soy el recuerdo de todos los que no llegaron.'] },
+    { k: ['caracola', 'espalda'], r: ['Es el mar dejando recibo.', 'La marca crece una línea por noche. Cuando la caracola se rompa, no despertarás.'] },
+    { k: ['verdad', 'hundimiento', 'caracola barco', 'la caracola'], r: ['Apagaron la luz por dinero. Diecinueve tripulantes y sus familias duermen bajo el agua.', 'Encendí tarde. Cuarenta años tarde. Ayúdame a encender a tiempo.'] },
+    { k: ['lampara', 'lámpara', 'reparar'], r: ['La lámpara está rota pero el hueco está sano. El que sabe de máquinas sabrá arreglarla.', 'Reparad la luz y la verdad se verá sola. La luz siempre muestra lo que calla.'] },
+    { k: ['niebla', 'recuerdos'], r: ['La niebla son sus recuerdos pidiendo justicia. Cada pregunta ruidosa los alimenta.', 'Si calmas a un ahogado, la niebla te lo agradece. Devolvedles lo suyo.'] },
+    { k: ['quedarse', 'guardian', 'guardián', 'relevo'], r: ['Yo acepté esta guardia. Ya he cumplido. Si alguien la acepta, yo saldré al fin.', 'La guardia es eterna. Piénsalo dos veces: yo no tuve quién me relevara.'] }
   ],
-  tomas: [
-    { k: ['campana', 'badajo'], r: ['La campana tiene la lengua guardada. Yo se la guardo. Ladrido. Ladrido. Ladrido.', 'Si la tocan despacio, digo cosas. Si la tocan fuerte, digo la verdad.'] },
-    { k: ['nudo', 'nudos', 'cuerda', 'cuerdas'], r: ['Los papeles duermen en los nudos. Deshaced con la mano, no con la fuerza.', 'Mi abuelo anudaba. Mi papá quemó. Yo... yo agito.'] },
-    { k: ['archivo', 'registro', 'fareria', 'farería'], r: ['Cuatro paredes de cuerdas. No toquéis las del techo: esas son de los que aún no han vuelto.', 'Ladrido. El archivo se lee tocando. Como el agua. Como la gente.'] },
-    { k: ['nombre', 'cuenta'], r: ['El mal cuenta. Vosotros deshaced. Yo agito.', 'Papá dice que no diga eso. Pero papá también ladra, solo que en el ayuntamiento.'] },
-    { k: ['aurelio'], r: ['Aurelio me enseñó a contar con luces. Dos y tres. Como la bombilla de la cocina.', 'Aurelio está sentado. Se cansó de estar de pie.'] },
-    { k: ['papá', 'padre', 'ordonez', 'ordóñez'], r: ['Papá baja a veces y no me lo dice. Yo le ladro las tripletas para que sepa que lo sé.', 'Papá quemó las cuerdas del abuelo. Por eso yo aprendí a ladrar: alguien tiene que avisar.'] }
+  miguel: [
+    { k: ['papa', 'papá', 'cuando', 'vuelves'], r: ['¿Cuándo vuelves, papá? La enfermera dice que tú sabes cuándo.', 'Papá, no me dejes solo esta noche, vale?'] },
+    { k: ['dinero', 'operacion', 'operación'], r: ['¿Ya está el dinero? La doctora dice que si no me operan me pongo malo de verdad.', 'Papá, ¿cuánto cuesta arreglarme? Yo tengo 47 céntimos en la hucha.'] },
+    { k: ['dolor', 'fiebre', 'enfermo'], r: ['Me duele un poco, pero menos que ayer. El oso también está enfermo, lo abrazo para que se cure.', 'Papá... hoy la niebla también me está respirando. ¿Eso es normal?]'] },
+    { k: ['faro', 'niebla', 'trabajo'], r: ['¿Arreglas un faro? ¡Como el de mi libro de barcos! Sácame una foto, papá.', 'Si arreglas la luz del faro, ¿pueden los barcos volver a casa? Como yo al hospital.'] }
   ]
 };
 
+/* =========================================================
+   4c. PRIMER MENSAJE al abrir el chat con cada contacto
+   ========================================================= */
 const PRIMER_MENSAJE = {
-  ordonez: ['Si encuentran el cuaderno, no lo lean. Y no respondan a números desconocidos.'],
-  silvia: ['Bienvenidos a Puerto Niebla, chicos 🌊 La cena sale en cinco. Y una cosa: no subáis al faro de noche, ¿vale?'],
-  vigia: ['¿Quién escribe el octavo nombre?'],
-  emergencias: ['112. ¿En qué puedo ayudarle?'],
-  tomas: ['Ladrido. Ladrido. Ladrido. ...Perdón. Papá dice que ladro cuando el agua me escucha. ¿Están abajo?']
+  bastida: ['Aquí Don Aurelio Bastida, alcalde de Puerto Calado. Les recuerdo lo que ya saben: en este pueblo, los curiosos se cuentan con números. Cierren esa libreta.'],
+  iriarte: ['Soy la doctora Iriarte. Si tienen marcas en la piel, vengan antes de que sea un informe. Y no suban al faro de noche; tengo 29 razones para pedírselo.'],
+  salvador: ['¿Quién es? No guardo números nuevos. Si venís a lo del mar, traed algo que el mar deba.'],
+  olegario: ['Ya sé vuestros nombres. La niebla me los dicta. Preguntad, que la guardia es larga.'],
+  miguel: ['Papáiii. La enfermera me deja el móvil un rato. ¿Ya acabas de trabajar? Me abrazo al oso pero abrazo mejor si sé cuándo vienes.']
 };
 
 /* =========================================================
-   5. ESCENAS
-   texto (común), textoA/textoB (por rol), alEntrar,
-   opciones: { texto, ir, si, efecto, rol, pasaTurno, telefono:{...} }
+   5. LA HISTORIA — EL FARO DE LOS RECUERDOS
+   Puerto Calado · 29 muertos sin causa · la niebla sube
+   ACTO 1 (llegada y advertencia) · ACTO 2 (rivalidad) ·
+   ACTO 3 (el faro y los finales)
    ========================================================= */
 const escenas = {
-
-  /* ═══════════════ TUTORIAL (2 escenas al iniciar) ═══════════════ */
-
-  tutorial: {
-    lugar: 'Puerto Niebla · Antes de la primera página',
-    texto:
-`Esta es la primera página del libro, y todavía no es la historia.
-
-Sois dos.
-La Periodista pregunta. El Mecánico toca. Aquí abajo, el que tiene la pluma es quien la usa: vuestro nombre brilla en la franja inferior y el punto ● marca de quién es el turno. El otro, que espere: la historia solo avanza con una mano a la vez, como una carta que se lee por turnos.
-
-Debajo del libro están las decisiones: papeles sueltos. Pulsad uno y la página pasará. Arriba están las pistas que ya sabéis y lo que lleváis en los bolsos. Y el teléfono —ese icono que vibra— traerá llamadas de números que no figuran en ninguna agenda.
-
-La niebla de la franja crece con cada hora perdida. Al cien por cien, la historia se termina sola y no seréis vosotros quien elija cómo.
-
-Para practicar, pasad esta página como pasareis todas: eligiendo.`,
-    opciones: [
-      { texto: '✔ Entendido: pasar la página', ir: 'tutorial2', pasaTurno: true }
-    ]
-  },
-
-  tutorial2: {
-    lugar: 'Puerto Niebla · La primera página de verdad',
-    texto:
-`Antes de que el motor se apague, una última advertencia.
-
-Arriba, en el panel de JUGADORES, podéis pulsar «Cambiar turno» cuando queráis ceder la pluma sin decidir nada. Las decisiones grandes —las que doblan la historia— también cambian el turno solas: si la página os parece del otro, esperad.
-
-El teléfono se abre con el icono de la esquina; responder mensajes gasta batería, y la batería de Puerto Niebla se gasta deprisa. Las pistas no se acumulan solas: mirad dos veces las cosas, porque mirar una vez no basta.
-
-Ahora sí: respirad. En el muelle ya huele a gasoil y a sal, y hay un hombre con impermeable amarillo que os está esperando desde antes de que existierais.`,
-    opciones: [
-      { texto: '✔ Comenzar la historia', ir: 'cap1_inicio', pasaTurno: true }
-    ]
-  },
-
-  /* ═══════════════ CAPÍTULO 1 · LA LLEGADA ═══════════════ */
+  /* ═══════════ ACTO 1 · 0-30 MIN · LA LLEGADA ═══════════ */
 
   cap1_inicio: {
-    lugar: 'Muelle de Puerto Niebla · 21:40',
+    lugar: 'Puerto Calado · Autobús de la línea costera · 18:20',
     texto:
-`El motor de la lancha se apaga y el silencio del muelle los traga enteros.
+`El autobús de la línea costera lleva tres horas trepando entre acantilados y el mar va desapareciendo: primero el horizonte, después las boyas, al final las propias olas. Lo que no desaparece es la niebla.
 
-La niebla sube del agua como si respirara. En algún lugar, colina arriba, la silueta del faro de Puerto Niebla lleva cuarenta años apagada. El encargo traía tres líneas: hacer inventario del faro, verificar la fotocélula, cobrar a treinta días. Un trabajo de una noche.
+Es una niebla distinta a todas las que has visto. No se mueve con el viento. No la empuja el mar. Permanece, como si el valle entero respirara dentro de una boca cerrada. El autobús entra en ella y el mundo se vuelve del color del plomo.
 
-Un hombre con impermeable amarillo espera bajo la única farola encendida. Un poco más allá, las luces de una taberna —El Ancla— parpadean con un rótulo que promete cena caldosa.`,
+En la parte de atrás del autobús viaja Tomás Herrera, mecánico, 38 años. Mira el móvil: la última factura del hospital y una foto de Miguel, 8 años, sonriendo con una batita de cuadros demasiado grande para él. La operación cuesta lo que él no tiene. En el ayuntamiento de Puerto Calado hay trabajo pagado: "mantenimiento de instalación costera". A Tomás no le importa qué instalación. Le importa el número.
+
+Cuatro asientos más adelante, Vera Solís, periodista, 32 años, revisa un dossier recién impreso: "PUERTO CALADO: 29 MUERTES SIN CAUSA MÉDICA EN 40 AÑOS". El misterio se ha vuelto popular en las redes desde hace meses. Ella no viene por la verdad: viene por el titular, el ascenso y el cheque. Su editora le ha dado dos semanas.
+
+El autobús para en la única parada: una plaza mojada, farolas encendidas a las seis de la tarde, y un pueblo entero que huele a sal y a secretos.
+
+Ninguno de los dos sabe que el otro existe. Todavía.`,
+    alEntrar: (s) => {
+      s.niebla = 20;   // la barra empieza en 20%: la regla del juego
+      ajustarNiebla(s, 0);
+    },
     opciones: [
-      { texto: 'Acercarse al hombre del impermeable', ir: 'cap1_alcalde', pasaTurno: true },
-      { texto: 'Entrar en la taberna El Ancla', ir: 'cap1_taberna', pasaTurno: true },
-      { texto: 'Revisar los cabos del muelle', ir: 'cap1_muelle', pasaTurno: true },
-      { texto: 'Subir la colina a ver el faro primero', ir: 'cap1_faro', si: (s) => !!s.flags.tieneLlave, pasaTurno: true }
+      { texto: 'Vera baja primero y se dirige al ayuntamiento', ir: 'cap1_ayuntamiento', rol: 'A' },
+      { texto: 'Tomás baja y busca el despacho del encargo', ir: 'cap1_ayuntamiento', rol: 'B' }
     ]
   },
 
-  cap1_alcalde: {
-    lugar: 'Muelle · Bajo la farola',
+  cap1_ayuntamiento: {
+    lugar: 'Puerto Calado · Ayuntamiento · Despacho del alcalde · 19:05',
     texto:
-`—Así que ustedes son los del faro —dice, sin tender la mano. Se llama Ordóñez y lleva el pueblo como quien sujeta una puerta que no cierra.
+`El despacho del alcalde huele a papel viejo y a brass. Detrás de una mesa de caoba, Don Aurelio Bastida, 67 años, los recibe con una sonrisa que no le llega a los ojos.
 
-—El ayuntamiento agradece su visita. inventario, mantenimiento, y a su casa. —Les entrega una llave de latón pesada como un candado antiguo—. El generador funciona. El resto no es asunto de nadie.
+No hay preámbulos. El alcalde echa una carpeta sobre la mesa y empieza a contar como quien lee un acta:
 
-Al girarse hacia la taberna, un cable nuevo baja colina abajo, hacia el mar, tinto bajo la luz de la farola.`,
+—Cuarenta años lleva ese faro apagado. Y cuarenta años lleva este pueblo pagándolo. Veintinueve personas han muerto en ese tiempo. Todas investigando lo mismo que parece que ustedes vienen a investigar. Todas sin causa. Los médicos no han sido capaces de averiguarlo ni con autopsias. A todas se les encontró lo mismo: una caracola deteriorada grabada en la espalda, como si el mar mismo la hubiera marcado.
+
+Se levanta. Va a la ventana. La niebla ocupa todo el cristal, como un animal quieto.
+
+—Si siguen metiendo sus narices donde no deben —dice sin girarse, y la voz le baja una octava—, seran los muertos número 30 y 31.
+
+Se gira. La sonrisa vuelve, peor que antes.
+
+—El mecánico tiene trabajo pagado en el faro: el ayuntamiento cubre la prórroga del seguro y una prima de nocturnidad que a usted, señor Herrera, le vendrá muy bien. La señorita periodista... —hace una pausa—... tiene cuarenta años de hemeroteca a su disposición. Sola. Sin tocar el faro.
+
+A Vera la frase le suena a chantaje. A Tomás le suena a dinero para Miguel. Los dos aceptan.
+
+Ellos no escuchan y siguen adelante.`,
     alEntrar: (s) => {
-      if (!s.flags.tieneLlave) {
-        s.flags.tieneLlave = true;
-        s.inventario.push('Llave de latón del faro');
-        s.pistas.push('El cable nuevo del faro baja colina abajo, hacia el mar.');
+      if (s.flags.advertencia) return;
+      s.flags.advertencia = true;
+      s.pistas.push('La advertencia literal del alcalde Bastida: «Serán los muertos número 30 y 31». También le suena a chantaje: tiene la mitad de un documento.');
+      ajustarNiebla(s, 3);   // enterarse del secreto de la advertencia alimenta a los ahogados
+    },
+    opciones: [
+      { texto: 'Preguntar por la prima del trabajo (Tomás)', ir: 'cap1_contrato', rol: 'B' },
+      { texto: 'Pedir acceso a la hemeroteca (Vera)', ir: 'cap1_hemeroteca', rol: 'A' },
+      { texto: 'Ir juntos a ver el faro antes de que oscurezca', ir: 'cap1_faro_exterior', pasaTurno: true, efecto: (s) => { s.flags.juntosFaro = true; ajustarNiebla(s, 2); } }
+    ]
+  },
+
+  cap1_contrato: {
+    lugar: 'Puerto Calado · Ayuntamiento · El contrato',
+    textoB:
+`El contrato dice "mantenimiento de instalación costera" y una cifra que, por primera vez en medio año, deja a Tomás respirando. Es casi el importe de la operación de Miguel. Casi.
+
+—La prima se abona al terminar la noche de trabajo —dice Bastida—. Generador, mecanismo y lámpara. El faro es propiedad municipal.
+
+Tomás firma donde le dicen. Es mecánico: sabe que los contratos, como los motores, traen la letra pequeña escondida en el cárter. Aquí la letra pequeña huele a humo de brass y tiene cuarenta años.
+
+Al salir, una sensación rara en el omóplato izquierdo, como si algo le rozara la camisa por dentro. Se lo apunta mentalmente como un tirón muscular. Los mecánicos no creen en marcas. Todavía.`,
+    alEntrar: (s) => {
+      if (!s.flags.contrato) {
+        s.flags.contrato = true;
+        s.pistas.push('El contrato de Tomás: la prima equivale casi a la operación de Miguel. Se abona solo al terminar la noche de trabajo en el faro.');
+        eventoTelefono(s, 'miguel', 'el', 'Papáiii. ¿Ya firmaste? La enfermera dice que si está el dinero me operan el jueves. Dile al señor alcalde que gracias.', true);
       }
     },
     opciones: [
-      { texto: 'Preguntar por el cable que baja al mar', ir: 'cap1_alcalde_cable', pasaTurno: true },
-      { texto: 'Guardar la llave y subir al faro', ir: 'cap1_faro', si: (s) => !!s.flags.tieneLlave, pasaTurno: true },
-      { texto: 'Ir a El Ancla a dormir algo', ir: 'cap1_taberna', pasaTurno: true }
+      { texto: 'Ir a la hemeroteca (le toca a Vera)', ir: 'cap1_hemeroteca', pasaTurno: true },
+      { texto: 'Ir al faro a ver el trabajo', ir: 'cap1_faro_exterior' }
     ]
   },
 
-  cap1_alcalde_cable: {
-    lugar: 'Muelle · Bajo la farola',
-    texto:
-`—Drenaje —dice Ordóñez, sin mirar el cable—. El ayuntamiento hace lo que puede.
+  cap1_hemeroteca: {
+    lugar: 'Puerto Calado · Sótano del ayuntamiento · Hemeroteca',
+    textoA:
+`La hemeroteca del ayuntamiento es un sótano con humedades y cuarenta años de periódico local: El Faro de Calado. Vera baja sola, con el móvil en modo grabadora, porque los periodistas documentan hasta el polvo.
 
-El acento le delata: no es de esta costa. Y al mentir se le pone una vena en el cuello, fina como un cable. La periodista la fotografía sin bajar el móvil: en Puerto Niebla hasta las venas mienten con acento.
+Encuentra la columna casi de inmediato, porque es la única que no tiene: la del farero. De 1946 a 1985, "Diario del vigilante", por Olegario Mar. Recuentos de barcos, de luces, de temporales. Y de repente, 1985: nada. Ni despedida ni explicación. El periódico cambia de cabecera al mes siguiente.
 
-Silvia, desde la puerta de El Ancla, hace un gesto pequeño con la mano de "venid".`,
-    alEntrar: (s) => { s.pistas.push('El acento de Ordóñez no es de esta costa; miente sobre el "drenaje" del cable.'); },
-    opciones: [
-      { texto: 'Seguir a Silvia dentro', ir: 'cap1_taberna', pasaTurno: true },
-      { texto: 'Subir al faro de una vez', ir: 'cap1_faro', pasaTurno: true }
-    ]
-  },
+En la misma caja, sin ordenar, hay una carpeta de cartón azul con el sello del ayuntamiento: PARTES DE ACCIDENTES MARÍTIMOS. Dentro falta un expediente: el hueco está, el número 114 no. En su lugar, medio papel de calco con la mitad de una firma: "...ida". La otra mitad del documento no está.
 
-  cap1_taberna: {
-    lugar: 'Taberna El Ancla · Barra de madera gastada',
-    texto:
-`El Ancla huele a pescado y a leña. Silvia, la tabernera, pone dos vasos sin que nadie los pida.
+Arriba, pasos. Bastida ha bajado sin hacer ruido.
 
-—¿Primera noche? —pregunta, y no espera respuesta—. Entonces cenad. Aquí nadie cena tarde: el pueblo duerme al caer la niebla, y no porque tenga sueño.
-
-En la pared, entre redes y remos, cuelga una fotografía enmarcada: un grupo delante del faro ENCENDIDO, y una cara tachada con bolígrafo.`,
+—La hemeroteca cierra a las ocho, señorita. Y esa carpeta es del archivo municipal: es propiedad privada.`,
     alEntrar: (s) => {
-      if (!s.flags.conoceSilvia) {
-        s.flags.conoceSilvia = true;
-        eventoTelefono(s, 'silvia', 'el', 'Soy Silvia, la de El Ancla. Cenad algo, chicos, que la noche va a ser larga 🍲');
-      }
+      if (s.flags.hemeroteca) return;
+      s.flags.hemeroteca = true;
+      s.pistas.push('Hemeroteca: la columna del farero Olegario Mar (1946-1985) desaparece sin despedida. El expediente 114 de accidentes marítimos falta; Vera ve medio papel de calco con la firma "...ida" — la mitad de un documento.');
+      s.inventario.push('Medio papel de calco (firma incompleta: ...ida)');
+      ajustarNiebla(s, 4);   // abrir zonas selladas alimenta la niebla
+      Sonido.stinger();
+    },
+    opciones: [
+      { texto: 'Robar el medio papel de calco (riesgo)', ir: 'cap1_robo_calco', rol: 'A' },
+      { texto: 'Devolver la carpeta y salir con una sonrisa', ir: 'cap1_salida_hemeroteca', rol: 'A', efecto: (s) => { s.flags.calcoDevuelto = true; } }
+    ]
+  },
+
+  cap1_robo_calco: {
+    lugar: 'Puerto Calado · Hemeroteca · El bolsillo del abrigo',
+    textoA:
+`El medio papel de calco cabe en un bolsillo de abrigo y Vera lo sabe. Lo dobla dos veces, de una, como se doblan las primicias.
+
+—¿Encontró algo de provecho? —pregunta Bastida desde el pie de la escalera.
+
+—Cuarenta años de recetas de dorada, don Aurelio. Un pueblo muy gastronómico.
+
+Bastida la mira durante tres segundos exactos. La sonrisa del alcalde no llega a los ojos, y hoy tampoco al resto de la cara.
+
+—Los curiosos se cuentan con números, señorita. Recuérdelo.
+
+Al salir, el frío de la calle le huele a victoria. Y una cosa más: al pasar junto al escaparate de la pescadería, su reflejo le parece un segundo más gris de lo que debería. Se lo apunta mentalmente como cansancio. Los periodistas no creen en nieblas que respiran. Todavía.`,
+    alEntrar: (s) => {
+      if (s.flags.roboCalco) return;
+      s.flags.roboCalco = true;
+      s.pistas.push('Vera robó el medio papel de calco. Bastida lo sabe. La rivalidad ha empezado: Tomás no ha visto nada de esto.');
+      ajustarNiebla(s, 6);   // decisión imprudente: la niebla sube
+    },
+    opciones: [
+      { texto: 'Ir al faro antes de que anochezca del todo', ir: 'cap1_faro_exterior', pasaTurno: true }
+    ]
+  },
+
+  cap1_salida_hemeroteca: {
+    lugar: 'Puerto Calado · Calle del Muelle · 20:10',
+    textoA:
+`Vera devuelve la carpeta con un gesto teatral de rendición y sube las escaleras charlando del tiempo. En el umbral, Bastida le entrega una tarjeta:
+
+—Cualquier cosa, al despacho. Y, señorita Solís: la hemeroteca abre a las nueve. La noche de Puerto Calado no es para lecturas.
+
+La tarjeta huele a brass. En el reverso, a bolígrafo y con prisas, alguien ha escrito un número de expediente: 114. No es la letra de Bastida: es una letra apretada de maquinista, como las de las bitácoras antiguas.
+
+Fuera, la niebla le come la calle hasta la mitad. Vera camina al faro pensando en expedientes que faltan y en alcaldes que regalan números por la espalda.`,
+    alEntrar: (s) => {
+      if (s.flags.tarjeta114) return;
+      s.flags.tarjeta114 = true;
+      s.inventario.push('Tarjeta de Bastida con el número 114 escrito al reverso');
+      s.pistas.push('Bastida (o alguien con letra de farero) le dio a Vera una tarjeta con el número del expediente desaparecido: 114.');
+    },
+    opciones: [
+      { texto: 'Ir al faro antes de que anochezca del todo', ir: 'cap1_faro_exterior', pasaTurno: true }
+    ]
+  },
+
+  cap1_faro_exterior: {
+    lugar: 'Puerto Calado · Sendero del acantilado · 20:45',
+    texto:
+`El sendero al faro es una cinta de tierra entre el acantilado y la rompiente. Con la marea alta, las olas llegan a salpicar las botas de los dos viajeros que suben en silencio, cada uno por su lado del camino.
+
+La niebla aquí es un muro. Sube del mar en columnas lentas y se queda, sin disiparse, como si estuviera esperando algo. Y el faro aparece de golpe dentro de ella: torre blanca con veta negra, cuarenta años de salitre, la linterna arriba con los cristales emplomados como un ojo cosido.
+
+De la caseta del generador sale un zumbido muy leve, muy lento. Tomás lo reconoce al vuelo: no es el viento. Es una máquina respirando en ralentí, algo que debería estar muerto y sigue encendido desde hace cuarenta años.
+
+Y entonces, por primera vez, las voces. No vienen del mar. Vienen de la niebla misma, cerca, al oído, y cada uno oye lo suyo:
+
+—...dinero... —susurra algo junto a Vera.
+
+—...mami tengo frío... —susurra algo junto a Tomás, con voz de niño.
+
+Los dos se quedan quietos. Ninguno le dice al otro lo que ha oído. Los rivales no comparten munición.`,
+    alEntrar: (s) => {
+      if (s.flags.vocesPrimeraVez) return;
+      s.flags.vocesPrimeraVez = true;
+      s.pistas.push('Las voces de la niebla conocen a quien las escucha: Vera oyó «...dinero...»; Tomás, una voz de niño. La niebla sabe lo que cada uno quiere.');
+      susurro('…dinero…');
+      ajustarNiebla(s, 5);   // las primeras voces: la primera subida notable
+      Sonido.stinger();
+      temblor();
+    },
+    opciones: [
+      { texto: 'Vera fotografía la puerta de la linterna', ir: 'cap1_puerta_linterna', rol: 'A' },
+      { texto: 'Tomás entra en la caseta del generador', ir: 'cap1_generador', rol: 'B' },
+      { texto: 'Bajar al pueblo antes de que la niebla cierre el sendero', ir: 'cap1_bajada', pasaTurno: true }
+    ]
+  },
+
+  cap1_puerta_linterna: {
+    lugar: 'Puerto Calado · La puerta de la linterna',
+    textoA:
+`La puerta de la linterna está sellada con una cadena nueva sobre una cerradura vieja. Vera la fotografía todo: la cadena, la placa, el picaporte. El flash estalla en la niebla y por un frame, uno solo, el reflejo del cristal enseña algo que no está allí cuando baja el móvil: una figura de espaldas, con chaqueta de farero, mirando el mar desde el balcón de la linterna.
+
+Vera vuelve a disparar el flash. Nada. El cristal está vacío.
+
+En la placa de la puerta, bajo el óxido, se lee a medias: "...ARIO MAR — FARERO EN JEFE". En la esquina inferior, alguien ha grabado con algo punzante, hace poco: 114.
+
+El número coincide con el expediente que falta del archivo. Vera no cree en casualidades: cree en titulares. Y este empieza a oler a portada.`,
+    alEntrar: (s) => {
+      if (s.flags.placa114) return;
+      s.flags.placa114 = true;
+      s.pistas.push('La placa de la linterna: «...ARIO MAR — FARERO EN JEFE», y un 114 grabado reciente con algo punzante. El expediente 114 falta del archivo del ayuntamiento.');
       ajustarNiebla(s, 3);
+      Sonido.stinger();
     },
     opciones: [
-      { texto: 'Mirar la fotografía de 1986', ir: 'cap1_foto', pasaTurno: true },
-      { texto: 'Preguntar por el faro apagado', ir: 'cap1_silvia_faro', pasaTurno: true },
-      { texto: 'Subir a la habitación a descansar', ir: 'cap1_habitacion', pasaTurno: true }
-    ]
-  },
-
-  cap1_foto: {
-    lugar: 'El Ancla · La fotografía de 1986',
-    texto:
-`Ocho personas delante del faro encendido. La cara tachada es la cuarta por la izquierda, y bajo la foto, con tinta fresca, alguien escribió: "El faro cuenta. No lo dejéis."
-
-La fecha en el reverso: 12 de octubre de 1986. La letra es la misma que la del rótulo del Ancla. La tabernera mira hacia otra parte.
-
-—Ese era mi padre —dice al fin—. Aurelio. Último farero.`,
-    alEntrar: (s) => {
-      if (!s.flags.vioFoto) {
-        s.flags.vioFoto = true;
-        s.inventario.push('Fotografía del faro (1986), ocho personas');
-        s.pistas.push('Foto de 1986: ocho personas, una cara tachada. "El faro cuenta. No lo dejéis."');
-      }
-    },
-    opciones: [
-      { texto: 'Preguntar qué pasó en 1986', ir: 'cap1_silvia_86', pasaTurno: true },
-      { texto: 'Pedir la habitación y dormir', ir: 'cap1_habitacion', pasaTurno: true }
-    ]
-  },
-
-  cap1_silvia_faro: {
-    lugar: 'El Ancla · La barra',
-    texto:
-`—Cuarenta años apagado, cariño. Y la niebla cada año más pegada.
-
-Baja la voz hasta el sonido de la nevera:
-
-—Mi madre decía que el faro hablaba. Yo no digo nada de eso. Yo pongo cenas y digo lo que se dice.
-
-Un vaso se mueve solo en el extremo de la barra, un centímetro, sin derramarse. Silvia lo aparta con el trapo, sin mirarlo, como quien aparta a un gato.`,
-    alEntrar: (s) => { s.pistas.push('Silvia repite lo que "se dice": el faro hablaba, y la niebla crece desde el apagón.'); },
-    opciones: [
-      { texto: 'Mirar la fotografía de la pared', ir: 'cap1_foto', pasaTurno: true },
-      { texto: 'Subir a dormir: mañana inventario', ir: 'cap1_habitacion', pasaTurno: true }
-    ]
-  },
-
-  cap1_silvia_86: {
-    lugar: 'El Ancla · La barra',
-    texto:
-`—Doce de octubre del 86. Mi padre subió con la luz encendida y bajó sin la luz y sin él mismo.
-
-Silvia sirve dos cañas que nadie ha pedido.
-
-—Apagaron el faro "por mantenimiento", dijeron. El pueblo hizo fiesta. —Se le moja algo que no son los vasos—. Al año siguiente, la niebla. Y ya no se fue nunca.
-
-El reloj del Ancla marca las 21:55. Detrás del bar, en la repisa, hay siete velas encendidas y un espacio para la octava, vacío.`,
-    alEntrar: (s) => {
-      s.pistas.push('1986: apagaron el faro "por mantenimiento" y el pueblo hizo fiesta; después llegó la niebla.');
-      s.pistas.push('Repisa del Ancla: siete velas encendidas, hueco para la octava.');
-      ajustarNiebla(s, 5);
-    },
-    opciones: [
-      { texto: 'Preguntar por las velas de la repisa', ir: 'cap1_velas', pasaTurno: true },
-      { texto: 'Ir a dormir: el trabajo espera', ir: 'cap1_habitacion', pasaTurno: true }
-    ]
-  },
-
-  cap1_velas: {
-    lugar: 'El Ancla · La repisa',
-    texto:
-`—Por los que se fueron —dice Silvia, apagando la última con los dedos mojados—. Una por nombre. Cuando se enciende la octava, cariño, no estéis aquí.
-
-Y añade, ya dándose la vuelta:
-
-—Mi padre decía que el faro cuenta un nombre cada noche que arde. Siete contó. El octavo lo esperaba.
-
-El aire del Ancla se enfría de golpe, y por el rincón, tan bajo que podría ser la nevera, algo dice una palabra que no llega a ser palabra.`,
-    alEntrar: (s) => {
-      s.pistas.push('Silvia: "El faro cuenta un nombre por cada noche encendida". La octava vela se enciende "cuando toca".');
-      ajustarNiebla(s, 4);
-    },
-    opciones: [
-      { texto: 'Subir a la habitación', ir: 'cap1_habitacion', pasaTurno: true },
-      { texto: 'Salir al muelle a respirar', ir: 'cap1_muelle', pasaTurno: true }
-    ]
-  },
-
-  cap1_muelle: {
-    lugar: 'Muelle · Cabos y redes',
-    texto:
-`Los cabos del muelle están secos: en un puerto de niebla, secos es una palabra rara. Entre ellos, uno solo tiene nudos: siete, alineados, tensos, con un espacio vacío donde iría el octavo.
-
-El agua, bajo la lancha, está perfectamente quieta. Tan quieta que el reflejo del faro apagado se ve ENCENDIDO.
-
-El mecánico reconoce el trabajo: los nudos no son de marino. Son de alguien que cuenta atando.`,
-    alEntrar: (s) => {
-      if (!s.flags.vioCabos) {
-        s.flags.vioCabos = true;
-        s.inventario.push('Cabo con siete nudos');
-        s.pistas.push('Cabo con siete nudos: quien lo anudaba contaba. El reflejo del faro apagado aparece encendido en el agua.');
-      }
-    },
-    opciones: [
-      { texto: 'Tocar el reflejo encendido del agua', ir: 'cap1_reflejo', pasaTurno: true },
-      { texto: 'Volver bajo la farola con Ordóñez', ir: 'cap1_alcalde', pasaTurno: true },
-      { texto: 'Entrar en El Ancla', ir: 'cap1_taberna', pasaTurno: true }
+      { texto: 'Forzar la vista por el cristal emplomado', ir: 'cap1_reflejo', rol: 'A' },
+      { texto: 'Bajar al pueblo, esto va a ser una portada', ir: 'cap1_bajada', pasaTurno: true }
     ]
   },
 
   cap1_reflejo: {
-    lugar: 'Muelle · El reflejo del faro',
-    texto:
-`La periodista se inclina sobre el borde. En el reflejo, el faro arde, y DEL REFLEJO sube una escalera que en el muelle no existe, peldaño a peldaño, hasta una puerta de hierro.
+    lugar: 'Puerto Calado · La puerta de la linterna · El cristal',
+    textoA:
+`Vera pega la cara al cristal emplomado. Dentro, la escalera de caracol sube en espiral hacia la linterna y el polvo de cuarenta años cuelga quieto, como si el aire tuviera miedo.
 
-El mecánico toca el agua con dos dedos: está tibia. El mar de octubre debería morder.
+Entonces lo ve: arriba, en la puerta de la linterna, una silueta de espaldas. Chaqueta de farero, gorra, la cabeza apenas girada, como si estuviera a punto de volverse y enseñar la cara.
 
-Al levantar la vista, en el muelle real no hay escalera. Pero en el agua, el peldaño más bajo espera a pie de borde, como una invitación.`,
+Vera respira y el reflejo respira con ella, un segundo desfasado. El cristal se empaña por dentro, no por fuera.
+
+El móvil se le apaga solo. La batería, que estaba al 62%, cae al 12% en un suspiro, como si algo arriba la estuviera usando para otra cosa.
+
+Vera baja del escabel de piedra con las piernas entumecidas y una sola idea profesional y cínica y aterradora a la vez: la figura tenía la mano izquierda llena de anillos de latón, exactamente como el farero de la foto de archivo que vio en la hemeroteca: Olegario Mar.
+
+Nunca revela toda la verdad hasta que los jugadores la descubren por sus propios actos. Y esta noche, el faro acaba de dar la primera página.`,
     alEntrar: (s) => {
-      s.pistas.push('El agua está tibia y en el reflejo hay una escalera hacia una puerta de hierro que no existe en el muelle.');
-      temblor();
-      ajustarNiebla(s, 6);
+      if (s.flags.reflejo) return;
+      s.flags.reflejo = true;
+      s.flags.habloOlegario = true;   // desbloquea el contacto ??? en el teléfono
+      s.pistas.push('Una figura de espaldas con chaqueta de farero y anillos de latón mira el mar desde la linterna: en la hemeroteca, Vera vio la misma mano en la foto de Olegario Mar.');
+      eventoTelefono(s, 'olegario', 'el', 'He visto tu nombre escrito en la placa, Vera Solís. La niebla me lo dicta. La lámpara lleva cuarenta años rota. El mecánico sabe arreglarla. Tú sabes por qué hay que arreglarla. Preguntad.', true);
+      ajustarNiebla(s, 4);
+      Sonido.stinger(); temblor();
     },
     opciones: [
-      { texto: 'Meter la mano en el reflejo', ir: 'cap1_reflejo_mano', pasaTurno: true },
-      { texto: 'Retroceder y no mirar más', ir: 'cap1_muelle', pasaTurno: true }
-    ]
-  },
-
-  cap1_reflejo_mano: {
-    lugar: 'Muelle · La mano en el agua',
-    texto:
-`La mano entra en el reflejo y encuentra un peldaño FRÍO Y SÓLIDO. Los nudillos no se mojan.
-
-Del otro lado del agua, algo toma la mano con firmeza de trabajo —como un apreton que dice "yo también"— y la suelta enseguida, empujándola de vuelta al mundo con suavidad de relojero.
-
-En la palma queda una ficha de latón, del tamaño de una moneda grande, con un número grabado: VII.`,
-    alEntrar: (s) => {
-      if (!s.flags.fichaVII) {
-        s.flags.fichaVII = true;
-        s.inventario.push('Ficha de latón VII');
-        s.pistas.push('Del reflejo salió una ficha de latón marcada VII. Alguien del otro lado tiene manos.');
-      }
-      eventoTelefono(s, 'vigia', 'el', 'La primera está en vuestra mano. Quedan siete.', true);
-      ajustarNiebla(s, 5);
-    },
-    opciones: [
-      { texto: 'Guardar la ficha y subir al faro', ir: 'cap1_faro', pasaTurno: true },
-      { texto: 'Volver a El Ancla a pensar', ir: 'cap1_taberna', pasaTurno: true }
-    ]
-  },
-
-  cap1_habitacion: {
-    lugar: 'El Ancla · Habitación con vista al faro',
-    texto:
-`La habitación tiene dos camas y una ventana al faro. La periodista duerme mal: en el sueño, una escalera azul sube y una voz cuenta —uno, dos— con paciencia de mecánico.
-
-A las 21:40 exactas el despertador no suena, pero los dos despiertan a la vez, con la piel de gallina, sin haberse visto.
-
-Abajo, Silvia ya ha subido el desayuno sin que nadie pidiera nada: café, pan, y una nota: "El faro, antes de que os lo cuenten."`,
-    alEntrar: (s) => {
-      ajustarNiebla(s, 8);
-      avanzarHora(s); avanzarHora(s);
-    },
-    opciones: [
-      { texto: 'Subir la colina con la llave', ir: 'cap1_faro', pasaTurno: true },
-      { texto: 'Preguntar a Silvia por la nota', ir: 'cap1_silvia_faro', pasaTurno: true }
-    ]
-  },
-
-  cap1_faro: {
-    lugar: 'Colina · Puerta de hierro',
-    texto:
-`La colina se sube en veinte minutos o en una historia, según quién cuente. La puerta de hierro del faro no está oxidada: alguien la engrasa. La llave de latón entra como si el faro la estuviera esperando, lo cual, en un inventario, no debería pasar.
-
-Dentro: la sala del mecanismo, la lona sobre la mesa, y el silencio de una instalación a la que le han cortado la palabra.
-
-El hueco bajo la escalera de servicio, sin embargo, huele a sal: a mar de verdad, a mar MOJADO, en lo alto de una colina.`,
-    alEntrar: (s) => {
-      if (!s.flags.faroAbierto) {
-        s.flags.faroAbierto = true;
-        s.pistas.push('La puerta del faro está engrasada: alguien la usa. Bajo la escalera huele a mar en lo alto de la colina.');
-      }
-    },
-    opciones: [
-      { texto: 'Levantar la lona de la mesa', ir: 'cap1_cuaderno', pasaTurno: true },
-      { texto: 'Seguir el olor a sal del hueco', ir: 'cap1_hueco', pasaTurno: true },
-      { texto: 'Bajar al cobertizo del generador', ir: 'cap1_generador', pasaTurno: true }
-    ]
-  },
-
-  cap1_cuaderno: {
-    lugar: 'Faro · La mesa del cuaderno',
-    texto:
-`Bajo la lona: un cuaderno de bitácora abierto. La letra es de farero viejo, de los que escriben como si el mar fuera a leer.
-
-«Noche 2.533. El haz cuenta. Hoy ha dicho ANA.»
-«Noche 2.534. Hoy ha dicho LUIS.»
-«No lo encendáis a la vez que la luz del pueblo. Se arma con los nombres.»
-
-En la última página con texto, la letra se desordena: «La octava noche es la mía. Aurelio.»
-
-La periodista fotografía cada página: siete nombres tachados, y el octavo escrito con letra de otro.`,
-    alEntrar: (s) => {
-      if (!s.flags.leyoCuaderno) {
-        s.flags.leyoCuaderno = true;
-        s.pistas.push('Cuaderno de Aurelio: el haz "dice" un nombre por noche. Siete tachados. La octava noche firma Aurelio.');
-      }
-    },
-    opciones: [
-      { texto: 'Examinar el mecanismo bajo la lona grande', ir: 'cap1_mecanismo', pasaTurno: true },
-      { texto: 'Seguir el olor a sal del hueco', ir: 'cap1_hueco', pasaTurno: true }
-    ]
-  },
-
-  cap1_mecanismo: {
-    lugar: 'Faro · Bajo la lona grande',
-    texto:
-`El mecanismo está impecable: engrasado, con cableado nuevo, listo para girar. En el bastidor, siete fechas grabadas a buril —todas de octubre— y la octava es HOY.
-
-Al lado, un contador de vueltas: 2.533, 2.534… El marcador avanza solo un número, muy despacio, aunque el faro está apagado.
-
-Algo en este faro sigue trabajando aunque no arda: contar es su oficio; la luz es solo su herramienta de hablar.`,
-    alEntrar: (s) => {
-      s.pistas.push('El mecanismo está impecable y con cableado nuevo: alguien lo mantiene. La octava fecha del bastidor es hoy.');
-    },
-    opciones: [
-      { texto: 'Ir al hueco que huele a sal', ir: 'cap1_hueco', pasaTurno: true },
-      { texto: 'Bajar al generador', ir: 'cap1_generador', pasaTurno: true }
+      { texto: 'Bajar al pueblo: el reflejo no da para más', ir: 'cap1_bajada', pasaTurno: true }
     ]
   },
 
   cap1_generador: {
-    lugar: 'Cobertizo del generador',
-    texto:
-`El generador es un viejo diésel que se ha pagado solo. Arranca a la primera, con un orgullo ofendido de tractor.
+    lugar: 'Puerto Calado · Caseta del generador',
+    textoB:
+`La caseta del generador es un taller enterrado en la ladera del acantilado. Tomás baja los escalones y el zumbido se vuelve palabra: un generador diésel de los años setenta, con la carrocería restaurada y el cárter caliente. Alguien lo ha mantenido vivo durante cuarenta años. Con qué combustible, es la primera pregunta. Para qué, la segunda.
 
-El mecánico sigue el cable nuevo: baja de la colina hacia el mar, enterrado con esmero de obra pública. Y hay algo más: un interruptor general FUERA del cuadro, soldado a mano, que corta la luz del faro cada vez que va a encender. Alguien con acceso al cobertizo no quiere que el faro hable.`,
+El primer enigma técnico es la documentación: colgado de una biela, un manual de mantenimiento con anotaciones de puño y letra en dos colores. La letra apretada de maquinista, la de las bitácoras. Las notas describen cada pieza del faro con una fecha y una palabra: "cuenta". "El ventilador cuenta 4. La lente cuenta 19. La lámpara cuenta 0 desde que la rompieron. Que sea 0 es lo que nos salva. Que sea 0 es lo que nos mata."
+
+Para Tomás eso no es poesía. Eso es un contador. Un contador es una máquina que da vueltas y va nombrando cosas. Este manual describe una máquina cuya función es contar... ¿qué? La lámpara "cuenta 0". Si la lámpara se arreglara, el contador seguiría la cuenta por donde se quedó.
+
+Y una cosa más: en la última página del manual, con la misma letra, hay una lista de diecinueve nombres, subrayados, y debajo: "Todos ellos. Todas sus familias. La nómina que nunca llegó."
+
+Tomás hace fotos de todo con el móvil. La batería le baja un 10% en cada disparo, como si la caseta se la bebiera.`,
     alEntrar: (s) => {
-      if (!s.flags.vioInterruptor) {
-        s.flags.vioInterruptor = true;
-        s.pistas.push('Interruptor SOLDADO A MANO corta la luz del faro: alguien con llave no quiere que encienda.');
+      if (s.flags.manual) return;
+      s.flags.manual = true;
+      s.inventario.push('Fotos del manual del generador (letra de farero: la lente cuenta 19, la lámpara cuenta 0)');
+      s.pistas.push('El manual del generador (letra de Olegario Mar) describe el faro como un contador: "La lente cuenta 19. La lámpara cuenta 0 desde que la rompieron." Y una lista de 19 nombres subrayados.');
+      ajustarNiebla(s, 3);
+    },
+    opciones: [
+      { texto: 'Arrancar el generador a medias (prueba)', ir: 'cap1_generador_prueba', rol: 'B' },
+      { texto: 'Salir sin tocar nada: esto es más grande que una prima', ir: 'cap1_bajada' }
+    ]
+  },
+
+  cap1_generador_prueba: {
+    lugar: 'Puerto Calado · Caseta del generador · La prueba',
+    textoB:
+`Tomás es mecánico: no puede irse de un taller sin saber si la máquina arranca. Ceba la bomba, media vuelta de manivela, y el generador tose dos veces y se queda girando en un ralentí hondo que hace vibrar el suelo de toda la colina.
+
+Arriba, en la torre, algo que estaba muerto se mueve: el mecanismo de la lente gira un tercio de vuelta y se detiene, con un golpe de latón que se oye desde el pueblo. Y la niebla...
+
+La niebla retrocede un palmo de todo el sendero. Un palmo exacto. Como si la luz que aún no existe ya la incomodara.
+
+Después, el generador se para solo. En el silencio que deja, Tomás oye perfectamente, desde la torre: una campanilla de las de barco, tres golpes. Como quién dice: "recibido".
+
+El manual de la biela decía que la lámpara cuenta 0 y que "que sea 0 es lo que nos salva". Tomás acaba de hacer que el edificio entero practicara contar. Y a la niebla no le ha gustado nada.`,
+    alEntrar: (s) => {
+      if (s.flags.pruebaGenerador) return;
+      s.flags.pruebaGenerador = true;
+      s.pistas.push('Al arrancar el generador, la lente giró un tercio y la niebla retrocedió un palmo. El faro entero es un contador adormecido; arrancarlo despierta la cuenta.');
+      ajustarNiebla(s, 7);   // decisión ruidosa: la niebla sube con fuerza
+      Sonido.campana(); temblor();
+      eventoTelefono(s, 'bastida', 'el', 'SEÑOR HERRERA. Le he oído desde el despacho. El horario de trabajo es de día. De DÍA. No toque nada más hasta la firma de la inspección.', true);
+    },
+    opciones: [
+      { texto: 'Bajar al pueblo con las fotos', ir: 'cap1_bajada', pasaTurno: true }
+    ]
+  },
+
+  cap1_bajada: {
+    lugar: 'Puerto Calado · Bajada del acantilado · 21:30',
+    texto:
+`La bajada se hace en silencio y con la niebla cerrando el sendero por detrás como una puerta que se cierra sola.
+
+A mitad de camino hay un banco de piedra mirando al mar. En el respaldo, alguien ha dejado esta mañana —la tinta aún huele— un recorte de periódico clavado con una escarpia. Es la esquela de un ahogado: "Desaparecido en la mar, damos gracias por su vida". El nombre es uno de los diecinueve de la lista que Tomás fotografió hace un rato.
+
+Vera llega al banco primero y se lleva el recorte, limpio, sin despertar a Tomás que viene detrás. Los rivales no comparten munición.
+
+Bajo, el pueblo entero está a oscuras menos una ventana: la consulta de la doctora Iriarte, en la calle del Muelle, iluminada como un acuario a las nueve y media de la noche.
+
+La doctora ha terminado la autopsia número 29. Y esta noche, por primera vez en su carrera, no sabe qué escribir en la causa.`,
+    alEntrar: (s) => {
+      if (s.flags.bajada) return;
+      s.flags.bajada = true;
+      if (!s.flags.recorteRobado) {
+        s.flags.recorteRobado = true;
+        s.inventario.push('Recorte de esquela (uno de los 19 nombres de la lista del farero)');
+        s.pistas.push('Vera se llevó del banco de piedra la esquela de uno de los 19 ahogados. Tomás no lo sabe.');
       }
+      eventoTelefono(s, 'iriarte', 'el', 'Doctora Iriarte. Necesito hablar con quien haya subido hoy al faro. Ahora, si pueden. Traigan la espalda descubierta.', true);
+      ajustarNiebla(s, 2);
     },
     opciones: [
-      { texto: 'Quitar el interruptor soldado', ir: 'cap1_interruptor', pasaTurno: true },
-      { texto: 'Seguir el cable hasta el mar', ir: 'cap1_cable', pasaTurno: true },
-      { texto: 'Volver a la sala del mecanismo', ir: 'cap1_faro', pasaTurno: true }
+      { texto: 'Ir a la consulta de la doctora Iriarte', ir: 'cap1_iriartr', pasaTurno: true },
+      { texto: 'Volver al hostal y repasar las pistas', ir: 'cap1_hostal', pasaTurno: true }
     ]
   },
 
-  cap1_interruptor: {
-    lugar: 'Cobertizo · El interruptor soldado',
+  cap1_iriartr: {
+    lugar: 'Puerto Calado · Consulta de la Dra. Iriarte · 22:00',
     texto:
-`El mecánico lo desmonta con dos gestos: la soldadura es reciente, de este mismo octubre.
+`La consulta de la doctora Carmen Iriarte es un bajo de la calle del Muelle con olor a alcohol isopropílico y a café de tres horas. La doctora, 55 años, bata limpia y ojos de no dormir, cierra la puerta con llave. Por dentro.
 
-Al soltarlo, el cuadro entero suspira —un clac que no es eléctrico— y el contador de vueltas, arriba, se oye avanzar UN número, como un reloj que recupera la hora.
+—Ustedes han subido al faro —no es una pregunta—. El alcalde me ha llamado para gritarme que no les dejara entrar. Así que vamos a hacerlo bien: siéntense y escúchenme, porque esto se lo he contado solo a un juez, y el juez ordenó archivarlo.
 
-Desde el mar, ahora claramente, llega un latido lento: TUM. TUM. No son las olas. Las olas no tienen compás.`,
+Enciende una negatoscopio. La radiografía de una espalda.
+
+—Autopsia 29. Sin causa. Corazón sano, pulmones limpios, sangre normal. Y esto.
+
+En la placa, entre las costillas y la piel, se ve perfectamente: una caracola. Grabada en el interior de la dermis, como una cicatriz interna que no debería existir, deteriorada, con grietas que corren como líneas de fractura.
+
+—Los veintinueve la tenían. Todos los que investigaron el faro. Crece cada noche que la persona sigue investigando, y en los informes antiguos hay una frase que se repite: "el sujeto refirió que la marca le picaba después de oír las voces". Cuando la caracola se deteriora del todo... la persona muere dormida. Sin causa. Como los otros.
+
+Apaga el negatoscopio y se gira hacia los dos.
+
+—Ahora dense la vuelta, por favor. Déjenme verles la espalda.`,
     alEntrar: (s) => {
-      if (!s.flags.quitoInterruptor) {
-        s.flags.quitoInterruptor = true;
-        s.pistas.push('Sin el interruptor, el mar lleva un compás: un latido lento que no son olas.');
-      }
-      ajustarNiebla(s, -4);
+      if (s.flags.iriartr1) return;
+      s.flags.iriartr1 = true;
+      s.pistas.push('La doctora Iriarte muestra la radiografía del autopsiado 29: una caracola grabada en la dermis, que crece cada noche de investigación y mata —sin causa— cuando se deteriora del todo.');
+      s.flags.finActo1 = true;
+      ajustarNiebla(s, 5);   // enterarse del secreto central alimenta la niebla
+      Sonido.stinger();
     },
     opciones: [
-      { texto: 'Seguir el cable hasta el mar', ir: 'cap1_cable', pasaTurno: true },
-      { texto: 'Subir a encender el mecanismo', ir: 'cap1_mecanismo', pasaTurno: true }
+      { texto: 'Mostrar la espalda (Vera)', ir: 'cap1_espalda_vera', rol: 'A' },
+      { texto: 'Mostrar la espalda (Tomás)', ir: 'cap1_espalda_tomas', rol: 'B' },
+      { texto: 'Negarse y marcharse', ir: 'cap1_hostal', efecto: (s) => { s.flags.espaldaOculta = true; ajustarNiebla(s, 3); } }
     ]
   },
 
-  cap1_cable: {
-    lugar: 'Colina · El cable y la rompiente',
-    texto:
-`El cable baja la colina, entra en la rompiente y no sale. El mecánico calcula la longitud: sobra para el faro. Sobran treinta metros de cable, ¿hacia dónde?
+  cap1_espalda_vera: {
+    lugar: 'Puerto Calado · Consulta · La espalda de Vera',
+    textoA:
+`Vera se quita el abrigo con una sonrisa profesional: "Si esto sale en el artículo, doctora, su nombre irá en letras de cuerpo doce".
 
-La periodista encuentra el prisionero: una boya anclada que no marca canal, sino un punto fijo a doscientos metros de la costa. Debajo, la cuerda de amarre tiene —los dos lo cuentan a la vez— siete nudos.
+La doctora le mira la espalda y la sonrisa se le cae a Vera sola, porque la doctora palidece.
 
-La niebla, sobre la boya, hace un sitio claro, redondo, como una ventana mantenida abierta a mano.`,
+—Aquí no hay nada —dice—. Todavía.
+
+Y el "todavía" lo dice mirando la linterna de la consulta más que a Vera: un punto rojo impreciso, como un moretón viejo que aún no ha decidido ser moretón.
+
+—Es la fase uno. En los 29 casos empezó así. Ustedes han subido al faro esta misma tarde. Reciben ustedes doscientos euros por inspectores... —se corrige—. Recuerden esta fecha, porque dentro de un año, si siguen vivos, me la pedirán.
+
+Vera se repone el abrigo. Por primera vez, el misterio le parece un precio en vez de un ascenso. Pero un ascenso con caracola incluida sigue siendo un ascenso. Y Vera Solís no se rinde.`,
     alEntrar: (s) => {
-      s.pistas.push('El cable llega a una boya a 200 m. La cuerda de la boya tiene siete nudos y la niebla deja un claro sobre ella.');
-      ajustarNiebla(s, 5);
+      if (s.flags.marcaVera) return;
+      s.flags.marcaVera = true;
+      s.pistas.push('La espalda de Vera: fase uno de la marca. Ha empezado. Crecerá cada noche de investigación.');
     },
     opciones: [
-      { texto: 'Volver al faro a preparar la luz', ir: 'cap1_faro', pasaTurno: true },
-      { texto: 'Bajar al pueblo a preguntar por la boya', ir: 'cap1_taberna', pasaTurno: true }
+      { texto: 'Que mire también a Tomás', ir: 'cap1_espalda_tomas', pasaTurno: true },
+      { texto: 'Salir: hace falta aire (el que sea)', ir: 'cap1_hostal', pasaTurno: true }
     ]
   },
 
-  cap1_hueco: {
-    lugar: 'Faro · El hueco que huele a sal',
-    texto:
-`Detrás de la escalera de servicio, una puerta pequeña, con la pintura descascarada de humedad vieja. No está en el plano del inventario. No está en ningún plano.
+  cap1_espalda_tomas: {
+    lugar: 'Puerto Calado · Consulta · La espalda de Tomás',
+    textoB:
+`Tomás se baja el forro polar a medias, incómodo, con la desconfianza de quien solo se desnuda delante de médicos y de la vida.
 
-PUZZLE-1 (futuro): la puerta pequeña no cede a la llave, cede a un mecanismo de contrapesos que aún no está construido. Dejad marcado el hueco en la historia; el juego del cable y las fichas terminará de abrirlo.
+La doctora le da la vuelta con la linterna.
 
-Ahora mismo, del interior llega —cada vez más claro— el sonido de un pueblo: campana lejana, gaviotas, una radio antigua con una canción de 1986.`,
+—Usted tiene suerte y mala suerte a la vez —dice—. Su marca es de las antiguas.
+
+—¿Antiguas?
+
+—Hay tres casos viejos, de los años ochenta, que no cuadran con los otros 26. No investigaban nada: eran marineros. La suya tiene la caracola ya formada, no un punto. Lleva ahí un tiempo que no me explico, porque usted no ha estado aquí antes... ¿o sí?
+
+Tomás piensa en el tirón del omóplato en el ayuntamiento, esa tarde. En la foto de su padre, que era de aquí y se fue hace 40 años sin decir por qué. En que su madre nunca quiso volver a Puerto Calado ni de visita.
+
+—Mi padre era de aquí —dice, y la consulta se queda en silencio—. Se llamaba Herrera. Trabajó en el mar.
+
+La doctora anota algo.
+
+—Las marcas antiguas están en las familias de los del barco, señor Herrera. Que Dios le ayude, porque a su hijo también le toca el Gen mediterráneo de la desgracia esta.
+
+Tomás no le dice que Miguel, desde hace dos meses, se despierta todas las noches hablando de una niebla que lo abraza.`,
     alEntrar: (s) => {
-      if (!s.flags.oyoSanTelmo) {
-        s.flags.oyoSanTelmo = true;
-        s.pistas.push('Puerta pequeña tras la escalera: dentro suena un pueblo entero (campana, radio, gaviotas). No está en los planos.');
-      }
-      ajustarNiebla(s, 6);
+      if (s.flags.marcaTomas) return;
+      s.flags.marcaTomas = true;
+      s.flags.familiaBarco = true;
+      s.pistas.push('La marca de Tomás es ANTIGUA: las tres de los años 80 eran de marineros y familias del barco hundido. El padre de Tomás era de Puerto Calado y se fue hace 40 años. La maldición también respira a Miguel.');
+      eventoTelefono(s, 'miguel', 'el', 'Papá. He soñado con la niebla otra vez. Me abrazaba como tú. ¿Cuándo vienes?', true);
+      ajustarNiebla(s, 2);
     },
     opciones: [
-      { texto: 'Apoyar el oído: qué suena dentro', ir: 'cap1_puerta_peq', pasaTurno: true },
-      { texto: 'Volver a la sala del mecanismo', ir: 'cap1_faro', pasaTurno: true }
+      { texto: 'Salir: hace falta aire (el que sea)', ir: 'cap1_hostal', pasaTurno: true }
     ]
   },
 
-  cap1_puerta_peq: {
-    lugar: 'Faro · La puerta pequeña',
+  cap1_hostal: {
+    lugar: 'Puerto Calado · Hostal La Boya · Habitación 3 · 23:15',
     texto:
-`La periodista apoya la oreja: el cuero de la puerta está tibio, como la mejilla de alguien dormido.
+`El hostal La Boya tiene dos habitaciones libres y un dueño que no mira a los clientes a la cara. Vera toma la 3, Tomás la 4. Entre las dos hay una pared tan fina que cada uno oye al otro dar vueltas en la cama.
 
-—Está VIVO el otro lado —dice el mecánico, con las manos en el marco—. No un perro vivo. Un PUEBLO vivo.
+Ninguno duerme bien. Vera repasa el medio papel de calco bajo la luz del flexo: media firma, "...ida". Los papeles robados se leen dos veces. Tomás repasa las fotos del manual del generador: la letra del farero, los diecinueve nombres, la palabra "cuenta" veintitantas veces.
 
-La puerta tiene un hueco del tamaño justo de una ficha de latón. El hueco está numerado: V, VI, VII, VIII. La ficha VII, la del muelle, encaja en el tercero con un clac antiguo.
+A las 23:40, los dos móviles vibran a la vez, en las dos habitaciones, con un mensaje del mismo número desconocido:
 
-Faltan tres fichas.`,
+"PUERTO CALADO 114. LA CARACOLA NO LLEVA NÓMINAS. LLEVA MUERTOS."
+
+En el pasillo, los dos abren las puertas al mismo tiempo y se ven en camiseta, cada uno con su móvil en la mano, cada uno con la misma cara de miedo.
+
+Es la primera vez que los dos comparten la misma información a la vez. Y ninguno de los dos dice ni una palabra de la que ya tiene.
+
+La rivalidad es una regla. La niebla, que ha entrado por las ventanas del pasillo como si buscara algo, sube.`,
     alEntrar: (s) => {
-      if (!s.flags.huecoFichas) {
-        s.flags.huecoFichas = true;
-        s.pistas.push('La puerta pequeña abre con fichas de latón: hueco V, VI, VII, VIII. Ya tenemos la VII.');
-      }
-    },
-    opciones: [
-      { texto: 'Buscar las fichas en el pueblo', ir: 'cap2_inicio', pasaTurno: true },
-      { texto: 'Apuntar el hallazgo y dormir', ir: 'cap1_habitacion', pasaTurno: true }
-    ]
-  },
-
-  /* ═══════════════ CAPÍTULO 2 · LAS FICHAS ═══════════════ */
-
-  cap2_inicio: {
-    lugar: 'Puerto Niebla · El pueblo a medianoche',
-    texto:
-`El pueblo, a medianoche, es un decorado apagado: la panadería con las luces puestas y nadie dentro, el ayuntamiento con una ventana encendida en el primero.
-
-En la plaza, la campana del reloj NO SUENA a las doce: alguien le quitó el badajo y la dejó muda, para que el pueblo no cuente las horas junto al mar.
-
-Las fichas de latón V, VI y VIII están en alguna parte de Puerto Niebla. Ordóñez lo sabe: lo lleva escrito en la cara.`,
-    alEntrar: (s) => {
-      if (!s.flags.n2Pueblo) {
-        s.flags.n2Pueblo = true;
-        eventoTelefono(s, 'tomas', 'el', 'Ladrido. Ladrido. Ladrido. ...Perdón. ¿Buscáis las ruedas de la puerta? Una duerme en mi boca.', true);
-      }
-      ajustarNiebla(s, 5);
-    },
-    opciones: [
-      { texto: 'Entrar en el ayuntamiento encendido', ir: 'cap2_ayto', pasaTurno: true },
-      { texto: 'Buscar a Tomás, el que ladra', ir: 'cap2_tomas', pasaTurno: true },
-      { texto: 'Tocar la campana muda de la plaza', ir: 'cap2_campana', pasaTurno: true },
-      { texto: 'Volver a El Ancla', ir: 'cap1_taberna', pasaTurno: true }
-    ]
-  },
-
-  cap2_ayto: {
-    lugar: 'Ayuntamiento · Despacho del alcalde',
-    texto:
-`El despacho de Ordóñez: archivos ordenados con miedo, cajas del 86 selladas con cinta de embalar de una marca que no existía en el 86.
-
-Sobre la mesa, un juego de COPAS: fichas de latón repetidas, de fichas de latón, numeradas en griego antiguo, con notas de su puño y letra. Ordóñez estudia el mismo enigma, y del lado MALO: quiere la puerta cerrada para siempre.
-
-En el cajón, con grillete burocrático, la ficha V.`,
-    alEntrar: (s) => {
-      if (!s.flags.fichaV) {
-        s.flags.fichaV = true;
-        s.inventario.push('Ficha de latón V');
-        s.pistas.push('Ordóñez tiene copias del juego de fichas: sabe lo que abre la puerta y lo quiere CERRADO.');
-      }
-    },
-    opciones: [
-      { texto: 'Robar la ficha V del cajón', ir: 'cap2_robo', pasaTurno: true },
-      { texto: 'Pedir la ficha V por las buenas', ir: 'cap2_pedir', pasaTurno: true },
-      { texto: 'Buscar en las cajas del 86', ir: 'cap2_cajas', pasaTurno: true }
-    ]
-  },
-
-  cap2_robo: {
-    lugar: 'Ayuntamiento · El cajón',
-    texto:
-`La periodista saca la ficha con dos dedos: es más ligera que la VII, como si algo la hubiera gastado por dentro.
-
-Al cerrar el cajón, en el fondo, bajo el cuero del escritorio, aparece una marca de humedad: un círculo con siete muescas, la séptima con una punta hacia abajo, como una flecha al mar.
-
-Del pasillo llega un tacón. Ordóñez no duerme: vigila su propio despacho.`,
-    alEntrar: (s) => { s.pistas.push('Bajo el cuero del escritorio: círculo de siete muescas, la séptima apunta al mar.'); },
-    opciones: [
-      { texto: 'Esconderse y ver a Ordóñez de noche', ir: 'cap2_ordenze_noche', pasaTurno: true },
-      { texto: 'Salir sin ruido con la ficha', ir: 'cap2_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap2_ordenze_noche: {
-    lugar: 'Ayuntamiento · Ordóñez de noche',
-    texto:
-`Ordóñez entra, enciende la lámpara y habla con el despacho vacío —con la costumbre de los que hablan con un pueblo que no contesta:
-
-—No la abran, ¿me oyen? No la abran. Yo quité el badajo para que no cuente, y ustedes traen linternas.
-
-Se guarda la copia de la ficha VIII en el bolsillo del pecho. La periodista lo ve: la ficha VIII del alcalde es una copia, pero está HECHA DE MADERA DEL FARO. La única de verdad está en otra parte.`,
-    alEntrar: (s) => {
-      s.pistas.push('La ficha VIII de Ordóñez es de MADERA DEL FARO: una copia. La verdadera está en otra parte.');
-      eventoTelefono(s, 'vigia', 'el', 'El alcalde guarda una madera. Yo guardo un nombre. No es lo mismo.', true);
-    },
-    opciones: [
-      { texto: 'Salir sin ser vistos', ir: 'cap2_inicio', pasaTurno: true },
-      { texto: 'Seguir a Ordóñez', ir: 'cap2_ordenze_noche', pasaTurno: true }
-    ]
-  },
-
-  cap2_pedir: {
-    lugar: 'Ayuntamiento · Pedir la ficha',
-    texto:
-`—¿La quinta ficha? —Ordóñez sonríe con la boca de quien ha hablado con abogados—. Esa ficha es material inventariable del ayuntamiento.
-
-Os la da si hacéis una cosa: no abrir la puerta pequeña bajo ningún concepto, y firmarlo.
-
-—El pueblo no quiere que se abra —dice—. Yo represento al pueblo.
-
-—El pueblo —responde la periodista— lleva cuarenta años sin dormir.`,
-    alEntrar: (s) => { s.pistas.push('Ordóñez da la ficha V a cambio de una firma de "no abrir la puerta".'); },
-    opciones: [
-      { texto: 'Firmar y llevarse la ficha V', ir: 'cap2_firmar', efecto: (s) => { s.flags.firmoNoAbrir = true; s.inventario.push('Ficha de latón V'); s.pistas.push('Firmasteis no abrir la puerta pequeña. El papel no os ata... ¿o sí?'); }, pasaTurno: true },
-      { texto: 'No firmar: robarla sería más honesto', ir: 'cap2_robo', pasaTurno: true }
-    ]
-  },
-
-  cap2_firmar: {
-    lugar: 'Ayuntamiento · La firma',
-    texto:
-`El acta huele a papel de archivo: "Los abajo firmantes se comprometen a no acceder al recinto anejo al faro conocido como PUERTA PEQUEÑA."
-
-La periodista firma con su letra de titulares. El mecánico firma con su letra de bitácora. Ordóñez guarda el acta como quien guarda un clavo para un ataúd.
-
-—Agradecidos —dice—. Ahora la niebla de esta noche no es asunto mío.
-
-A las 21:40, en la piel de los dos, la misma electricidad.`,
-    alEntrar: (s) => { ajustarNiebla(s, 3); },
-    opciones: [
-      { texto: 'Buscar a Tomás', ir: 'cap2_tomas', pasaTurno: true },
-      { texto: 'Tocar la campana muda', ir: 'cap2_campana', pasaTurno: true }
-    ]
-  },
-
-  cap2_cajas: {
-    lugar: 'Ayuntamiento · Las cajas del 86',
-    texto:
-`Las cajas del 86: facturas de electricidad del faro que el ayuntamiento NO pagó —las pagó "un donante"—. Un recibo a nombre de SAN TELMO, COMUNIDAD DE REGANTES.
-
-San Telmo: el nombre que en Puerto Niebla no se dice. El pueblo anegado bajo la bahía, el que el mar se quedó cuando la niebla empezó.
-
-En la caja de abajo, envuelta en papel de periódico de octubre del 86, aparece una caja: dentro, la ficha VI.`,
-    alEntrar: (s) => {
-      if (!s.flags.fichaVI) {
-        s.flags.fichaVI = true;
-        if (!s.inventario.includes('Ficha de latón VI')) s.inventario.push('Ficha de latón VI');
-        s.pistas.push('La luz del faro del 86 la pagó "SAN TELMO, COMUNIDAD DE REGANTES": el pueblo anegado pagaba para mantener el faro de arriba.');
-      }
-    },
-    opciones: [
-      { texto: 'Llevarse la ficha VI', ir: 'cap2_inicio', pasaTurno: true },
-      { texto: 'Preguntar a Ordóñez por San Telmo', ir: 'cap2_ordenze_telmo', pasaTurno: true }
-    ]
-  },
-
-  cap2_ordenze_telmo: {
-    lugar: 'Ayuntamiento · La palabra que no se dice',
-    texto:
-`—San Telmo no existe. No hay mapa que lo nombre.
-
-Ordóñez cierra la caja del 86 con las dos manos, como se cierra un cofre con un muerto dentro.
-
-—Si dicen ese nombre en voz alta en la costa —dice, y aquí le tiembla algo que no es la voz—, lo dicen ABAJO también. Y abajo contestan.
-
-La periodista anota: "El alcalde teme que hablar del pueblo hundido sea literalmente hacerse oír por él."`,
-    alEntrar: (s) => { s.pistas.push('El alcalde teme que decir "San Telmo" en voz alta en la costa lo haga audible ABAJO.'); },
-    opciones: [
-      { texto: 'Buscar a Tomás', ir: 'cap2_tomas', pasaTurno: true },
-      { texto: 'Volver a la plaza', ir: 'cap2_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap2_tomas: {
-    lugar: 'Puerto Niebla · El jardín de Tomás',
-    texto:
-`Tomás, el hijo de Ordóñez, está en el patio de su casa plantando farolas en miniatura y ladra —una, dos, tres— antes de cada frase, como quien se aclara el agua de los pulmones.
-
-—Ladrido. Ladrido. Ladrido. —Señala el mar—: La ficha VI no está en la caja del 86. Está en la iglesia del padre Anselmo, debajo del altar, con las demás cosas del agua.
-
-La caja de la que la sacó está vacía: Tomás la sacó hace años, porque "las cosas del agua hay que llevarlas al agua".`,
-    alEntrar: (s) => {
-      s.flags.conoceTomas = true;
-      s.pistas.push('Tomás sacó la ficha VI de las cajas del 86: "las cosas del agua hay que llevarlas al agua".');
-    },
-    opciones: [
-      { texto: 'Preguntar dónde está ahora la ficha VI', ir: 'cap2_tomas_ficha', pasaTurno: true },
-      { texto: 'Preguntar por qué ladras', ir: 'cap2_tomas_ladra', pasaTurno: true }
-    ]
-  },
-
-  cap2_tomas_ficha: {
-    lugar: 'El patio de Tomás',
-    texto:
-`—La eché al agua —dice Tomás, con serenidad de jardinero—. Alrededor de la boya. Las fichas vuelven a su sitio, como los peces.
-
-Baja la voz, como el agua de un pozo:
-
-—Pero una no se hundió. La VIII. La VIII flota. Flota sobre la boya, siempre, sin tocarse. Mi padre la ve desde la ventana y no duerme.
-
-La ficha VIII flota en el círculo claro de la niebla, alrededor de la boya: imposible de ver de día, visible solo cuando la niebla la enmarca.`,
-    alEntrar: (s) => {
-      s.pistas.push('La ficha VIII FLOTA sobre la boya, en el círculo claro de niebla. Nadie la ha cogido: el que la coge, la oye.');
-    },
-    opciones: [
-      { texto: 'Preguntar por qué ladras', ir: 'cap2_tomas_ladra', pasaTurno: true },
-      { texto: 'Ir a la iglesia del padre Anselmo', ir: 'cap2_iglesia', pasaTurno: true }
-    ]
-  },
-
-  cap2_tomas_ladra: {
-    lugar: 'El patio de Tomás',
-    texto:
-`—Cuando el agua me escucha —dice Tomás, y lanza un vaso de agua al tiesto, donde la tierra la bebe sin ruido—, ladro en tripletas para avisar. Mi abuelo anudaba nombres. Mi padre quemó sus cuerdas. Yo ladro.
-
-Señala la ventana del despacho de Ordóñez, encendida en el primero:
-
-—Él no quema nada. Él APAGA. Es distinto. Quemar tiene humo. Apagar tiene silencio. El silencio de mi casa desde 1986.`,
-    alEntrar: (s) => {
-      s.pistas.push('El abuelo de Tomás "anudaba nombres"; su padre "apaga" (no quema). El silencio reina en casa Ordóñez desde 1986.');
-    },
-    opciones: [
-      { texto: 'Ir a la iglesia', ir: 'cap2_iglesia', pasaTurno: true },
-      { texto: 'Volver a la plaza', ir: 'cap2_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap2_campana: {
-    lugar: 'Plaza · La campana sin badajo',
-    texto:
-`La campana del reloj, abierta, sin badajo: dentro cuelga un cordel con siete nudos delgado como un cable de guitarra.
-
-La periodista recuerda el círculo de siete muescas del cajón: la séptima apunta al mar. El mecánico recuerda la boya.
-
-Al tocar la campana con el nudillo —TUM— la niebla de toda la bahía contesta con el mismo TUM, un segundo tarde, desde el agua.`,
-    alEntrar: (s) => {
-      if (!s.flags.tocoCampana) {
-        s.flags.tocoCampana = true;
-        s.pistas.push('La campana muda contesta desde el agua: la bahía repite el golpe, un segundo tarde.');
-        Sonido.campana();
-      }
-    },
-    opciones: [
-      { texto: 'Tocar tres veces', ir: 'cap2_campana3', pasaTurno: true },
-      { texto: 'Volver al pueblo', ir: 'cap2_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap2_campana3: {
-    lugar: 'Plaza · Tres golpes',
-    texto:
-`TUM. … TUM. … TUM.
-
-La bahía contesta tres veces, con la última MÁS FUERTE que el golpe: ya no contesta. REPITE, con énfasis de profesor que quiere que lo copien bien.
-
-Del agua, entre las tres contestaciones, se oye una voz que no es de nadie de la costa —salada, ancha, sin edad:
-
-—Tres. —dice—. Faltan cinco.
-
-La niebla retrocede un palmo de la plaza, como quien aparta la cara.`,
-    alEntrar: (s) => {
-      s.pistas.push('La voz del agua contó los golpes: "Tres. Faltan cinco." La niebla retrocede al oírla.');
-      ajustarNiebla(s, -3);
+      if (s.flags.hostal) return;
+      s.flags.hostal = true;
+      s.pistas.push('Mensaje anónimo a los dos móviles: «PUERTO CALADO 114. LA CARACOLA NO LLEVA NÓMINAS. LLEVA MUERTOS.» El expediente 114 conecta el barco con las marcas.');
+      s.flags.habloOlegario = true;
+      eventoTelefono(s, 'olegario', 'el', 'Buenas noches. Uno de los dos tiene un papel a medias. El otro, una máquina a medias. La mitad de cada cosa cabe en una mano: juntadlas, aunque os cueste.', true);
+      ajustarNiebla(s, 4);
       temblor();
     },
     opciones: [
-      { texto: 'Buscar a Tomás', ir: 'cap2_tomas', pasaTurno: true },
-      { texto: 'Ir a la iglesia del padre Anselmo', ir: 'cap2_iglesia', pasaTurno: true }
+      { texto: 'Amanecer. Ir a buscar al testigo: Salvador', ir: 'cap2_inicio', pasaTurno: true, efecto: (s) => { s.flags.acto = 2; } }
     ]
   },
 
-  cap2_iglesia: {
-    lugar: 'Iglesia · El padre Anselmo',
+  /* ═══════════ ACTO 2 · 30-90 MIN · LA RIVALIDAD ═══════════ */
+
+  cap2_inicio: {
+    lugar: 'Puerto Calado · Puerto pesquero · 08:30',
     texto:
-`El padre Anselmo, noventa años, lija bancas de madera por la noche, con el pulso de un relojero suizo.
+`Amanece gris, porque aquí amanece siempre gris. En el muelle, los barcos vuelven con menos pescado del que sería normal y nadie protesta: Puerto Calado ha pactado con el mar una tregua silenciosa que nadie se atreve a nombrar.
 
-—Las cosas del agua —dice, sin saludar— están debajo del altar, donde siempre. Si el agua manda cosas, se devuelven al agua. Pero esa —señala el confesionario— ya no es agua. Es BÓVEDA. El agua de esa otra cosa no se devolvería.
+Los dos rivales desayunan en mesas separadas del mismo bar, mirándose de reojo. Vera ha dormido dos horas y lleva el pelo recogido con la practicaridad de quien ha trabajado en tres redacciones. Tomás no ha dormido: la foto de Miguel en la mesita, el mensaje de la doctora Iriarte en la cabeza.
 
-Bajo el altar, en una caja de madera blanda: la ficha VI, junto a un badajo envuelto en una bayeta. Y una nota: "No tañer: cuenta."`,
+Hay un solo sitio en este pueblo donde la verdad tiene dueño: el barco de Salvador, el pescador tuerto, amarrado en el pantalán 9. Salvador fue testigo de la noche del hundimiento. La doctora ya les ha dicho la regla de Salvador: solo habla si le devuelven algo perdido en el mar.
+
+El problema es que nadie sabe qué perdió Salvador. Y él no piensa decírselo a nadie que llegue con las manos vacías.
+
+El pantalán 9 está a cincuenta metros. A la mitad de camino, cada uno a su ritmo, Vera y Tomás se cruzan sin saludarse.`,
+    alEntrar: (s) => { if (!s.flags.acto) s.flags.acto = 2; },
+    opciones: [
+      { texto: 'Vera aborda a Salvador con periodismo puro', ir: 'cap2_salvador_vera', rol: 'A' },
+      { texto: 'Tomás aborda a Salvador de mecánico a marino', ir: 'cap2_salvador_tomas', rol: 'B' },
+      { texto: 'Esperar a que el otro lo intente primero (y fallar mejor)', ir: 'cap2_espionaje', pasaTurno: true }
+    ]
+  },
+
+  cap2_salvador_vera: {
+    lugar: 'Puerto Calado · Pantalán 9 · Barco de Salvador',
+    textoA:
+`Vera llega al barco de Salvador con la libreta abierta y el pie en la plancha de embarque antes de pedir permiso, que es como los periodistas se ganan el mundo.
+
+—Salvador. Vera Solís, prensa. Veintinueve muertos sin causa, una caracola en la espalda, un faro apagado cuarenta años. Usted es el último que vio algo. Quiero su versión.
+
+Salvador, remendando una red a la luz de un flexo, tarda un minuto entero en levantar la cabeza. Le falta el ojo izquierdo; el derecho es gris y no parpadea.
+
+—Versión —repite, como si la palabra fuera un pez pasado—. Aquí las versiones se ahogan. Como La Caracola.
+
+Vera anota el nombre del barco con un cosquilleo de portada: es la primera vez que alguien lo pronuncia delante de ella.
+
+—¿Qué se hundió La Caracola?
+
+—Todo se hunde, señorita. Los barcos, las palabras, los pueblos. —Escupe al agua—. Del mar no se saca gratis. Traedme lo que el mar me debe y os cuento la noche entera. Sin eso, no hay conversación.
+
+Vera insiste, con técnica, con frase hecha, con silencio de entrevista. Salvador se hace el sordo. Y al final dice lo único que dirá hoy:
+
+—El alcalde Bastida tiene un papel. La mitad de un papel, señorita. Como el que usted se llevó del ayuntamiento, ¿eh? —y el ojo sano le brilla—. La otra mitad la tiene alguien que ya no puede venir a cobrarla.`,
     alEntrar: (s) => {
-      if (!s.flags.fichaVIiglesia) {
-        s.flags.fichaVIiglesia = true;
-        if (!s.inventario.includes('Ficha de latón VI')) s.inventario.push('Ficha de latón VI');
-        s.pistas.push('Bajo el altar: ficha VI y el BADAJO de la campana, envuelto con nota "No tañar: cuenta".');
-      }
+      if (s.flags.salvadorVera) return;
+      s.flags.salvadorVera = true;
+      s.pistas.push('Salvador a Vera: nombra el barco, La Caracola. Regla de Salvador: «del mar no se saca gratis». Y le suelta que Bastida tiene la mitad de un papel... y que la otra mitad la tiene alguien que ya no puede venir a cobrarla.');
+      ajustarNiebla(s, 2);
     },
     opciones: [
-      { texto: 'Coger la ficha VI y el badajo', ir: 'cap2_coger', pasaTurno: true },
-      { texto: 'Preguntar por la otra agua: la bóveda', ir: 'cap2_anselmo', pasaTurno: true }
+      { texto: 'Preguntar por la otra mitad del papel', ir: 'cap2_salvador_mitad', rol: 'A' },
+      { texto: 'Retirarse y espía a Tomás de lejos', ir: 'cap2_espionaje', pasaTurno: true }
     ]
   },
 
-  cap2_coger: {
-    lugar: 'Iglesia · Bajo el altar',
-    texto:
-`La periodista toma la ficha VI. El mecánico, el badajo: pesa como un bebé de hierro, y al sacarlo, TODAS las velas de la iglesia se inclinan hacia el altar, como si entrara un viento que no existe.
+  cap2_salvador_tomas: {
+    lugar: 'Puerto Calado · Pantalán 9 · Barco de Salvador',
+    textoB:
+`Tomás no sabe entrevistar. Sabe arreglar. Así que llega al barco de Salvador con una caja de herramientas y una pregunta de taller:
 
-El padre Anselmo, sin levantar la vista de la banqueta que lija:
+—Buenos días. Le he visto el cabrestante desde el muelle: la bieleta está holgada. Se lo aprieto en cinco minutos, sin cobrar.
 
-—Ahora sois vosotros los que caminan con la cuenta a cuestas. No la perdáis: el que pierde la cuenta, la acaba pagando él.
+Salvador lo mira con el ojo único. Un ofrecimiento de manos francas es un idioma que aquí todavía se entiende.
 
-La puerta de la iglesia se abre sola, hacia adentro: la noche huele a sal de la rompiente.`,
-    alEntrar: (s) => { ajustarNiebla(s, 4); },
-    opciones: [
-      { texto: 'Preguntar qué cuenta', ir: 'cap2_anselmo', pasaTurno: true },
-      { texto: 'Salir a la plaza con el badajo', ir: 'cap2_campana', pasaTurno: true }
-    ]
-  },
+—Aprieta —dice, y le echa la llave inglesa por encima—. Y no hables.
 
-  cap2_anselmo: {
-    lugar: 'Iglesia · La cuenta',
-    texto:
-`—El faro cuenta un nombre por cada noche encendida —dice el padre Anselmo, con el lija en la mano quieto—. Siete noches contó en el 86, y el mar cobró siete. Un pueblo por cada uno.
+Tomás aprieta la bieleta, cambia una junta del cabrestante, escucha el motor diesel de Salvador decirle cosas con ruido que solo los mecánicos oyen. Al rato, sin levantar la vista, Salvador habla:
 
-Señala la pila bautismal, seca:
+—Tu padre era Herrera, ¿no? —y no es una pregunta—. Se fue de aquí con un barco de vela y una mujer guapa y no volvió nunca. Fue listo. Los que se quedamos... —se toca el hueco del ojo—... el mar nos fue cobrando en especie.
 
-—San Telmo, abajo, tiene SU propio mecanismo: una campana que cuenta los que faltan. Vosotros oís el latido: TUM, TUM. No es el corazón del mar. Es su campana SIN badajo, tocando con el agua.
+—¿Y qué cobró de mi padre?
 
-—¿Y el badajo? —pregunta la periodista.
+—A él, nada. Se fue antes del reparto. Pero las deudas del mar son hereditarias, hijo. Las cobran con los hijos. Y a veces con los nietos.
 
-—El badajo —dice el cura— está en vuestras manos. Venís a devolverlo sin saberlo.`,
+Tomás deja la llave en el suelo del barco con mucho cuidado, porque si no la tira al agua.
+
+—La noche del hundimiento. Cuéntamela.
+
+—Todo se hunde, hijo. Los barcos, las palabras, los pueblos. —Escupe al agua—. Del mar no se saca gratis. Traedme lo que el mar me debe y os cuento la noche entera.`,
     alEntrar: (s) => {
-      s.pistas.push('El latido del mar es la campana de San Telmo tocando SIN badajo. El badajo de la plaza es de ELLA.');
-      eventoTelefono(s, 'vigia', 'el', 'El cura dice verdades con lija. Devolved el badajo a su campana: la cuenta se cierra como empezó.', true);
+      if (s.flags.salvadorTomas) return;
+      s.flags.salvadorTomas = true;
+      s.pistas.push('Salvador a Tomás: su padre Herrera se fue de Puerto Calado antes del «reparto» de la noche del hundimiento. «Las deudas del mar son hereditarias: las cobran con los hijos. Y a veces con los nietos.»');
+      eventoTelefono(s, 'salvador', 'el', 'La bieleta aguantará un año. Tus preguntas no. Del mar no se saca gratis, hijo de Herrera.', true);
+      ajustarNiebla(s, 2);
     },
     opciones: [
-      { texto: 'Salir a la plaza a devolver el badajo', ir: 'cap2_devolver', pasaTurno: true },
-      { texto: 'Preguntar por la ficha VIII', ir: 'cap2_anselmo8', pasaTurno: true }
+      { texto: 'Preguntar qué perdió Salvador en el mar', ir: 'cap2_salvador_objeto', rol: 'B' },
+      { texto: 'Retirarse y vigilar de lejos a Vera', ir: 'cap2_espionaje', pasaTurno: true }
     ]
   },
 
-  cap2_anselmo8: {
-    lugar: 'Iglesia · La octava ficha',
-    texto:
-`—La octava ficha no se puede robar, ni pedir, ni merecer —dice el cura, con la lija al fin descansando—. La octava ficha se ACEPTA. Flota sobre la boya desde 1986. Todo el que ha intentado cogerla, la ha oído, y el que la oye, se va.
+  cap2_salvador_mitad: {
+    lugar: 'Puerto Calado · Pantalán 9 · La mitad del papel',
+    textoA:
+`—¿Quién tiene la otra mitad? —pregunta Vera, con la libreta llena de la letra de ella y ninguna palabra más.
 
-La periodista, por aquí, recuerda la primera ficha: la mano que la entregó desde el reflejo tenía la firmeza de un trabajo.
+Salvador suelta una risa sin ninguna alegría, que en el mar es el único modo de reírse.
 
-—Hay una manera —dice el cura—. Pero no os la doy gratis: dejad el badajo en la campana de la plaza esta noche, a la hora en punto, y SEIS golpes con compás. Después hablaremos de la manera.`,
-    alEntrar: (s) => { s.pistas.push('La ficha VIII "se acepta": flota desde 1986. El cura ofrece "una manera" si tañen la campana a la hora en punto.'); },
-    opciones: [
-      { texto: 'Tañer la campana a la hora en punto', ir: 'cap2_devolver', pasaTurno: true },
-      { texto: 'Preguntar quién es el Vigía', ir: 'cap2_anselmo_vigia', pasaTurno: true }
-    ]
-  },
+—La tenía Olegario Mar, señorita. El farero. La firmó con su sangre la noche que desapareció, delante de mí, en la cabina de mi barco. Me dijo: "Si algún día alguien sube a arreglar la luz, dale mi mitad. Si vienen a por las nóminas, quémala". —Un silencio—. La escondí donde solo se esconden las cosas de los fareros: en la linterna. En el interior del reflector. Cuarenta años de pájaros y yo sin subir a por ella.
 
-  cap2_anselmo_vigia: {
-    lugar: 'Iglesia · El Vigía',
-    texto:
-`—El Vigía —dice el padre Anselmo— es la mitad de la cuenta. El faro cuenta los que se van; el Vigía cuenta los que vienen. Siempre ha estado: sin cara, sin número fijo, escribe en el teléfono de los que van a entrar.
+—¿Y por qué no la ha cogido usted?
 
-Baja la voz hasta el suelo:
+—Porque al faro no se sube, señorita. Se es llamado. —Se toca el ojo—. Yo subí una vez sin ser llamado y ya vio lo que costó.
 
-—En 1986, el Vigía era Aurelio. El último farero tenía dos oficios, y no lo sabía nadie.
+Vera cierra la libreta despacio, porque la mano le tiembla y no quiere que Salvador lo vea.
 
-La periodista vuelve a ver la última página del cuaderno: "La octava noche es la mía. Aurelio."`,
+La mitad de Bastida está en el ayuntamiento. La mitad de Olegario, dentro del reflector de la linterna del faro. Juntarlas es literalmente subir a la linterna, donde Vera vio la figura de espaldas.
+
+El titular de su vida está dentro de esa lámpara. Y el precio también.`,
     alEntrar: (s) => {
-      s.pistas.push('El Vigía cuenta "los que vienen". En 1986 era AURELIO: farero de día, Vigía de noche.');
-      eventoTelefono(s, 'vigia', 'el', 'El cura ha contado la mitad. Yo cuento la otra. ¿Quién creéis que falta?', true);
+      if (s.flags.mitadOlegario) return;
+      s.flags.mitadOlegario = true;
+      s.pistas.push('La otra mitad del documento la escribió y firmó Olegario Mar la noche de su desaparición, y está escondida DENTRO del reflector de la linterna del faro. Salvador la guardó para «alguien que suba a arreglar la luz».');
+      ajustarNiebla(s, 3);
     },
     opciones: [
-      { texto: 'Tañer la campana a la hora en punto', ir: 'cap2_devolver', pasaTurno: true },
-      { texto: 'Volver al Ancla a pensar', ir: 'cap1_taberna', pasaTurno: true }
+      { texto: 'Ir a por su mitad al ayuntamiento', ir: 'cap2_ayto_robo', rol: 'A' },
+      { texto: 'Espiar a Tomás: quizá el mecánico sepa subir', ir: 'cap2_espionaje', pasaTurno: true }
     ]
   },
 
-  cap2_devolver: {
-    lugar: 'Plaza · La campana con badajo',
-    texto:
-`El mecánico monta el badajo con las manos del oficio: encaja con un clac que hace años no se oía.
+  cap2_salvador_objeto: {
+    lugar: 'Puerto Calado · Pantalán 9 · Lo que el mar debe',
+    textoB:
+`—¿Qué perdió usted en el mar, Salvador? —pregunta Tomás con la voz de quien pregunta el precio de una avería.
 
-La campana, a la hora en punto, se tañe sola SEIS veces, con compás de proceso: no las dais vosotros: las DA, agradecida, al badajo.
+El viejo deja de remendar la red. La respuesta se le queda en la boca un rato largo, como si tuviera espinas.
 
-La bahía, abajo, calla. El latido TUM-TUM se detiene por primera vez en cuarenta años: un silencio de minuto largo, como una respiración retenida.
+—Un eslabón. Uno. De la cadena de mi ancla. Lo lancé al agua aquella noche para... —se detiene—. Para que se hundiera algo que no era un barco. Una caja. La caja que saqué del pecio con los otros, la noche del reparto, y que no pude guardar.
 
-Después, de muy lejos, la voz:
+—¿Qué caja?
 
-—Cinco. —dice—. Cinco. —pausa—. Cinco.`,
+—Los papeles del barco. El rol de la tripulación, con los diecinueve nombres y sus familias a bordo. Y el alijo. —El ojo único se le va al faro—. La caja se hundió con mi eslabón atado, porque yo quise que se hundiera, porque la noche esa yo ya había visto lo que había en el fondo y no quería que nadie cobrara nada más de ahí.
+
+Salvador coge a Tomás de la muñeca con una fuerza que no debería tener 79 años.
+
+—Encuéntrame el eslabón, Herrera. Está donde se hundió la caja, en la boya del pecio, a veinte metros, con marea baja. Y esa noche te la cuento entera, con nombres, con luces apagadas a propósito, con el farero gritando desde la torre. Todo.
+
+—¿Y por qué yo?
+
+—Porque el mar te debe a ti lo mismo que a mí: una explicación.`,
     alEntrar: (s) => {
-      if (!s.flags.devueltoBadajo) {
-        s.flags.devueltoBadajo = true;
-        s.pistas.push('El badajo está en la campana: la campana tañó sola 6 veces y el latido del mar SE DETUVO. La voz cuenta "Cinco".');
-        ajustarNiebla(s, -8);
-        Sonido.campana();
-      }
+      if (s.flags.objetoSalvador) return;
+      s.flags.objetoSalvador = true;
+      s.pistas.push('Lo que Salvador quiere: su eslabón de ancla, hundido con la caja de los papeles del barco junto a la boya del pecio, a 20 metros, con marea baja. La caja contenía el rol de tripulación (19 nombres y sus familias) y el alijo.');
+      s.inventario.push('Misión: el eslabón de Salvador (boya del pecio, marea baja)');
+      ajustarNiebla(s, 3);
     },
     opciones: [
-      { texto: 'Volver con Anselmo por "la manera"', ir: 'cap2_manera', pasaTurno: true },
-      { texto: 'Correr al muelle a ver la boya', ir: 'cap2_boya', pasaTurno: true }
+      { texto: 'Ir a la boya del pecio con marea baja', ir: 'cap2_boya', rol: 'B' },
+      { texto: 'Vigilar a la periodista: tiene una pista que tú no', ir: 'cap2_espionaje', pasaTurno: true }
     ]
   },
 
-  cap2_manera: {
-    lugar: 'Iglesia · La manera',
+  cap2_espionaje: {
+    lugar: 'Puerto Calado · Puerto pesquero · El espionaje',
     texto:
-`—La manera es antigua y no gusta a nadie —dice el padre Anselmo—. Para coger la ficha VIII sin oírla, hay que llegar a ella SIN nombre: sin ser nadie.
+`Los rivales se vigilan. Es lo que hacen los rivales cuando aún no saben que son las dos mitades de la misma historia.
 
-La periodista lo apunta: "Sin nombre." El mecánico lo traduce: anular los nombres: los vuestros, el del pueblo, el del barco. Contar desde cero.
+Vera sigue a Tomás a distancia de_farol: lo ve mirar la boya del pecio con un cuenta-metros en la mano, y anota «el mecánico quiere algo del agua». Tomás ve a Vera entrar al ayuntamiento con paso de quien ha vuelto a por algo, y se apunta «la periodista robó algo ahí dentro».
 
-—El mar —dice el cura— no puede cobrar lo que no tiene nombre. Id a la boya sin nombres: llegó el momento de estar por fin en blanco.
+Ninguno de los dos es tonto: los dos saben que el otro tiene una pieza que a él le falta. Vera tiene la mitad de un papel y no sabe leer maquinaria; Tomás sabe leer maquinaria y no tiene papeles.
 
-Fuera, la niebla ha empezado a retirarse de las farolas, como cortina de teatro vieja.`,
+El intercambio, cuando llega, no es un acuerdo amistoso. Es un atraco con educación.
+
+Esa tarde, en el bar del muelle, Vera deja deslizarse "accidentalmente" su libreta abierta sobre la mesa donde Tomás toma café: la página con el dibujo del manual del generador copiado a mano. Tomás la lee tres veces mientras ella pide otro croissant. Cuando Tomás sale a la marea baja, Vera lo sigue con la cámara.
+
+La niebla, que todo lo ve, sube un escalón. Las preguntas ruidosas alimentan a los ahogados.`,
     alEntrar: (s) => {
-      s.pistas.push('La manera: coger la ficha VIII SIN NOMBRE: anular los nombres. "El mar no puede cobrar lo que no tiene nombre."');
-      ajustarNiebla(s, -4);
+      if (s.flags.espionaje) return;
+      s.flags.espionaje = true;
+      s.pistas.push('Los rivales se han espiado: Vera sabe que Tomás busca algo en el agua; Tomás ha leído el dibujo del manual del generador. Ninguno ha pedido ayuda: se han robado.');
+      ajustarNiebla(s, 5);
     },
     opciones: [
-      { texto: 'Ir a la boya sin nombres', ir: 'cap2_boya', pasaTurno: true },
-      { texto: 'Buscar primero el Nombre del barco', ir: 'cap2_barco', pasaTurno: true }
-    ]
-  },
-
-  cap2_barco: {
-    lugar: 'Muelle · La lancha de llegada',
-    texto:
-`La lancha en la que llegaron tiene nombre pintado a popa, y la pintura es reciente: "LA SIRENA CANTORA". Debajo, bajo una capa de pintura más vieja, se lee a contraluz: "SAN TELMO".
-
-La lancha del alquiler es el barco del pueblo hundido: la empresa de alquiler es la "Comunidad de Regantes de San Telmo". Los de abajo alquilan lanchas, pagan faros, mandan fichas.
-
-Todo este tiempo, el pueblo de abajo ha estado MANTENIENDO el pueblo de arriba.`,
-    alEntrar: (s) => {
-      if (!s.flags.barcoSanTelmo) {
-        s.flags.barcoSanTelmo = true;
-        s.pistas.push('La lancha "LA SIRENA CANTORA" era el "SAN TELMO": la empresa de alquiler pertenece a la Comunidad de Regantes del pueblo hundido.');
-      }
-    },
-    opciones: [
-      { texto: 'Borrar el nombre de la lancha', ir: 'cap2_borrar', pasaTurno: true },
-      { texto: 'Dejarlo: ir ya a la boya', ir: 'cap2_boya', pasaTurno: true }
-    ]
-  },
-
-  cap2_borrar: {
-    lugar: 'Muelle · El nombre borrado',
-    texto:
-`El mecánico despega las letras con espátula y disolvente: LA SIRENA CANTORA queda en cuatro parches de pintura nueva sobre un fondo de verdad.
-
-La lancha, sin nombre, flota dos centímetros MÁS ALTA en el agua: el peso de un nombre, en Puerto Niebla, se mide.
-
-Del reflejo del muelle, la escalera de peldaños fríos ha crecido un peldaño más: ahora sube hasta la altura de la rompiente. Alguien prepara el camino.`,
-    alEntrar: (s) => {
-      s.pistas.push('Sin el nombre, la lancha flota más alta: los nombres PESAN. La escalera del reflejo creció un peldaño.');
-      ajustarNiebla(s, -3);
-    },
-    opciones: [
-      { texto: 'Ir a la boya', ir: 'cap2_boya', pasaTurno: true },
-      { texto: 'Volver al Ancla', ir: 'cap1_taberna', pasaTurno: true }
+      { texto: 'Tomás: bajar al pecio con marea baja', ir: 'cap2_boya', rol: 'B' },
+      { texto: 'Vera: entrar al ayuntamiento a por la mitad de Bastida', ir: 'cap2_ayto_robo', rol: 'A' },
+      { texto: 'Los dos: calle del Muelle arriba, cada uno por su lado', ir: 'cap2_calle', pasaTurno: true }
     ]
   },
 
   cap2_boya: {
-    lugar: 'Bahía · El círculo claro',
-    texto:
-`La lancha sin nombre llega al círculo claro de la niebla. La boya: la ficha VIII flotando a un palmo del agua, girando lento, seca, impecable.
+    lugar: 'Puerto Calado · Boya del pecio · Marea baja · 17:40',
+    textoB:
+`La marea baja descubre la boya del pecio: un bidón anaranjado con una cadena que baja al esqueleto de La Caracola, veinte metros abajo, en un agua gris-verde que no enseña nada.
 
-La periodista entiende de pronto: el círculo claro no es un hueco en la niebla. Es una VENTANA ABIERTA desde abajo, un tragaluz de pueblo hundido.
+Tomás nada mejor de lo que vestía. Con gafas, a pulmón, cuenta las lazadas de la cadena del ancla de Salvador que él sabe contar porque es de contar: la cadena de una vida se cuenta igual que la de un motor.
 
-Bajo la ficha, en el agua a dos metros: una silueta que sostiene la ficha desde abajo, con el brazo estirado, con paciencia de Siglos.
+A la tercera bajada, con los pulmones ardiendo, la mano encuentra el fondo arenoso y un círculo de hierro con una curva que encaja en el pulgar: el eslabón. Y junto a él, algo que no buscaba: una caja pequeña, de las de cartón recio encerado, envuelta en redes, con la tapa hundida hacia dentro, como si algo hubiera intentado salir. O entrar.
 
-El mecánico ve las manos: son manos de farero. Aurelio, cuarenta años sosteniendo una ficha para que nadie la cogiera de día.`,
+No puede traer la caja: pesa, el aire se acaba y la luz de arriba es gris. Coge el eslabón y sube.
+
+Al salir del agua, con el eslabón en el puño y los brazos llenos de una marca roja que no estaba antes de entrar, hay un momentDonde el silencio del mar pesa más que la mochila.
+
+Después, muy lejos, en el faro, la campanilla de barco da tres golpes. Recibido.
+
+Y a veinte metros, bajo la boya, dentro de la caja que nadie abre, algo ha oído el apellido Herrera.`,
     alEntrar: (s) => {
-      ajustarNiebla(s, 5);
-      eventoTelefono(s, 'vigia', 'el', 'Sin nombres. Sin miedo. Aceptadla como se acepta un turno: sabiendo que os toca.', true);
+      if (s.flags.eslabon) return;
+      s.flags.eslabon = true;
+      s.inventario.push('Eslabón de la ancla de Salvador');
+      s.pistas.push('Tomás recuperó el eslabón de Salvador. Debajo hay una caja encerada (los papeles del barco y el alijo) que no pudo traer: la tapa hundida hacia dentro, como si algo intentara salir.');
+      ajustarNiebla(s, 4);   // sacar cosas del pecio alimenta la niebla
+      Sonido.campana(); temblor();
     },
     opciones: [
-      { texto: 'Aceptar la ficha VIII', ir: 'cap2_aceptar', pasaTurno: true },
-      { texto: 'Huir: esto es demasiado', ir: 'cap2_huir', pasaTurno: true }
+      { texto: 'Devolverle el eslabón a Salvador', ir: 'cap2_salvador_verdad', rol: 'B' },
+      { texto: 'Ir al ayuntamiento: la periodista está dentro', ir: 'cap2_ayto_robo', pasaTurno: true }
     ]
   },
 
-  cap2_aceptar: {
-    lugar: 'Bahía · La entrega',
-    texto:
-`La periodista tiende la mano sin agarrar: la ficha VIII se apoya en su palma por su propio peso, con la suavidad de una hoja que decide caer.
+  cap2_salvador_verdad: {
+    lugar: 'Puerto Calado · Barco de Salvador · La noche entera',
+    textoB:
+`Salvador recibe el eslabón con las dos manos, como se recibe a un muerto pequeño. Se lo queda mirando un rato largo. Después se sienta en el borde del barco y habla con la voz de quien dicta un testamento:
 
-La silueta bajo el agua suelta —se oye el "clac" de un nudo deshecho— y hace una cosa imposible: SONRÍE con las manos.
+—La Caracola traía las nóminas del pueblo entero. El dinero de un año de trabajo de todos, en cajas. Mi hermano iba de segundo. —Silencio—. El alcalde, el padre de Bastida, ordenó apagar el faro esa noche. Lo apagaron. El barco, que venía con niebla y contaba con la luz, tomó la rompiente del acantilado como si fuera la entrada del puerto.
 
-La niebla del círculo se cierra en olor a sal y a lavanda: la ventana de abajo, satisfecha, se apaga.
+Se detiene. El ojo único mira la torre blanca que lleva cuarenta años callada.
 
-En la lancha, ambos tienen la piel de gallina. El teléfono vibra: número desconocido.`,
+—Yo iba en la lancha de rescate. Y vi lo que nadie cuenta: que antes de que llegara la Cruz Roja, ya había tres lanchas del pueblo en el pecio. Sacaban cajas. Las nóminas. Yo saqué una también. La mía tenía papeles y el alijo. Mi hermano se hundió con el barco, y yo saqué su sueldo. —Escupe al agua—. Cuarenta años llevo sin poder mirar a la mujer de mi hermano.
+
+—¿Y el farero?
+
+—Olegario Mar descubrió aquella misma noche que su luz había sido apagada a propósito. Encendió el faro de nuevo, tarde, cuando ya no quedaba nada que alumbrar más que muertos. Juró contarlo. Y desapareció dentro del faro. —Se gira—. Lo que ustedes oyen en la niebla, Herrera: son ellos. Diecinueve tripulantes y sus familias. La niebla son sus recuerdos, que siguen aquí porque la verdad no salió y ellos no pueden irse. Y la marca de la caracola... es el mar dejando recibo en quien los despierta preguntando.
+
+Le devuelve el eslabón a Tomás.
+
+—Tíralo tú al agua, esta vez sin caja atada. El mar me debe una noche tranquila y a ti una explicación. Estamos en paz.
+
+—¿Y ahora qué?
+
+—Ahora, la luz. El faro apagado es lo único que contiene la niebla, pero su lámpara rota ya no la repele: es una taza sin fondo. Arregle la lámpara, Herrera. Arregle la luz, y que la verdad salga. Es lo único que ellos esperan. Llevan cuarenta años esperando.`,
     alEntrar: (s) => {
-      if (!s.flags.fichaVIII) {
-        s.flags.fichaVIII = true;
-        s.inventario.push('Ficha de latón VIII');
-        s.pistas.push('La ficha VIII se ACEPTÓ: la entregó una mano de farero desde abajo. La ventana se cerró satisfecha.');
-        eventoTelefono(s, 'vigia', 'el', 'Ya sois los que faltaban. Traed las cuatro fichas a la puerta pequeña. La historia os espera.', true);
-      }
-      ajustarNiebla(s, -5);
-    },
-    opciones: [
-      { texto: 'Volver al faro con las fichas', ir: 'cap3_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap2_huir: {
-    lugar: 'Bahía · La huida',
-    texto:
-`La lancha arranca y la ficha VIII queda girando sobre la boya.
-
-El latido del mar vuelve —TUM. TUM.— pero ahora lleva compás de descanso, de calma, de "os espero".
-
-La niebla se limita a cerrar el círculo, con una paciencia que es peor que cualquier amenaza.
-
-Volveréis. La niebla lo sabe y no tiene prisa.`,
-    alEntrar: (s) => { ajustarNiebla(s, 7); },
-    opciones: [
-      { texto: 'Volver a El Ancla a descansar', ir: 'cap1_taberna', pasaTurno: true },
-      { texto: 'Dar la vuelta: aceptar la ficha', ir: 'cap2_boya', pasaTurno: true }
-    ]
-  },
-
-  /* ═══════════════ CAPÍTULO 3 · LA PUERTA PEQUEÑA ═══════════════ */
-
-  cap3_inicio: {
-    lugar: 'Faro · La puerta pequeña, medianoche',
-    texto:
-`Las cuatro fichas —V, VI, VII, VIII— entran en sus huecos con cuatro clacs de relojería antigua.
-
-La puerta pequeña se abre hacia DENTRO del faro: no hay escalera de piedra al otro lado. Hay una escalera de PELDAÑOS DE REFLEJO: cada peldaño es un espejo de agua tibia en el que uno se ve de noche.
-
-El olor a sal de la colina es ahora el olor a sal de una costa entera, con gaviotas de 1986 y una radio lejana con una canción del año en que el faro hablaba.
-
-PUZZLE-2 (futuro): los peldaños de reflejo solo sostienen a quien sube SIN MIRAR LOS PIES: mirar los peldaños los apaga. Dejad marcado el hueco; hoy la escalera sube sola.`,
-    alEntrar: (s) => {
-      if (!s.flags.abrioPuerta) {
-        s.flags.abrioPuerta = true;
-        s.pistas.push('Puerta pequeña ABIERTA: escalera de peldaños de reflejo hacia San Telmo, el pueblo anegado.');
-      }
+      if (s.flags.verdadSalvador) return;
+      s.flags.verdadSalvador = true;
+      s.pistas.push('LA NOCHE ENTERA (Salvador): el alcalde padre mandó apagar el faro; La Caracola, con las nóminas y 19 tripulantes con sus familias, chocó con la rompiente; tres lanchas del pueblo saquearon el pecio; Olegario encendió tarde, juró contar la verdad y desapareció dentro del faro. La niebla son sus recuerdos; la marca es «el mar dejando recibo».');
+      ajustarNiebla(s, 6);   // la verdad entera alimenta mucho: es un secreto grande
+      eventoTelefono(s, 'bastida', 'el', 'He visto una lancha en la boya del pecio. LE PROHÍBO sacar nada más del agua, señor Herrera. Esa zona es ZONA MILITAR. —Ruego disculpe las mayúsculas. Y la mentira.', true);
       temblor();
     },
     opciones: [
-      { texto: 'Bajar la escalera de reflejos', ir: 'cap3_escalera', pasaTurno: true },
-      { texto: 'Volver al pueblo: prepararse mejor', ir: 'cap2_inicio', pasaTurno: true }
+      { texto: 'Subir al faro a arreglar la lámpara', ir: 'cap3_inicio', pasaTurno: true, efecto: (s) => { s.flags.acto = 3; } },
+      { texto: 'Buscar a Vera: tiene la otra mitad de la historia', ir: 'cap2_calle', pasaTurno: true }
     ]
   },
 
-  cap3_escalera: {
-    lugar: 'La escalera de reflejos',
-    texto:
-`Cada peldaño sostiene con una firmeza que no es física: es EDUCACIÓN. La escalera no sabe que debería hundirlos.
+  cap2_ayto_robo: {
+    lugar: 'Puerto Calado · Ayuntamiento · 18:55',
+    textoA:
+`Vera entra al ayuntamiento a la hora en que las administraciones se vacían: una secretaria cerrando cajones, un alcalde que ya no está en su despacho, la niebla pegada a las ventanas como una lengua.
 
-A medio bajar, se ve el reloj del faro, visto desde ABAJO: las 21:40 del 12 de octubre de 1986, la hora exacta del apagón. Todo este tiempo, el pueblo de abajo ha vivido en la noche del apagón, esperando que la luz volviera a girar para saber que estaba a salvo.
+La carpeta azul está donde la dejó la otra vez, porque Bastida es un hombre de orden y un hombre de pánico, y la mezcla de las dos cosas es una llave bajo el felpudo.
 
-Bajo el último peldaño, la calle del mar de San Telmo: farolas encendidas bajo el agua, tenderetes con ropa tendida, un quiosco con revistas del 86, y el SILENCIO de un pueblo que no respira, sino que espera.`,
+El expediente 114 sigue faltando, pero en la carpeta hay algo nuevo: una factura del ayuntamiento, de hace exactamente un año, a nombre de "SERVICIOS DE COMBUSTIBLE — INSTALACIÓN COSTERA". Combustible para el generador del faro. Cuarenta años de diésel municipal para una lámpara que no funciona.
+
+Es la prueba de que el ayuntamiento ha mantenido el generador vivo. Alguien sabía que el faro tenía que seguir listo para algo. ¿Para encenderlo... o para impedir que otro lo encendiera?
+
+Vera copia la factura entera con el móvil, deja la carpeta como estaba y sale por la puerta de servicio sin que nadie la vea. Su espalda, bajo el abrigo, le pica como si la caracola hubiera crecido una línea esta misma tarde.
+
+En la calle del Muelle se cruza con Tomás, que baja empapado del agua con algo de hierro en el puño. Los dos siguen andando cada uno a lo suyo, pero ahora los dos lo saben todo de la mitad del otro. Y ninguno piensa decirlo.`,
     alEntrar: (s) => {
-      s.pistas.push('San Telmo vive detenido a las 21:40 del 12/10/1986: la noche del apagón. Esperan que la luz vuelva a girar.');
-      ajustarNiebla(s, 6);
+      if (s.flags.facturaCombustible) return;
+      s.flags.facturaCombustible = true;
+      s.inventario.push('Foto de la factura municipal de combustible para el generador del faro');
+      s.pistas.push('El ayuntamiento lleva años pagando combustible para el generador del faro: alguien ha mantenido la máquina viva. La mitad de Bastida del documento está aún escondida en el ayuntamiento.');
+      ajustarNiebla(s, 4);
     },
     opciones: [
-      { texto: 'Bajar a la calle del mar', ir: 'cap3_calle', pasaTurno: true },
-      { texto: 'Volver arriba a por las linternas', ir: 'cap3_inicio', pasaTurno: true }
+      { texto: 'Calmar la marca: ir a la capilla (bajan 5)', ir: 'cap2_capilla', rol: 'A' },
+      { texto: 'Ir a por la mitad de Olegario: subir al faro', ir: 'cap3_inicio', pasaTurno: true, efecto: (s) => { s.flags.acto = 3; } }
     ]
   },
 
-  cap3_calle: {
-    lugar: 'San Telmo · La calle del mar',
+  cap2_capilla: {
+    lugar: 'Puerto Calado · Capilla del Carmen · 19:30',
     texto:
-`La calle del mar de San Telmo: la librería con el escaparate lleno de libros ENVUELTOS EN PLÁSTICO seco, la pescadería con la barra de hierro pulida como nueva, y el bar "El Vigía" con las sillas puestas sobre las mesas.
+`La capilla del Carmen es la única cosa blanca de Puerto Calado que no está salpicada de sal. Dentro huele a cera vieja y a madera húmeda, y el silencio es tan distinto al silencio del exterior que duele entrar.
 
-En el bar, el cuaderno de bitácora de Aurelio, gemelo del del faro, con las mismas noches contadas: 2.533, 2.534… hasta 2.540. La séptima noche de octubre del 86, la última.
+Hay un banco con veladoras encendidas por los ahogados: diecinueve fotos antiguas, en blanco y negro, con rostros jóvenes para siempre. Y en el suelo del altar, alguien ha dejado esta tarde —la arena aún está húmeda— diecinueve caracolas pequeñas, alineadas.
 
-La periodista entiende el encargo: no era inventario. Era DEVOLVER el reloj: el pueblo de abajo está esperando el relevo que nunca llegó.`,
+Rezar no es cosa de periodistas ni de mecánicos. Pero sentarse un rato frente a diecinueve fotos de gente que murió trabajando, eso sí lo saben hacer los dos.
+
+Y pasa.
+
+Las veladoras, una a una, en orden, se inclinan hacia la puerta cuando la niebla entra un dedo por debajo de ella. Como si saludaran. Como si reconocieran.
+
+La espalda de Vera deja de picar. La mano de Tomás, que llevaba temblando desde la boya, se queda quieta. Y la niebla, fuera, retrocede del timpano de la capilla un palmo entero.
+
+Quien llega a la capilla y se queda un rato, calma por un momento a los ahogados. Es la primera regla de Puerto Calado que aprenden sin que nadie la enseñe.`,
     alEntrar: (s) => {
-      s.pistas.push('El encargo verdadero: el pueblo de abajo espera el RELEVO del farero que no volvió del apagón.');
+      if (s.flags.capilla) return;
+      s.flags.capilla = true;
+      s.pistas.push('La capilla calma a los ahogados: las 19 veladoras se inclinan hacia la niebla como saludándola. Rezar aquí, o devolver un objeto personal al mar, o encender la vieja linterna de Olegario: son los tres gestos que calman (−5% niebla).');
+      ajustarNiebla(s, -5);   // calmar a los ahogados: la niebla baja 5
+      Sonido.campana();
     },
     opciones: [
-      { texto: 'Entrar en el bar El Vigía', ir: 'cap3_bar', pasaTurno: true },
-      { texto: 'Buscar la farería (casa del farero)', ir: 'cap3_fareria', pasaTurno: true },
-      { texto: 'Ir a la iglesia de San Telmo', ir: 'cap3_iglesia', pasaTurno: true }
+      { texto: 'Salir: la niebla no espera', ir: 'cap2_calle', pasaTurno: true }
     ]
   },
 
-  cap3_bar: {
-    lugar: 'San Telmo · El bar El Vigía',
+  cap2_calle: {
+    lugar: 'Puerto Calado · Calle del Muelle · 20:15',
     texto:
-`El bar "El Vigía" está a oscuras pero LIMPIO: alguien lo atiende cada noche. Tras la barra, un espejo en el que los dos se ven —no reflejados, sino ESPERANDO, sentados en dos taburetes del bar, en una noche de 1986.
+`La calle del Muelle de noche es un decorado de sí misma: farolas de gas histórico, pavimento resbaladizo, y los vecinos cerrando ventanas como si la niebla tocara el timbre.
 
-En la mesa del fondo hay dos tazas de café puestas boca abajo —la señal de "no se ha ido" de los pescadores— y un sobre con vuestros DOS nombres, en la letra apretada que se desordena hacia el final.
+En la pescadería, cerrada, una pizarra anuncia: "HOY NO HA ENTRADO NADA. MAÑANA TAMPOCO". En la farmacia, el mismo farmacéutico de hace cuarenta años, encorvado, mira la niebla con la resigned look de quien ya no la espera.
 
-El sobre está cerrado con lacre. En el lacre, la marca del círculo de siete muescas.`,
+Frente al bar de siempre, los dos rivales acaban tropezándose por tercera vez en el día. A la tercera, el mundo se cansa de las formalidades.
+
+—Tiene usted una libreta con mi manual del generador copiado —dice Tomás.
+
+—Y usted una espalda que le va a matar y un hijo en un hospital —responde Vera—. Y solo yo sé dónde está la mitad de un papel que vale más que su prima.
+
+Silencio. La niebla rodea la farola más cercana como una cuerda.
+
+—El faro se puede arreglar —dice Tomás al fin—. He oído el generador. La lente gira. Es un contador, ¿sabe? Una máquina de contar. Lo sé leer. Yo.
+
+—Y yo sé fechar un naufragio y venderlo —dice Vera—. Sin mi contextualización, su máquina es un trasto municipal. Sin su reparación, mi contexto es una nota de sucesos.
+
+Se miran como dos generales sin mapa del mismo país.
+
+—Colaborar es de perdedores —dice Vera.
+
+—Robar es de mí —dice Tomás.
+
+—Pues robo su ascensor al faro —dice Vera—. Y usted roba mi portada. Trato hecho.
+
+No se dan la mano. Los rivales no se dan la mano. Cogen el sendero del acantilado separados por tres pasos exactos, cada uno repitiéndose que cuando esto acabe, el otro no tendrá nada.
+
+La niebla, que ya está en la plaza, los deja subir. Hoy quiere que lleguen.`,
     alEntrar: (s) => {
-      if (!s.flags.sobreVigia) {
-        s.flags.sobreVigia = true;
-        s.inventario.push('Sobre lacrado con vuestros nombres');
-        s.pistas.push('Bar El Vigía: dos tazas boca abajo ("no se ha ido") y un sobre lacrado con vuestros nombres.');
-      }
+      if (s.flags.pactoRival) return;
+      s.flags.pactoRival = true;
+      s.pistas.push('El pacto de rivalidad: ninguno colabora amistosamente; se roban mutuamente la información necesaria. Suben al faro juntos solo porque ninguno puede llegar sin el otro.');
+      ajustarNiebla(s, 3);
     },
     opciones: [
-      { texto: 'Abrir el sobre lacrado', ir: 'cap3_sobre', pasaTurno: true },
-      { texto: 'Buscar en la cocina del bar', ir: 'cap3_cocina', pasaTurno: true },
-      { texto: 'Salir a la calle', ir: 'cap3_calle', pasaTurno: true }
+      { texto: 'Subir al faro: arreglar la lámpara', ir: 'cap3_inicio', pasaTurno: true, efecto: (s) => { s.flags.acto = 3; } },
+      { texto: 'Antes: devolver al mar algo de un muerto (la esquela)', ir: 'cap2_devolver_mar', pasaTurno: true }
     ]
   },
 
-  cap3_sobre: {
-    lugar: 'El Vigía · El sobre abierto',
+  cap2_devolver_mar: {
+    lugar: 'Puerto Calado · La rompiente · 21:00',
     texto:
-`"Bienvenidos al turno de noche.
+`Hay gestos que se hacen porque sí, y después uno entiende que eran la regla.
 
-El faro cuenta los que se van. Yo cuento los que vienen. En 1986 conté siete, y uno de ellos era yo, y por eso sigo.
+El recorte de esquela que Vera robó del banco de piedra, el de uno de los diecinueve nombres, vuelve al mar de la manera correcta: un doblez de barco de papel, una vela de cariño y una frase dicha en voz alta —«vuelva a casa»—.
 
-El pueblo no quiere víctimas: quiere RELEVO. Enciendan el haz una sola vuelta, completa, y los nombres contados quedarán libres, y el agua, que nunca quiso nada, volverá a su cauce.
+Tomás, sin decir nada, tira al agua el eslabón de Salvador, esta vez sin caja atada.
 
-Pero la octava noche la firma el que enciende. Vosotros sois dos: la periodista y el mecánico. Uno enciende. Uno firma. Decídelo con calma: el mar no perdona la prisa, pero tampoco la espera.
+El mar traga las dos cosas con la misma lentitud con la que traga todo lo que se le da de buena gana. Y la niebla, alrededor de la rompiente, se adelgaza: se ve la boya del pecio durante diez segundos, la primera visibilidad del día.
 
-— A."`,
+En la espalda de Vera, la marca se queda quieta una noche. La mano de Tomás deja de temblar.
+
+Los ahogados agradecen que les devuelvan lo suyo. La niebla baja cuando alguien calma a sus dueños.`,
     alEntrar: (s) => {
-      s.pistas.push('El sobre de A.: encender el haz UNA vuelta completa libera los nombres. La octava noche LA FIRMA QUIEN ENCENDIÓ.');
-      eventoTelefono(s, 'vigia', 'el', 'Uno enciende. Uno firma. Lo dicho en la carta. Con calma.', true);
+      if (s.flags.devueltoMar) return;
+      s.flags.devueltoMar = true;
+      s.pistas.push('Devolver al mar un objeto personal de un muerto calma a los ahogados: la niebla retrocede y la marca se queda quieta una noche.');
+      ajustarNiebla(s, -5);
+      Sonido.campana();
     },
     opciones: [
-      { texto: 'Buscar la farería: el relevo de Aurelio', ir: 'cap3_fareria', pasaTurno: true },
-      { texto: 'Ir a la iglesia de San Telmo', ir: 'cap3_iglesia', pasaTurno: true }
+      { texto: 'Subir al faro', ir: 'cap3_inicio', pasaTurno: true, efecto: (s) => { s.flags.acto = 3; } }
     ]
   },
 
-  cap3_cocina: {
-    lugar: 'El Vigía · La cocina',
+  /* ═══════════ ACTO 3 · 90-120 MIN · EL FARO Y LOS FINALES ═══════════ */
+
+  cap3_inicio: {
+    lugar: 'Puerto Calado · El faro · Sala del mecanismo · 22:50',
     texto:
-`La cocina del bar funciona: el fuego es una lámpara de sal encendida desde 1986, y en la olla, un guiso de vigilia SIN nadie cocinándolo, manteniéndose solo.
+`La puerta del faro cede con un gemido de bisagra que no se usa desde hace cuarenta años. Dentro, la escalera de caracol sube en espiral entre telarañas tiesas de sal, y el zumbido del generador —que Tomás arrancó a medias hace dos días y ya no se ha parado del todo— late en cada escalón.
 
-En la pared, el calendario de 1986 abierto en octubre, con las siete noches del faro marcadas a lápiz y la octava marcada con un círculo: HOY, EN EL FUTURO, escribió alguien en 1986, sabiendo que el futuro llegaría.
+La sala del mecanismo es una nave circular: el gigantesco reloj de la lente, suspendido en su jaula de latón, quieto; la palanca del giro, forrada en cuero seco; y en el suelo, en tiza blanca, un círculo con diecinueve nombres.
 
-El mecánico abre el congelador: dentro, perfectamente ordenados en fila, siete jerséis de lana, doblados, secos, con nombre bordado en el cuello. Los siete nombres contados.`,
+En el centro del círculo, escrito con la misma tiza y subrayado tres veces: LA LÁMPARA ES LA BOCA. QUE CUENTE.
+
+Y contra la pared, de espaldas, mirando por la ventana del norte el mar invisible: una figura con chaqueta de farero.
+
+No se vuelve. Habla con la voz de un hombre que lleva cuarenta años hablando solo, y que hoy, por primera vez, está contento.
+
+—Vera Solís. Tomás Herrera. La niebla me ha dictado sus nombres toda la semana. —Silencio—. Yo soy Olegario Mar. Fui farero de este faro hasta la noche en que apagaron mi luz para robarse un barco, y encendí tarde, y juré contar la verdad, y me quedé aquí dentro para pagarla.
+
+La figura se gira apenas un cuarto: solo se le ve el perfil de sombra y la mano izquierda llena de anillos de latón.
+
+—La niebla son los recuerdos de los diecinueve y de sus familias. El faro es el guardián que los contiene. La lámpara rota ya no repele nada: por eso la marca crece en sus espaldas, como el mar dejando recibo. Y ahora tienen delante la última decisión de esta historia, y es la mía también, porque yo llevo cuarenta años esperando a que alguien venga a relevarme o a rematarme.
+
+Señala la escalera que sube a la linterna.
+
+—Todo lo que se hace arriba se hace para siempre. Piensen mientras suben.`,
     alEntrar: (s) => {
-      s.pistas.push('Congelador de El Vigía: siete jerséis con los siete nombres bordados. La octava noche marcada "HOY, EN EL FUTURO".');
+      if (s.flags.cap3inicio) return;
+      s.flags.cap3inicio = true;
+      s.flags.habloOlegario = true;
+      s.pistas.push('Olegario Mar, en persona: la niebla son los recuerdos de los 19 y sus familias; el faro los contiene; la lámpara rota ya no repele la niebla; la marca es el recibo. «Todo lo que se hace arriba se hace para siempre.»');
+      eventoTelefono(s, 'olegario', 'el', 'Ya estoy aquí abajo. Todo lo que se hace arriba se hace para siempre. Eliga cada uno lo que su peso aguante.', true);
+      ajustarNiebla(s, 5);   // entrar en el faro sellado: la barra amenaza
+      Sonido.stinger(); temblor();
     },
     opciones: [
-      { texto: 'Volver al comedor', ir: 'cap3_bar', pasaTurno: true },
-      { texto: 'Buscar la farería', ir: 'cap3_fareria', pasaTurno: true }
+      { texto: 'Subir a la linterna', ir: 'cap3_linterna', pasaTurno: true },
+      { texto: 'Bajar corriendo: esto no es humano', ir: 'cap3_huir', pasaTurno: true }
     ]
   },
 
-  cap3_fareria: {
-    lugar: 'San Telmo · La farería',
+  cap3_linterna: {
+    lugar: 'Puerto Calado · La linterna del faro · 23:30',
     texto:
-`La farería —la casa del farero— tiene el fuego encendido y la mesa PUESTA PARA TRES, con la silla del fondo dada la vuelta.
+`La linterna es una bola de cristal y latón sobre el mar de niebla. El reflector parabólico ocupa toda la pared norte, con el bulbo central —la lámpara— roto en mil pedazos dentro de su jaula, como una bombilla de museo que alguien apedreó desde dentro.
 
-En la pared, retratos: Aurelio joven, una mujer con la risa ancha, y una niña con un lazo. La niña es SILVIA. La mujer con la risa ancha, su madre, está tachada en la foto del Ancla: la cuarta por la izquierda, la cara tachada.
+Dentro del reflector, tal y como dijo Salvador, hay un papel doblado en cuatro, seco dentro de su plástico de pan de hace cuarenta años. La letra de Olegario, apretada, con una firma en sangre:
 
-La periodista lo ve de golpe: la cara tachada de la fotografía de 1986 no es un castigo. Es el MAR COBRANDO su nombre contado: la madre de Silvia, la mujer del farero.`,
+"YOA, AURELIO BASTIDA (ALCALDE), ORDENÓ APAGAR EL FARO ESTA NOCHE PARA QUE EL BARCO 'LA CARACOLA', QUE TRAÍA LAS NÓMINAS DEL PUEBLO, CHOCARA Y FUESE SAQUEADO. EL BARCO SE HUNDIÓ CON 19 TRIPULANTES Y SUS FAMILIAS A BORDO. YO LO VI DESDE LA LANTERNA Y LLEGUÉ TARDE. DIOS ME PERDONE: LLEGUÉ TARDE. — Olegario Mar."
+
+Con la mitad de Bastida —el medio papel de calco que Vera robó— las dos mitades encajan perfectamente: firma entera, sello entero, fecha entera. La prueba completa del crimen.
+
+Y entonces la lámpara se ilumina.
+
+No se enciende: se ilumina. Los mil pedazos rotos brillan a la vez con una luz de acuario, y las voces de la niebla suben por la escalera de caracol como una marea que por fin encuentra su cauce: "la nómina", "mami tengo frío", "somos diecinueve", "quién apagó la luz".
+
+La figura de Olegario está en el umbral de la linterna. Se puede ver la cara, por fin: la de un hombre de 50 años que envejeció 40 sin dormir.
+
+—Reparen la lámpara y la verdad sale a la luz —dice—. Se retira la niebla. Se acaban las marcas. Se juzga al pueblo. Cada uno cobra lo suyo... y cada uno paga lo suyo.
+
+—¿Y si no la arreglamos?
+
+—Entonces la niebla seguirá subiendo, como ha subido toda la semana, hasta cubrir el pueblo entero. Con todos dentro. —Se gira hacia el mar—. Hay otras salidas, ya lo sé. El mar siempre acepta un trato. Pero esta es la cuenta: luz a cambio de verdad. Es lo único que ellos quieren. Justicia, no venganza.
+
+Bajo, en el pueblo, las farolas de la calle del Muelle se apagan una a una, de norte a sur, como una fila de velas que alguien va soplando.
+
+La barra de niebla ya no sube despacio. Ahora corre.`,
     alEntrar: (s) => {
-      if (!s.flags.fotoVerdad) {
-        s.flags.fotoVerdad = true;
-        s.pistas.push('La cara tachada de la foto de 1986 es la madre de Silvia, la mujer de Aurelio: uno de los siete nombres contados.');
-      }
+      if (s.flags.linterna) return;
+      s.flags.linterna = true;
+      s.inventario.push('La mitad de Olegario del documento (firmada en sangre)');
+      s.pistas.push('Las dos mitades encajan: prueba completa del crimen de La Caracola. La lámpara se ilumina con los pedazos rotos. Olegario: «luz a cambio de verdad». Las farolas del pueblo se van apagando: la niebla corre.');
+      ajustarNiebla(s, 8);
+      relampago(); temblor();
     },
     opciones: [
-      { texto: 'Buscar el dormitorio de Aurelio', ir: 'cap3_dormitorio', pasaTurno: true },
-      { texto: 'Ir a la iglesia de San Telmo', ir: 'cap3_iglesia', pasaTurno: true }
+      { texto: 'Tomás repara la lámpara (final: La luz vuelve)', ir: 'cap3_fin_luz', rol: 'B', si: (s) => !s.flags.tomasMuerto, efecto: (s) => { s.flags.eleccionFinal = 'luz'; } },
+      { texto: 'Exigir la confesión del alcalde: que se entregue al mar (final: La justicia del mar)', ir: 'cap3_fin_justicia', pasaTurno: true, efecto: (s) => { s.flags.eleccionFinal = 'justicia'; } },
+      { texto: 'Aceptar el relevo: queda TOMÁS de guardián (final: El guardián)', ir: 'cap3_fin_guardian', rol: 'B', si: (s) => !s.flags.tomasMuerto, efecto: (s) => { s.flags.eleccionFinal = 'guardian'; s.flags.eleccionGuardian = 'tomas'; } },
+      { texto: 'Aceptar el relevo: queda VERA de guardiana (final: El guardián)', ir: 'cap3_fin_guardian', rol: 'A', si: (s) => !s.flags.veraMuerta, efecto: (s) => { s.flags.eleccionFinal = 'guardian'; s.flags.eleccionGuardian = 'vera'; } },
+      { texto: 'Quedarse con el dinero del salvage: traicionar la verdad (final: El recuerdo eterno)', ir: 'cap3_fin_dinero', rol: 'B', si: (s) => s.flags.objetoSalvador && !s.flags.tomasMuerto, efecto: (s) => { s.flags.eleccionFinal = 'dinero'; } }
     ]
   },
 
-  cap3_dormitorio: {
-    lugar: 'La farería · El dormitorio',
+  cap3_huir: {
+    lugar: 'Puerto Calado · Bajada del faro · La huida',
     texto:
-`El dormitorio de Aurelio: la cama hecha del lado derecho, del lado izquierdo deshecha, como si alguien durmiera la mitad de una sola persona.
+`Hay huidas valientes y huidas con las piernas mojadas. Esta es de las segundas: los dos bajan la escalera de caracol tan rápido que la figura de Olegario no se molesta ni en girarse.
 
-En la mesilla: el DIARIO de Aurelio, el original. La letra se desordena hacia el final, pero se lee:
+—Nadie se va de esta historia por la escalera —dice la voz detrás, sin enfado—. Solo se sale por la linterna.
 
-«1986. La luz ha empezado a decir mi nombre. Yo conté siete, y el octavo que falta es el mío: el que la cuenta también es contado, cuando llega su noche. He apagado el haz en la noche de mi nombre para no oírla. Pero he dejado el generador listo, y el cable hacia abajo, para el día en que alguien con menos nombre que yo venga a encenderlo.»
+Afuera, el sendero del acantilado ha desaparecido: la niebla lo ocupa todo, hasta la rodilla, como una marea que sube por dentro de la tierra. Los faros del pueblo, abajo, ya solo son tres puntos: el resto se ha apagado.
 
-«Ese día es hoy. Bienvenidos al turno de noche.»`,
+A mitad de bajada, los dos se paran, jadeando. Vera mira atrás, hacia arriba: la torre blanca con su linterna iluminada de acuario. Tomás mira el móvil: un mensaje del hospital, de las 23:14: "Miguel estable. La intervención sigue programada si el ingreso se abona antes del viernes."
+
+Los dos han venido a este pueblo a ganar algo. Y los dos acaban de entender que el premio solo se recoge arriba.
+
+La huida se detiene sola. Y los dos rivales, sin ponerse de acuerdo (los rivales nunca se ponen de acuerdo), vuelven sobre sus pasos hacia la luz de acuario.
+
+La niebla los deja pasar. Hoy quiere que lleguen.`,
     alEntrar: (s) => {
-      if (!s.flags.diarioAurelio) {
-        s.flags.diarioAurelio = true;
-        s.pistas.push('Diario de Aurelio: apagó el haz en su propia noche para no ser cobrado. Dejó el generador y el cable listos para quien viniera.');
-      }
+      if (s.flags.huida) return;
+      s.flags.huida = true;
+      ajustarNiebla(s, 6);   // la huida pierde tiempo: la niebla aprovecha
+      eventoTelefono(s, 'miguel', 'el', 'Papá, me he despertado y había niebla en la habitación. La enfermera dice que no hay niebla. Papá, ¿por qué la veo?', true);
     },
     opciones: [
-      { texto: 'Buscar la casa de la llave del mecanismo', ir: 'cap3_llave', pasaTurno: true },
-      { texto: 'Ir a la iglesia de San Telmo', ir: 'cap3_iglesia', pasaTurno: true }
+      { texto: 'Volver arriba: acabar lo que se empezó', ir: 'cap3_linterna', pasaTurno: true }
     ]
   },
 
-  cap3_llave: {
-    lugar: 'La farería · La caja de la llave',
+  /* ── LOS FINALES ── */
+
+  cap3_fin_luz: {
+    lugar: 'Puerto Calado · La linterna · LA LUZ VUELVE',
     texto:
-`En el arcón del pie de la cama, envuelta en la bayeta del badajo, la LLAVE DEL MECANISMO: no la llave de latón de la puerta —esa la tiene Ordóñez y vosotros—, sino la llave de la lente: un cilindro de latón pesado, con el grabado «2.533·2.540».
+`Tomás Herrera trabaja como trabaja siempre: en silencio y bien. Los pedazos de la lámpara no se pueden soldar, pero el bulbo se puede sustituir, y cuarenta años de diésel municipal en el generador son cuarenta años de alguien esperando esto.
 
-La llave de la lente es lo que hace que el haz CUENTE. Sin ella, el mecanismo gira y la luz sale, pero MUDA.
+Vera, mientras, monta la prueba: las dos mitades del documento, la factura del combustible, las fotos del manual, la noche entera de Salvador grabada en el móvil. El trabajo de dos personas que no se han hablado en toda la semana y se lo han robado todo mutuamente.
 
-La periodista entiende el último detalle del inventario: la fotocélula a verificar, el cable, la llave... Aurelio dejó el faro a punto de hablar, y el pueblo de arriba, cuarenta años, cortándole la palabra.`,
-    alEntrar: (s) => {
-      if (!s.flags.llaveLente) {
-        s.flags.llaveLente = true;
-        s.inventario.push('Llave de la lente (2.533·2.540)');
-        s.pistas.push('La llave de la lente hace que el haz CUENTE. Con la puerta abierta y la llave, el faro puede hablar.');
-      }
-    },
-    opciones: [
-      { texto: 'Subir al faro a encender el haz', ir: 'cap4_inicio', pasaTurno: true },
-      { texto: 'Explorar la iglesia de San Telmo', ir: 'cap3_iglesia', pasaTurno: true }
-    ]
-  },
+La lámpara nueva entra en su jaula. Tomás conecta. El generador, abajo, ruge por fin a pleno pulmón: la sala entera vibra como un corazón que despierta.
 
-  cap3_iglesia: {
-    lugar: 'San Telmo · La iglesia anegada',
-    texto:
-`La iglesia de San Telmo: la pila bautismal ARA en la puerta, con agua de 1986 que no se ha derramado. El altar, con las velas invertidas —los pueblos anegados encienden para abajo, hacia el cielo del fondo.
+Y el faro de Puerto Calado enciende por primera vez en cuarenta años.
 
-En el púlpito, el registro parroquial, abierto en la página del 12 de octubre de 1986, con los SIETE NOMBRES contados, y en el margen, con letra de Aurelio:
+El haz sale horizontal, barre la niebla, y la niebla —esto es lo que nadie filmed jamás— se retira. No se disipa: se retira, como un ejército que levanta el cerco, metida hacia el mar, y en su retirada se oye lo que la niebla ha contenido siempre: diecinueve voces y sus familias, diciendo buenos días, diciendo adiós, diciendo gracias.
 
-«Y el octavo, el que encienda.»
+Las marcas de las espaldas de Vera y Tomás se quedan quietas para siempre, ya no crecerán: son la cicatriz de los que ayudaron.
 
-La campana de la iglesia de San Telmo —la del latido— cuelga del coro: sin badajo, tocándose a sí misma, desde dentro, con el agua, en el compás TUM-TUM que oís desde arriba desde hace cuarenta años.`,
-    alEntrar: (s) => {
-      if (!s.flags.registroSanTelmo) {
-        s.flags.registroSanTelmo = true;
-        s.pistas.push('Registro de San Telmo: 7 nombres + "y el octavo, el que encienda". La campana del latido cuelga del coro de esta iglesia.');
-      }
-      ajustarNiebla(s, 5);
-    },
-    opciones: [
-      { texto: 'Subir al coro a ver la campana', ir: 'cap3_coro', pasaTurno: true },
-      { texto: 'Volver a la farería por la llave', ir: 'cap3_fareria', pasaTurno: true }
-    ]
-  },
+La verdad sale: Vera vende la historia —su ascenso, su portada, su byline en el papel— y el escándalo cae sobre los Bastida. El ayuntamiento paga con el dinero del silencio destapado lo que el seguro no cubría, y a la semana siguiente, en un hospital de la capital, a Miguel Herrera lo operan con el dinero del escándalo. La operación sale bien.
 
-  cap3_coro: {
-    lugar: 'San Telmo · El coro, la campana del latido',
-    texto:
-`La campana del latido, desde el coro: con el agua a la cintura, tocándose a sí misma. El badajo que quitó Ordóñez del pueblo de arriba NO es de esta campana: los tallos no encajan.
+El pueblo perdona pero no olvida: la plaza pasa a llamarse "De los Diecinueve", y cada aniversario, la lámpara del faro da diecinueve vueltas antes de quedarse fija.
 
-La periodista lo apunta: hay DOS badajos. Uno para la campana de la plaza (el de la iglesia de arriba), y uno para ESTA: y este último tiene que estar aún... en la plaza, escondido, o en manos de alguien que no sabe qué sostiene.
+Olegario Mar ya no está en el faro. Nadie lo vio irse. Pero en la capilla, a la mañana siguiente, hay diecinueve caracolas nuevas, intactas, alineadas en el altar: la primera ofrenda que reciben limpias en cuarenta años.
 
-La campana, al verlos, cambia el compás: de TUM-TUM a un compás de RELEVO: tres golpes y una pausa. Un código de farero: "el turno llega".`,
-    alEntrar: (s) => {
-      s.pistas.push('La campana de San Telmo necesita SU badajo (distinto del de la plaza). Ahora llama con código de farero: "el turno llega".');
-      eventoTelefono(s, 'vigia', 'el', 'Buscad el segundo badajo arriba. El que apagó la plaza guardó el de abajo: no sabía que lo tenía.', true);
-    },
-    opciones: [
-      { texto: 'Volver arriba a buscar el badajo de abajo', ir: 'cap3_subir_badajo', pasaTurno: true },
-      { texto: 'Seguir explorando el pueblo', ir: 'cap3_calle', pasaTurno: true }
-    ]
-  },
-
-  cap3_subir_badajo: {
-    lugar: 'Puerto Niebla · La vuelta por el taller del padre Anselmo',
-    texto:
-`El padre Anselmo, al oír lo del segundo badajo, no se sorprende:
-
-—El badajo de abajo llegó a la playa en el 87, en el cajón de sardinas. Lo guardé donde guardo lo que no entiendo: en el sagrario.
-
-Del sagrario —con la reverencia de quien devuelve un malentendido— saca un cilindro de hierro más pesado que el corazón de un reloj de estación:
-
-—Llevadlo a su campana. Y perdonadlo: cuarenta años tocando solo es mucho tiempo para un badajo.
-
-PUZZLE-3 (futuro): el badajo de abajo solo se puede montar tras alinear tres contrapesos del coro. Dejad el hueco marcado en la historia: hoy el badajo sube en la mano.`,
-    alEntrar: (s) => {
-      if (!s.flags.badajoAbajo) {
-        s.flags.badajoAbajo = true;
-        s.inventario.push('Badajo de la campana de San Telmo');
-        s.pistas.push('El badajo de abajo llegó con el mar en 1987 y estuvo en el SAGRARIO de la iglesia de arriba.');
-      }
-    },
-    opciones: [
-      { texto: 'Bajar a San Telmo a montarlo', ir: 'cap3_montar', pasaTurno: true },
-      { texto: 'Subir primero al faro con la llave de la lente', ir: 'cap4_inicio', pasaTurno: true }
-    ]
-  },
-
-  cap3_montar: {
-    lugar: 'San Telmo · El coro, la campana callada',
-    texto:
-`El badajo de abajo entra en su campana con un clic que se oye en toda la bahía —ARRIBA también.
-
-La campana de San Telmo, con su badajo, hace lo que llevaba cuarenta años queriendo hacer: TOCA EL TURNO. Doce golpes, con compás de reloj, terminando en la hora en punto.
-
-El agua de la iglesia baja un palmo. El pueblo entero de San Telmo, calle por calle, retoma EL TIEMPO: las farolas parpadean y se estabilizan, la radio del kiosco encuentra la canción que llevaba cuarenta años buscando.
-
-El latido TUM-TUM se convierte en un TUM sereno, de reloj de pie, con el compás del trabajo bien hecho.`,
-    alEntrar: (s) => {
-      if (!s.flags.campanaMontada) {
-        s.flags.campanaMontada = true;
-        s.pistas.push('La campana de San Telmo, con su badajo, tocó EL TURNO: 12 golpes. El pueblo anegado retomó el tiempo. El latido es ahora sereno.');
-        ajustarNiebla(s, -10);
-        Sonido.campana();
-      }
-    },
-    opciones: [
-      { texto: 'Subir al faro: llegó la hora de encender', ir: 'cap4_inicio', pasaTurno: true },
-      { texto: 'Ver el pueblo despierto de San Telmo', ir: 'cap3_despierto', pasaTurno: true }
-    ]
-  },
-
-  cap3_despierto: {
-    lugar: 'San Telmo · El pueblo con el tiempo',
-    texto:
-`San Telmo, con el tiempo retomado, ya no está DETENIDO: está ABIERTO. Los tenderetes tienen ropa tendida de 1986 al viento suave del fondo, y el quiosco vende —gratis, con la paciencia de lo que no tiene prisa— periódicos de la mañana del 13 de octubre de 1986.
-
-En la primera página: "EL FARO DE PUERTO NIEBLA SE APAGA POR MANTENIMIENTO. EL PUEBLO CELEBRA."
-
-La historia de arriba cuenta que el pueblo HIZO FIESTA. La de abajo cuenta otra cosa: en la foto de la fiesta, nadie sonríe. Todos miran al cielo, como cuando se espera una tormenta que no llega.
-
-El mar no inundó San Telmo: San Telmo se HUNDIÓ EN SILENCIO para que el faro dejara de contar. Un pueblo entero, de acuerdo, se apagó para salvar a los nombres que quedaban.`,
-    alEntrar: (s) => {
-      s.pistas.push('San Telmo se hundió EN SILENCIO, de acuerdo, para que el faro dejara de contar: un pueblo se apagó para salvar a los demás.');
-    },
-    opciones: [
-      { texto: 'Subir al faro a encender', ir: 'cap4_inicio', pasaTurno: true },
-      { texto: 'Volver a la farería', ir: 'cap3_fareria', pasaTurno: true }
-    ]
-  },
-
-  /* ═══════════════ CAPÍTULO 4 · LA NOCHE DEL RELEVO ═══════════════ */
-
-  cap4_inicio: {
-    lugar: 'Faro de Puerto Niebla · Sala del mecanismo, 21:38',
-    texto:
-`Arriba, en el faro, el mecanismo espera: engrasado, con el cableado nuevo, el interruptor del cobertizo quitado, y la lente lista para la llave.
-
-Falta UNA decisión, y es la de la historia: QUIÉN enciende. La periodista o el mecánico. El que enciende, firma. El que no enciende, acompaña.
-
-El teléfono vibra: número desconocido. Es la última llamada del Vigía.
-
-Del mar, el TUM sereno de la campana montada: el compás de reloj. El pueblo de abajo está a la espera, con las farolas encendidas y las manos en los bolsos.
-
-La niebla, por primera vez en cuarenta años, ha bajado del pueblo: se RETIRA de las farolas y deja el camino a la colina limpio como una avenida.`,
-    alEntrar: (s) => {
-      if (!s.flags.cap4) {
-        s.flags.cap4 = true;
-        eventoTelefono(s, 'vigia', 'el', 'Última llamada. Uno enciende. Uno firma. El que firma, oirá su nombre en el haz una sola vez: luego, libre. El que acompaña, escucha. No hay mal papel: hay turno.', true);
-        ajustarNiebla(s, -5);
-      }
-    },
-    opciones: [
-      { texto: 'La periodista enciende el haz', ir: 'cap4_enciende', efecto: (s) => { s.flags.quien = 'A'; }, pasaTurno: true },
-      { texto: 'El mecánico enciende el haz', ir: 'cap4_enciende', efecto: (s) => { s.flags.quien = 'B'; }, pasaTurno: true },
-      { texto: 'Discutirlo un último turno', ir: 'cap4_decidir', pasaTurno: true }
-    ]
-  },
-
-  cap4_decidir: {
-    lugar: 'Faro · La decisión compartida',
-    texto:
-`Se miran como se miran los que han leído una misma historia a dos voces.
-
-—El que firma —dice la periodista— es el que cuenta. Mi oficio es contar. Pero el que enciende es el que MANTIENE. Tuyo es el oficio de mantener arriba lo que se enciende.
-
-El mecánico pone la llave de la lente en la mesa, entre los dos, sin soltarla del todo:
-
-—Mi padre decía que una máquina bien mantenida no traiciona a quien la enciende. Yo la he mantenida. La enciendo yo.
-
-La periodista asiente con la cabeza de quien firma una noticia que ha comprobado dos veces.
-
-—La firma es tuya. La historia, de los dos.`,
-    opciones: [
-      { texto: 'El mecánico enciende: la máquina es suya', ir: 'cap4_enciende', efecto: (s) => { s.flags.quien = 'B'; }, pasaTurno: true },
-      { texto: 'La periodista enciende: contar es su oficio', ir: 'cap4_enciende', efecto: (s) => { s.flags.quien = 'A'; }, pasaTurno: true }
-    ]
-  },
-
-  cap4_enciende: {
-    lugar: 'Faro · La vuelta completa',
-    texto:
-`La llave de la lente entra en el mecanismo con la suavidad de una llave que vuelve a su casa. El generador, abajo, arranca con el orgullo de un diésel bien mantenido.
-
-El haz, después de cuarenta años, GIRA. Y con el girar, el haz CUENTA: el haz dice, en su lengua de luz y de compás, los nombres: siete, uno por cada vuelta de peldaño de la escalera de reflejos.
-
-Los nombres contados, en San Telmo, se levantan: en la farería se oye la risa ancha de la mujer de Aurelio. En la plaza de arriba, Silvia oye la campana de su madre y llora sin haber abierto la puerta del Ancla.
-
-La octava vuelta es la última.`,
-    alEntrar: (s) => { document.body.classList.add('fin-haz'); Sonido.campana(); },
-    opciones: [
-      { texto: 'Sostener la octava vuelta', ir: 'cap4_octava', pasaTurno: true }
-    ]
-  },
-
-  cap4_octava: {
-    lugar: 'Faro · La octava vuelta',
-    texto:
-`La octava vuelta, la del nombre de quien enciende, se sostiene sola un instante —y en el haz, durante ese instante, el faro dice, con la voz de la lente, EL NOMBRE.
-
-El nombre de quien encendió.
-
-Quien lo ha sostenido lo oye completo, entero, sin miedo: el mar no cobra: CONFIRMA. Y al confirmarlo, lo suelta: libre, lavado, con la piel de gallina de los que ya no deben nada.
-
-El haz sigue girando, ya sin decir nada: una luz normal, de un faro normal, que gira para los barcos de una costa que vuelve a tener cartas de navegación.
-
-Abajo, la niebla de cuarenta años se DISUELVE en el agua, como se disuelve un compromiso incumplido cuando llega su fecha.`,
-    alEntrar: (s) => {
-      if (!s.flags.hazLibre) {
-        s.flags.hazLibre = true;
-        s.pistas.push('El haz contó los siete nombres y CONFIRMÓ el octavo sin cobrarlo: quien encendió quedó libre. La niebla se disolvió.');
-      }
-      ajustarNiebla(s, -30);
-    },
-    opciones: [
-      { texto: 'Bajar a San Telmo: el pueblo os llama', ir: 'cap5_inicio', pasaTurno: true }
-    ]
-  },
-
-  /* ═══════════════ CAPÍTULO 5 · EL RELEVO ═══════════════ */
-
-  cap5_inicio: {
-    lugar: 'San Telmo · La plaza del pueblo anegado, con tiempo',
-    texto:
-`San Telmo, con el haz girando arriba y el tiempo retomado abajo, es un pueblo de farolas encendidas y gente que YA PUEDE ESTAR.
-
-En la plaza, los siete nombres contados —la risa ancha, el padre de Silvia, el cartero, la maestra, el farero joven, el de la silla de ruedas, el niño de la pelota— sostienen faroles y hablan en un murmullo de misa.
-
-Aurelio, con las manos de farero y la sonrisa que se desordena hacia el final, os tiende la bitácora del Vigía:
-
-—El turno es vuestro si lo queréis. No es un cargo: es una costumbre. Yo ya he contado lo mío.
-
-La campana del coro da la hora en punto. El agua de la iglesia, en el hueco del badajo, brilla limpia.`,
-    alEntrar: (s) => {
-      if (!s.flags.cap5) {
-        s.flags.cap5 = true;
-        eventoTelefono(s, 'tomas', 'el', 'Ladrido. Ladrido. Ladrido. Os dejo mi sitio de jardín: yo ya no necesito farolas. Venid cuando queráis.', true);
-      }
-    },
-    opciones: [
-      { texto: 'Aceptar el relevo: quedarse de Vigía', ir: 'cap5_fin_quedarse', pasaTurno: true },
-      { texto: 'Rechazarlo: volver al mundo de arriba', ir: 'cap5_fin_volver', pasaTurno: true },
-      { texto: 'Preguntar si se puede hacer ambas cosas', ir: 'cap5_ambas', pasaTurno: true }
-    ]
-  },
-
-  cap5_ambas: {
-    lugar: 'San Telmo · La pregunta de las dos orillas',
-    texto:
-`—¿Se puede vivir arriba y velar abajo? —pregunta la periodista.
-
-Aurelio se ríe con la boca cerrada, como ríen los que han leído mucho:
-
-—Yo viví arriba cuarenta años con el oficio de abajo, y nadie lo notó salvo la niebla. El Vigía es una costumbre, no una cadena: se escribe, se cuenta, se enciende cuando toca.
-
-Señala el teléfono de la periodista, que vibra con un número desconocido:
-
-—El oficio se lleva en el bolsillo. El resto es vuestra vida. Id y venid: la escalera de reflejos no la quita nadie, y el badajo no se pierde dos veces.
-
-El mecánico apunta la dirección de la escalera en su cuaderno, con la letra de bitácora de quien anota un encargo que durará.`,
-    alEntrar: (s) => { s.pistas.push('El relevo se puede compatibilizar: "el oficio se lleva en el bolsillo. Id y venid."'); },
-    opciones: [
-      { texto: 'Quedarse esta noche de guardia', ir: 'cap5_fin_quedarse', pasaTurno: true },
-      { texto: 'Volver al mundo de arriba', ir: 'cap5_fin_volver', pasaTurno: true }
-    ]
-  },
-
-  cap5_fin_quedarse: {
-    lugar: 'San Telmo · El turno de noche',
-    texto:
-`La primera noche de guardia de los dos: la periodista con el cuaderno, el mecánico con la llave de la lente, el faro arriba girando con una luz normal y una cuenta en paz.
-
-El teléfono, a las 21:40, no vibra: LLEGA UN MENSAJE del número desconocido, por primera vez sin urgencia:
-
-«Turno aceptado. — A.»
-
-La niebla de Puerto Niebla, esa noche, se queda a un palmo del muelle, como un perro bien educado. El Ancla abre hasta las doce por primera vez en cuarenta años, y Silvia pone DOS velas nuevas en la repisa: la octava y una más, para la costumbre.
-
-En la escalera de reflejos, cada noche a las 21:40, dos personas suben y bajan con farol, contando en voz baja los barcos de una costa que por fin tiene faro, farería y relevo.
-
-—FIN · EL TURNO ACEPTADO—`,
+—FINAL 1 · LA LUZ VUELVE—`,
     final: true,
-    alEntrar: (s) => { guardarTemporada('quedarse'); },
+    alEntrar: (s) => {
+      document.body.classList.add('fin-haz');
+      Sonido.campana();
+      ajustarNiebla(s, 0);
+      guardarTemporada('luz');
+    },
     opciones: []
   },
 
-  cap5_fin_volver: {
-    lugar: 'Puerto Niebla · El camino de vuelta',
+  cap3_fin_justicia: {
+    lugar: 'Puerto Calado · El acantilado · LA JUSTICIA DEL MAR',
     texto:
-`Eligen el mundo de arriba: la vida, la costa, el periódico y el taller.
+`No arreglan la lámpara. Arreglan al culpable.
 
-San Telmo no se cierra: queda abierto como queda una casa de verano, con las llaves bajo la maceta. La escalera de reflejos sigue en el faro, y la puerta pequeña ya no exige fichas: se abre con el turno, que es la única llave que le hace falta.
+Vera Solís baja al despacho municipal a las doce de la noche con las dos mitades del documento y la grabadora encendida, y no sale hasta que Don Aurelio Bastida, 67 años, con la firma de su padre y la suya propia en la misma mesa, ha confesado delante de un notario vecino al que nadie había visto llegar en la vida.
 
-A las 21:40, cada noche, los dos sienten la electricidad en la piel —y ahora saben qué es: no es miedo. Es el faro pasando lista.
+—Mi padre ordenó apagar el faro —dice el alcalde, y la voz se le rompe como a los 67 años se rompen las cosas—. Yo lo supe siempre. Y llamé "accidente" a un crimen, y "mantenimiento" a un pacto, y "muerte natural" a una maldición que este pueblo se ganó.
 
-En el muelle, al partir, la mano del reflejo no entrega una ficha: entrega un apretón, de trabajo, de "yo también", y no retiene.
+Lo escoltan, los tres, hasta el acantilado. La niebla abre un pasillo exacto: un túnel de plomo con el mar al fondo, como un pasillo de tribunal.
 
-—FIN · LA CASA DE VERANO—`,
+Bastida se quita los zapatos. Es un gesto antiguo de esta costa: el que se entrega al mar no lastima a la rompiente con su peso de tierra.
+
+—Serán los muertos número 30 y 31 —dice mirando a Vera y a Tomás—. Les dije la verdad esa vez, al menos.
+
+El mar lo recoge sin ruido. La niebla, tras él, empieza a retirarse: no del todo, no como en el final limpio, pero se retira de las calles, se retira de las espaldas.
+
+Vera y Tomás quedan marcados de por vida: la caracola tenue en la espalda, la fase que ya no avanza pero tampoco se borra. El pueblo no los nombra héroes: los nombra "los que trajeron al alcalde al agua", que en Puerto Calado es un elogio incómodo.
+
+Miguel es operado con el dinero del silencio de otros Bastida en la provincia, que pagan por no salir en la noticia. Sale bien.
+
+Y cada noche, cuando la niebla vuelve a crecer, en el faro se ve una luz nueva: no la lámpara rota —sigue rota—, sino una linterna de mano, vieja, la de Olegario, colocada en el balcón por manos que nadie ve. Encendida en el punto correcto. La única ley que la niebla respeta.
+
+—FINAL 2 · LA JUSTICIA DEL MAR—`,
     final: true,
-    alEntrar: (s) => { guardarTemporada('volver'); },
+    alEntrar: (s) => {
+      Sonido.campana();
+      ajustarNiebla(s, 10);
+      guardarTemporada('justicia');
+    },
+    opciones: []
+  },
+
+  cap3_fin_guardian: {
+    lugar: 'Puerto Calado · La linterna · EL GUARDIÁN',
+    texto: (s) => s.flags.eleccionGuardian === 'tomas'
+      ? `—Yo me quedo —dice Tomás Herrera, y lo dice como paga las facturas: sin discurso.
+
+Le explica a Vera, con el idioma de los talleres, lo que ha entendido mirando el mecanismo toda la semana: el faro no es una máquina de dar luz, es una máquina de guardar. Alguien tiene que sostener el recuerdo de los diecinueve para que la niebla tenga un sitio donde estar y no se salga a la tierra. Olegario lleva cuarenta años haciendo ese turno. Los turnos, en el mar, se relevan.
+
+—Miguel necesita el dinero de la prima —dice Vera.
+
+—Miguel necesita un padre vivo con una espalda limpia —responde Tomás—. Y yo necesito que la niebla deje de respirar a mi hijo. Este es el trato del mar: yo me quedo, y él deja de cobrar con los nietos.
+
+Olegario le pone la mano de los anillos de latón en el hombro.
+
+—Cuarenta años hice yo. No es una condena si se elige. Es una condena si se hereda.
+
+La entrega es una noche de trabajo: Tomás, que sabe de máquinas, aprende en una hora el oficio de contar. Vera baja al pueblo con las dos mitades del documento (que publica: el ascenso, la portada, todo lo que vino a buscar) y con una transferencia de la prima del ayuntamiento que llega sola el viernes: el faro ha vuelto a tener farero, y el ayuntamiento paga fareros.
+
+Miguel es operado el jueves. Sale bien. Su padre no está en la sala de espera: está a doce kilómetros, en la linterna, con la mano en la palanca del giro, contando.
+
+Cada noche, desde el hospital, Miguel ve una luz que gira sobre el mar y le dice a la enfermera: "esa es la luz de mi papá". La enfermera sonríe, porque no hay faro encendido en esta costa desde hace cuarenta años.
+
+El niño tiene razón. La enfermera no lo sabe.
+
+—FINAL 3 · EL GUARDIÁN (versión Tomás)—`
+      : `—Yo me quedo —dice Vera Solís, y la frase le sale con la sorpresa de los que nunca se han quedado en ningún sitio—. Un exclusiva eterna. Alguien tiene que cubrir esta sección.
+
+Le explica a Tomás, con el idioma de las redacciones, lo que ha entendido mirando el mecanismo toda la semana: el faro no es una máquina de dar luz, es una máquina de guardar. Alguien tiene que sostener el recuerdo de los diecinueve para que la niebla tenga un sitio donde estar. Olegario lleva cuarenta años haciendo ese turno. Los turnos, en el mar, se relevan.
+
+—Su hijo necesita el dinero —dice.
+
+—Mi hijo necesita un mundo sin esta niebla —responde Vera, que a partir de esta noche ya no tiene ascenso pero tiene, por primera vez en 32 años, un sitio—. Además, ya no quiero vender esta historia. Quiero contarla bien. Que es distinto.
+
+Olegario le pone la mano de los anillos de latón en el hombro.
+
+—Cuarenta años hice yo. No es una condena si se elige.
+
+Tomás baja al pueblo con las dos mitades del documento y la factura del combustible: con eso y la grabación de Salvador, la empresa aseguradora del barco reabre el expediente del pecio y paga el salvage cuarenta años tarde. La operación de Miguel sale bien, pagada con dinero legal por primera vez en esta historia.
+
+Vera Solís no vuelve jamás a una redacción. Cada noche, desde la colina, una luz que ningún vecino se explica barre la niebla y la mantiene a raya, y en Puerto Calado las muertes sin causa se terminan, y las caracolas del altar están limpias.
+
+La periodista que venía a vender la verdad se quedó a guardarla.
+
+—FINAL 3 · EL GUARDIÁN (versión Vera)—`,
+    final: true,
+    alEntrar: (s) => {
+      Sonido.campana();
+      ajustarNiebla(s, 0);
+      guardarTemporada('guardian');
+    },
+    opciones: []
+  },
+
+  cap3_fin_dinero: {
+    lugar: 'Puerto Calado · La boya del pecio · EL RECUERDO ETERNO',
+    texto:
+`Hay una caja, a veinte metros, bajo la boya, con la tapa hundida hacia dentro. Y hay una ley del mar que Salvador no terminó de contar: el dinero del pecio pertenece a quien lo saque, si nadie lo reclama en cuarenta años. Salvage, se llama. El Salvamento Marítimo lo llama otra cosa cuando lo encuentra, pero nadie lo ha buscado nunca, porque al pecio no se va sin ser llamado.
+
+Tomás baja a por ella.
+
+Es un trabajo de mecánico: aparejo improvisado, tres viajes de pulmón, la caja al pañol de la lancha alquilada. Las nóminas de un pueblo entero, en billetes de hace cuarenta años que aquí nunca estuvieron muertos: los adelantos de los bancos cubren billetes viejos.
+
+Con eso, y con la prima del ayuntamiento, Miguel entra el jueves en quirófano. La operación sale bien. El niño vive, y su risa al despertar es el único sonido limpio de esta historia.
+
+Pero la lámpara no se arregla. El documento entero se queda en el bolsillo del abrigo de Tomás, porque publicarlo también es publicar el salvage, y el salvage también es un robo, y un padre que ha robado al mar delante de nadie no puede permitirse una portada.
+
+Vera se marcha con las manos vacías de ascenso y llenas de una verdad que ya no vale nada sin su otra mitad: quién va a creer a una periodista que dice "lo juro, la prueba la tiene un mecánico que se fue con el dinero".
+
+La niebla no se retira. La niebla entiende, con la paciencia de las cosas antiguas, que la traición también es una respuesta: los ahogados ofrecieron luz a cambio de verdad, y les han pagado con silencio. Así que la niebla se queda a vivir: sube un poco cada año, despacio, como los intereses, y las caracolas del altar se van deteriorando una a una, y el pueblo aprende a no salir de noche, y en los informes del hospital de la capital empieza a haber un niño, ya operado, ya sano, que dibuja en el cole una niebla con brazos y firma el dibujo con dos apellidos: el suyo... y uno que la profesora no encuentra en la lista.
+
+Tomás Herrera sale adelante. Vive. Pero cada 14 de octubre, la noche del salvamento, no duerme: se queda en el balcón mirando la niebla, con la espalda picándole una sola línea más.
+
+—FINAL 6 · EL RECUERDO ETERNO—`,
+    final: true,
+    alEntrar: (s) => {
+      Sonido.stinger();
+      ajustarNiebla(s, 25);   // la traición desata la niebla: el final amargo
+      guardarTemporada('dinero');
+    },
+    opciones: []
+  },
+
+  cap3_fin_muertos: {
+    lugar: 'Puerto Calado · El faro · LOS MUERTOS 30 Y 31',
+    texto:
+`La niebla entra en la linterna por las juntas de los cristales, con la paciencia de lo que tiene toda la noche por delante.
+
+Las marcas de las dos espaldas crecen a la vez, líneas sobre líneas, la caracola completa, las grietas corriendo como el fracturar de un plato. Vera y Tomás se dejan caer contra el reflector, cansados de una semana que ha durado toda una vida.
+
+—Los dos —dice Vera, y no es periodismo: es miedo.
+
+—Los dos —dice Tomás, y piensa en un cuarto de hospital con una cama vacía el jueves.
+
+Los faros del pueblo, abajo, se apagan del todo. La niebla se sienta sobre Puerto Calado como una mano que cierra.
+
+Al día siguiente, la doctora Iriarte firma las autopsias 30 y 31. No encuentra causa de muerte, como no encontró las 29 anteriores: solo dos caracolas deterioradas, grabadas en la espalda, una línea más rota que la del 29, como si el mar hubiera dejado el recibo con la nota del que no piensa volver a cobrar.
+
+En un hospital de la capital, el jueves, Miguel Herrera espera a un padre que no llega nunca, con la operación sin abonar, con el oso apretado, con ocho años.
+
+La esquina de la plaza de Puerto Calado, donde el alcalde dio la bienvenida a los dos forasteros, se queda con la niebla hasta arriba, para siempre, y en la tiza del círculo de la sala del mecanismo, con una letra nueva que nadie vio escribir, aparecen dos nombres más bajo los diecinueve.
+
+Total: veintiuno. El mar, que sabe contar, no falla una.
+
+—FINAL 4 · LOS MUERTOS 30 Y 31—`,
+    final: true,
+    alEntrar: (s) => {
+      Sonido.stinger();
+      ajustarNiebla(s, 100);
+      guardarTemporada('muertos');
+    },
+    opciones: []
+  },
+
+  fin_pueblo_muerto: {
+    lugar: 'Puerto Calado · 00:00 · EL PUEBLO HA MUERTO',
+    texto:
+`La barra llegó arriba. La niebla cubre el pueblo entero, densa, tóxica por la maldición, un metro, dos, diez: entra por las ventanas, por las chimeneas, por los ojos de las cerraduras, y en cada casa de Puerto Calado la gente se queda dormida con la cabeza en la mesa, o en el sofá, o en el tercer peldaño de la escalera, sin causa médica, para siempre.
+
+La doctora Iriarte muere firmando el informe 32, que se queda sin causa escrita. Salvador muere en su barco, agarrado al eslabón. Bastida muere en su despacho, con la mitad de un documento en el cajón. Miguel, a doce kilómetros, con una niebla que solo él ve, muere soñando que su papá llegaba tarde.
+
+Y en la sala del mecanismo del faro, dos forasteros se quedan dormidos contra el reflector, uno a cada lado, como dos velas que se acaban a la vez.
+
+La niebla, cubierto el pueblo, se queda quieta por fin. Ha cobrado todo lo que tenía que cobrar. Nadie queda para contarlo.
+
+EL PUEBLO HA MUERTO.
+
+El juego se reinicia desde la llegada al autobús de la línea costera. Sin excepciones. Sin rescates de última hora. Las reglas son las reglas.`,
+    final: true,
+    alEntrar: (s) => {
+      Sonido.stinger();
+      ajustarNiebla(s, 100);
+      document.body.classList.add('fin-haz');
+      s.flags.reinicio = true;
+      guardarTemporada('pueblo');
+    },
     opciones: []
   }
-
 };
-;
+
+/* LA REGLA DEL RELOJ: la niebla sube un 2% cada 15 minutos reales
+   de juego. Dos horas de partida = presión constante. */
+setInterval(() => {
+  if ($('pantalla-juego').classList.contains('oculta')) return;
+  if (S.flags.fin) return;
+  ajustarNiebla(S, 2);
+}, 15 * 60 * 1000);
 
 /* =========================================================
    6. NIEBLA, EVENTOS Y HORA
@@ -4509,24 +4152,32 @@ function ajustarNiebla(s, delta) {
   aplicarEventosNiebla(s);
   document.documentElement.style.setProperty('--niebla', s.niebla);
   Sonido.nivelNiebla();
-  if (s.niebla >= 100 && !s.flags.fin) {
-    // la niebla completa solo llega en el final
+  pintarNieblaLinea(s.niebla);          // la barra del libro, siempre a la par
+  if (s.niebla >= 100 && !s.flags.fin && !s.flags.puebloMuerto) {
+    // LA REGLA: al 100% el pueblo muere y el juego se reinicia.
+    // Sin excepciones, sin rescates de última hora.
+    s.flags.puebloMuerto = true;
+    s.flags.fin = true;
+    s.escena = 'fin_pueblo_muerto';
+    const escMuerte = escenas['fin_pueblo_muerto'];
+    if (escMuerte && escMuerte.alEntrar) escMuerte.alEntrar(s);
+    render();
   }
 }
 
 function aplicarEventosNiebla(s) {
   const v = s.eventosVistos || (s.eventosVistos = {});
   const disparar = (id, fn) => { if (!v[id] && s.niebla >= UMBRALES[id]) { v[id] = true; fn(s); } };
-  disparar('e25', () => { susurro('…no apagues la luz…'); Sonido.campana(); });
+  disparar('e25', () => { susurro('…no abras…'); Sonido.campana(); });
   disparar('e40', () => { relampago(); temblor(); });
   disparar('e55', () => {
-    eventoTelefono(s, 'vigia', 'el', '¿Ya oyes el latido? Es el mar practicando vuestros nombres.', true);
-    s.flags.habloVigia = true;
+    susurro('…somos diecinueve…');
+    eventoTelefono(s, 'iriarte', 'el', 'He medido la niebla desde el muelle: sube más rápido que ayer. Guarden fuerzas para arriba.', true);
   });
-  disparar('e70', () => { susurro('…el octavo…'); Sonido.stinger(); });
+  disparar('e70', () => { susurro('…mami tengo frío…'); Sonido.stinger(); });
   disparar('e85', () => {
-    susurro('…tu nombre…');
-    eventoTelefono(s, 'ordonez', 'el', 'Apaguen todo y bajen. YA.');
+    susurro('…ya estás marcado…');
+    eventoTelefono(s, 'bastida', 'el', 'Dejen de preguntar por el barco. DEJEN DE PREGUNTAR POR EL BARCO. Y suban al faro mañana, no hoy. Por favor.');
   });
   if (s.niebla >= 60) document.body.classList.add('parpadeo');
 }
@@ -4547,7 +4198,7 @@ function gastaBateria(s, n) {
   s.bat = Math.max(0, Math.min(100, (s.bat ?? 100) - n));
   if (s.bat <= 12 && !s.flags.batCritica) {
     s.flags.batCritica = true;
-    eventoTelefono(s, 'vigia', 'el', 'La batería de vuestro teléfono se agota. Aquí solo hay una fuente de luz que no se acaba: la del faro.');
+    eventoTelefono(s, 'olegario', 'el', 'La batería de vuestro teléfono se agota. Aquí solo hay una fuente de luz que no se acaba: la del faro.');
   }
 }
 </script>
@@ -4623,8 +4274,29 @@ function render() {
     const b = document.createElement('button');
     b.className = 'opcion';
     b.style.setProperty('--n', indiceOp++);
-    b.textContent = '— Cerrar la noche y volver al título —';
-    b.addEventListener('click', cerrarPartida);
+    if (S.flags.puebloMuerto) {
+      // LA REGLA DEL 100%: reinicio automático desde la llegada
+      b.textContent = '— EL JUEGO SE REINICIA: volver a la llegada —';
+      b.addEventListener('click', () => {
+        // empezar de nuevo desde el autobús de la línea costera,
+        // con los mismos jugadores y la niebla otra vez al 20%
+        const modo = S.modo, nombres = {
+          A: S.jugadores.A.nombre, B: S.jugadores.B.nombre
+        };
+        if (modo === 'online') Red.anunciar('reset');
+        S = estadoInicial();
+        S.modo = modo;
+        S.jugadores.A.nombre = nombres.A;
+        S.jugadores.B.nombre = nombres.B;
+        document.body.classList.remove('fin-haz', 'parpadeo');
+        document.documentElement.style.setProperty('--niebla', 20);
+        prepararLibroCerrado();
+        render();
+      });
+    } else {
+      b.textContent = '— Cerrar la noche y volver al título —';
+      b.addEventListener('click', cerrarPartida);
+    }
     cont.appendChild(b);
   } else if (!hayOpciones) {
     const p = document.createElement('p');
@@ -4942,11 +4614,43 @@ function alternarTurno() {
   render();
 }
 
+/* La barra de niebla en el formato del prompt:
+   NIEBLA: [██------] 25%  — siempre visible al pie del libro */
+function pintarNieblaLinea(n) {
+  const el = $('niebla-linea');
+  if (!el) return;
+  const diezmos = Math.round(n / 10);
+  const barra = '█'.repeat(diezmos) + '-'.repeat(10 - diezmos);
+  el.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.textContent = 'NIEBLA: [' + barra + '] ';
+  el.appendChild(lbl);
+  const num = document.createElement('span');
+  num.className = 'niebla-num';
+  num.textContent = n + '%';
+  el.appendChild(num);
+  el.classList.toggle('critica', n >= 80);
+}
+
 function renderPanel() {
   const n = Math.min(100, Math.max(0, S.niebla));
   $('fog-fill').style.width = n + '%';
   $('fog-texto').textContent = n + ' %';
   document.documentElement.style.setProperty('--niebla', n);
+  pintarNieblaLinea(n);
+
+  /* EL RELOJ DE LA PARTIDA: 2 horas reales desde que se abrió el libro.
+     El registro del turno: niebla, tiempo restante y quién tiene cada pista. */
+  if (S.inicioPartida) {
+    const resto = Math.max(0, 2 * 60 * 60 * 1000 - (Date.now() - S.inicioPartida));
+    const h = Math.floor(resto / 3600000), m = Math.floor((resto % 3600000) / 60000);
+    $('reloj-partida').textContent = h + 'h ' + String(m).padStart(2, '0') + 'm restantes';
+    const marca = document.querySelector('.niebla-linea');
+    $('registro-partida').textContent =
+      'Niebla ' + n + '% · Hora del pueblo ' + horaTexto(S.min) +
+      ' · Pistas: ' + S.jugadores.A.nombre + ' y ' + S.jugadores.B.nombre +
+      ' comparten ' + S.pistas.length + ' · Inventario: ' + S.inventario.length + ' objetos';
+  }
 
   $('info-modo').textContent = S.modo === 'online' ? 'online' : 'local';
   const er = $('estado-red');
@@ -5111,7 +4815,7 @@ function renderPistasApp() {
   const pistas = S.pistas || [];
   ul.innerHTML = '';
   if (!pistas.length) {
-    ul.innerHTML = '<li class="vacia">Aún no hay pistas. Explorad Puerto Niebla…</li>';
+    ul.innerHTML = '<li class="vacia">Aún no hay pistas. Explorad Puerto Calado…</li>';
     return;
   }
   pistas.forEach((p) => {
@@ -5216,7 +4920,7 @@ function renderChat(id) {
       div.className = 'cel-msg sistema';
       div.textContent = m.t;
     } else {
-      div.className = 'cel-msg ' + (m.q === 'yo' ? 'yo' : (id === 'vigia' ? 'voz-el el' : 'el'));
+      div.className = 'cel-msg ' + (m.q === 'yo' ? 'yo' : (id === 'olegario' ? 'voz-el el' : 'el'));
       div.textContent = m.t;
       const h = document.createElement('span');
       h.className = 'cel-hora';
@@ -5314,13 +5018,15 @@ const IA = {
     if (this.clave && navigator.onLine !== false) {
       const c = CONTACTOS[id];
       const historial = (S.chats[id] || []).slice(-8).map((m) =>
-        (m.q === 'yo' ? 'Jugador: ' : (id === 'vigia' ? 'El Vigía: ' : c.nombre.split(' ')[0] + ': ')) + m.t
+        (m.q === 'yo' ? 'Jugador: ' : (id === 'olegario' ? 'Olegario Mar: ' : c.nombre.split(' ')[0] + ': ')) + m.t
       ).join('\n');
       const prompt =
-        'Estás en un juego de misterio llamado "El Faro de las Voces". Contexto: ' +
-        'Puerto Niebla, pueblo pesquero; un faro apagado 40 años que "cuenta un nombre" cada noche que se enciende; ' +
-        'San Telmo, pueblo anegado en 1986; la niebla crece conforme avanza la noche. ' +
-        'Jugadores: ' + S.jugadores.A.nombre + ' (periodista) y ' + S.jugadores.B.nombre + ' (mecánico). ' +
+        'Estás en un juego de misterio llamado "El Faro de los Recuerdos". Contexto: ' +
+        'Puerto Calado, pueblo pesquero aislado bajo una niebla permanente y maldita; un faro apagado 40 años; ' +
+        '29 investigadores muertos sin causa médica, todos con una caracola deteriorada grabada en la espalda; ' +
+        'el barco La Caracola se hundió hace 40 años con las nóminas del pueblo, 19 tripulantes y sus familias a bordo; ' +
+        'la niebla son sus recuerdos y sube conforme los jugadores investigan (niebla al 100% = el pueblo muere). ' +
+        'Jugadores: ' + S.jugadores.A.nombre + ' (Vera Solís, periodista, 32) y ' + S.jugadores.B.nombre + ' (Tomás Herrera, mecánico, 38, hijo Miguel enfermo). ' +
         'Niebla al ' + S.niebla + '%. Escena actual: ' + (escenas[S.escena]?.lugar || '') + '. ' +
         'PERSONAJE: ' + c.vozIA + '\n\n' +
         'Historial reciente:\n' + historial + '\n\n' +
@@ -5431,7 +5137,7 @@ const Red = {
     this.miNombreOnline = $('onl-nombre-a').value.trim();
     // limpiar el estado de error de un intento anterior
     const est = $('onl-estado');
-    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.';
+    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será Vera Solís (periodista) y el invitado, Tomás Herrera (mecánico).';
     est.classList.remove('mal');
     $('reintentar-caja').classList.add('oculta');
     this.preparar();
@@ -5455,7 +5161,7 @@ const Red = {
     this.miNombreOnline = $('onl-nombre-b').value.trim();
     // limpiar el estado de error de un intento anterior
     const est = $('onl-estado');
-    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será La Periodista y el invitado, El Mecánico.';
+    est.textContent = 'Uno crea la sala; el otro se une con el código. El anfitrión será Vera Solís (periodista) y el invitado, Tomás Herrera (mecánico).';
     est.classList.remove('mal');
     $('reintentar-caja').classList.add('oculta');
     this.preparar();
@@ -5616,7 +5322,7 @@ function normalizar(d) {
   d.jugadores.B.rol = d.jugadores.B.rol || ROLES.B;
   if (d.turno !== 'A' && d.turno !== 'B') d.turno = 'A';
   if (!d.modo) d.modo = 'local';
-  if (!d.escena || !escenas[d.escena]) d.escena = 'tutorial';
+  if (!d.escena || !escenas[d.escena]) d.escena = 'cap1_inicio';
   return d;
 }
 
@@ -5625,14 +5331,14 @@ function hayPartida() {
 }
 
 /* =========================================================
-   11b. TEMPORADAS — la primera noche deja rastro para la segunda
+   11b. REGISTRO DE PARTIDA — qué final se alcanzó (estadística)
    ========================================================= */
 function guardarTemporada(final) {
   try {
     localStorage.setItem(CLAVE_TEMPORADA, JSON.stringify({
-      final,                                   // 'encendido' | 'apagado' | 'bajada'
+      final,
       nombres: { A: S.jugadores.A.nombre, B: S.jugadores.B.nombre },
-      pistas: S.pistas.slice(0, 12),           // resumen de lo que averiguaron
+      pistas: S.pistas.slice(0, 12),
       nieblaFinal: S.niebla,
       fecha: new Date().toISOString()
     }));
@@ -5712,6 +5418,8 @@ function abrirElLibro() {
   const btn = $('btn-abrir-libro');
   if (tapa.classList.contains('abriendo')) return;
   Sonido.pagina();             // frote de la tapa al abrir
+  // LA PARTIDA (2 horas reales) empieza cuando el libro se abre
+  if (!S.inicioPartida) S.inicioPartida = Date.now();
   tapa.classList.add('abriendo');
   btn.classList.add('oculta');
   // la tapa queda "abierta" un pelín antes de que el texto arranque,
@@ -6064,25 +5772,6 @@ $('btn-borrar-viejo').addEventListener('click', () => {
 document.addEventListener('pointerdown', function activarAudio() {
   Sonido.iniciar();
 }, { once: false });
-
-/* --- Locutor: voz real del narrador (on/off) --- */
-function alternarNarrador() {
-  const on = Locutor.toggle();
-  $('btn-narrador').textContent = on ? 'Voz: sí' : 'Voz: no';
-  Sonido.tic();
-}
-$('btn-narrador').addEventListener('click', alternarNarrador);
-
-/* --- Atajos de teclado: V calla o enciende al locutor --- */
-document.addEventListener('keydown', (e) => {
-  if ($('pantalla-juego').classList.contains('oculta')) return;
-  const tag = (e.target && e.target.tagName) || '';
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return; // no interceptar mientras escribe
-  if (e.key === 'v' || e.key === 'V') {
-    e.preventDefault();
-    alternarNarrador();
-  }
-});
 
 /* --- Segunda noche: desactivada — la historia ahora es una sola,
       larga, con relevo dentro (cap. 5). El botón no se muestra. --- */
