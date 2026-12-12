@@ -700,7 +700,7 @@
   }
   .columna-personaje:focus-within .foto-grande,
   .columna-personaje:hover .foto-grande{
-    filter:none;                /* al pasar el clic: la foto aparece */
+    filter:none;                /* al pasar el clic: la foto a color */
   }
   .columna-personaje:focus-within .barra-personaje,
   .columna-personaje:hover .barra-personaje{
@@ -714,26 +714,28 @@
     min-height:180px;
     object-fit:contain;
     object-position:bottom center;
-    border:1px solid rgba(201,162,90,.3);
-    border-radius:7px 7px 0 0;
-    background:#08080a;
-    /* LA IMAGEN VIVE OCULTA: negra completa; al pasar el clic encima
-       de la columna, el velo se disuelve y se ve la foto */
-    opacity:1;                   /* la caja SIEMPRE se ve (negra) */
-    filter:brightness(0) contrast(.6);
+    /* SIN CUADRO: ni borde, ni fondo, ni esquinas — la foto va suelta
+       sobre el vídeo del fondo. En reposo la PNG transparente se
+       oscurece por completo y queda SOLO LA SILUETA en negro; al
+       pasar el clic por encima de la opción se ve la foto a color.
+       El drop-shadow dibuja apenas un filo dorado en el contorno de
+       la silueta para que se recorte sobre el vídeo. */
+    filter:brightness(0)
+           drop-shadow(0 0 3px rgba(201,162,90,.28));
     transition:filter .4s ease;
   }
   .foto-multi{
     position:relative;
     display:flex;
-    align-items:center;
+    align-items:flex-end;        /* el ×2 baja al ras de las barras */
     justify-content:center;
-    /* multijugador: sin imagen — casilla negra con ×2 */
+    /* multijugador: sin imagen y sin caja — solo el ×2 suelto */
   }
   .foto-multi span{
     font-size:clamp(2rem,9vw,3.4rem);
     letter-spacing:.06em;
-    color:#6e5a3e;
+    color:#c9b494;
+    text-shadow:0 0 10px rgba(0,0,0,.85);   /* legible sobre el vídeo */
   }
   .barra-personaje{
     display:flex;
@@ -742,8 +744,7 @@
     width:100%;
     padding:.55rem .8rem;
     border:1px solid rgba(201,162,90,.3);
-    border-radius:0 0 7px 7px;   /* la barra cierra el bloque del retrato */
-    border-top:none;
+    border-radius:7px;            /* caja completa: ya no cierra un marco */
     background:rgba(20,15,9,.9);
     color:#f3ead8;
     font:inherit;
