@@ -519,13 +519,6 @@
     margin:0;
     justify-content:flex-start;
   }
-  /* el LIBRO a sangre: todo el ancho, sin recortes */
-  main #libro{
-    width:100%;
-    max-width:none;
-    margin:0 0 1.2rem;
-  }
-
   /* Turno — una línea fina sobre el libro, casi un susurro */
   #barra-turno{
     display:flex;
@@ -593,576 +586,8 @@
   /* El lugar vive ahora dentro del libro (ver bloque EL LIBRO): el
      chip azul anterior se retiró y el suyo es de tinta sobre papel. */
 
-  /* (El <p id="texto"> salió del layout: la escena se lee ahora en el
-     pliego del libro, #pagina. Se conservan sus animaciones por si se
-     reutiliza.) */
-
-  /* ============ EL LIBRO (pantalla de texto) ============
-     Un tomo ANTIGUO pintado solo con CSS, hasta el último detalle:
-     tapa de cuero repujada con brillos, corte dorado del filo de
-     hojas, cinta marcadora, pergamino con manchas y lomo central.
-     Ocupa TODO el ancho disponible y el alto sobrante. */
-  #libro{
-    position:relative;
-    flex:1 1 auto;
-    align-self:stretch;
-    min-height:280px;
-    margin:0 auto 1.4rem;
-    width:100%;
-    max-width:none;
-    --sepia:#efe5cd;            /* papel del pliego */
-    --sepia-sombra:#d4c5a3;
-    --tinta:#241a10;            /* tinta sepia muy oscura */
-    --tinta-clara:#6b5335;
-    --cuero:#3a2416;            /* cuero de la tapa */
-    --oro:#c9a25a;              /* corte dorado del filo */
-    --lomo:#26160d;
-  }
-  /* — MESA de madera antigua bajo el libro (se ve en los márgenes) — */
-  #libro::before{
-    content:'';
-    position:absolute;
-    inset:-34px -44px -46px -44px;      /* la mesa asoma alrededor */
-    z-index:-2;
-    border-radius:14px;
-    background:
-      /* arañazos finos de uso (casi plateados sobre la veta) */
-      repeating-linear-gradient(87deg,
-        transparent 0 37px, rgba(255,240,214,.05) 37px 38px, transparent 38px 91px,
-        rgba(255,240,214,.04) 91px 92px, transparent 92px 173px),
-      /* huella de taza de café, dos manchas viejas */
-      radial-gradient(ellipse 7% 10% at 16% 22%, rgba(46,26,10,.35), rgba(60,34,16,.18) 55%, transparent 75%),
-      radial-gradient(ellipse 5% 8% at 86% 12%, rgba(46,26,10,.28), transparent 70%),
-      /* laca desgastada donde el tomo reposa (fricción de décadas) */
-      radial-gradient(ellipse 70% 60% at 50% 52%, rgba(255,232,190,.07), transparent 72%),
-      /* veta de madera con nudos, tono nogal */
-      repeating-linear-gradient(93deg,
-        rgba(0,0,0,.16) 0 2px, transparent 2px 7px,
-        rgba(255,235,200,.05) 7px 9px, transparent 9px 26px),
-      radial-gradient(ellipse 120% 60% at 50% 108%, rgba(0,0,0,.5), transparent 60%),
-      radial-gradient(ellipse 4% 9% at 31% 42%, rgba(0,0,0,.35), transparent 70%),
-      radial-gradient(ellipse 3% 7% at 74% 66%, rgba(0,0,0,.3), transparent 70%),
-      linear-gradient(176deg, #6b4a2c 0%, #54371f 38%, #472e1a 62%, #3a2413 100%);
-    box-shadow:
-      0 30px 80px rgba(0,0,0,.85),
-      inset 0 0 60px rgba(0,0,0,.55),
-      inset 0 2px 0 rgba(255,232,190,.12);
-    filter:saturate(1.05);
-  }
-  /* — TAPA de cuero repujada: el marco del tomo, con brillo
-     especular arriba y cantos gastados — */
-  #libro::after{
-    content:'';
-    position:absolute; inset:0;
-    z-index:-1;
-    border-radius:10px 14px 14px 10px;
-    background:
-      /* cuero agrietado: textura de décadas (turbulence fina) */
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='140'%20height='140'%3E%3Cfilter%20id='grieta'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='1.4'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%2000.05%200%200%200%200%200.03%200%200%200%200%2000.015%200%200%200%2000.35'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23grieta)'/%3E%3C/svg%3E"),
-      /* rozaduras del uso en las esquinas (cuero pelado) */
-      radial-gradient(ellipse 6% 9% at 3% 6%, rgba(120,80,40,.5), transparent 70%),
-      radial-gradient(ellipse 5% 8% at 97% 94%, rgba(120,80,40,.45), transparent 70%),
-      radial-gradient(ellipse 10% 5% at 8% 99%, rgba(90,58,28,.4), transparent 72%),
-      /* brillo especular del cuero (arriba) */
-      linear-gradient(180deg, rgba(255,226,170,.18) 0%, transparent 22%),
-      /* repujado: DOBLE FILETE DE ORO visible (bandas de 3-4px) */
-      linear-gradient(90deg, transparent 0 5px, rgba(226,182,110,.85) 5px 8px, transparent 8px calc(100% - 8px), rgba(226,182,110,.85) calc(100% - 8px) calc(100% - 5px), transparent calc(100% - 5px)),
-      linear-gradient(180deg, transparent 0 4px, rgba(226,182,110,.7) 4px 7px, transparent 7px calc(100% - 7px), rgba(226,182,110,.7) calc(100% - 7px) calc(100% - 4px), transparent calc(100% - 4px)),
-      linear-gradient(90deg, transparent 0 12px, rgba(201,162,90,.5) 12px 14px, transparent 14px calc(100% - 14px), rgba(201,162,90,.5) calc(100% - 14px) calc(100% - 12px), transparent calc(100% - 12px)),
-      linear-gradient(180deg, transparent 0 11px, rgba(201,162,90,.45) 11px 13px, transparent 13px calc(100% - 13px), rgba(201,162,90,.45) calc(100% - 13px) calc(100% - 11px), transparent calc(100% - 11px)),
-      /* cuero con veta y esquinas oscurecidas */
-      radial-gradient(ellipse 140% 110% at 50% 50%, rgba(70,44,24,.5), rgba(28,16,9,.7) 92%),
-      linear-gradient(90deg,
-        #4a2e1b 0%, #3a2416 3%,
-        #55351f 6%, #3a2416 8%,
-        #4a2e1b 12%, #33200f 47.5%,
-        #24160d 49%, #1c1108 50%, #24160d 51%,
-        #33200f 52.5%, #4a2e1b 88%, #3a2416 92%,
-        #55351f 94%, #3a2416 97%, #4a2e1b 100%);
-    box-shadow:
-      0 26px 70px rgba(0,0,0,.9),          /* el tomo pesa */
-      0 10px 30px rgba(0,0,0,.7),
-      inset 0 0 60px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,226,170,.25);
-  }
-  /* — ESQUINAS DE LATÓN: protectores, abolladas por el uso — */
-  .esquina-laton{
-    position:absolute;
-    width:clamp(28px,4.5%,56px); height:clamp(28px,4.5%,56px);
-    z-index:1;
-    pointer-events:none;
-    background:
-      radial-gradient(ellipse 90% 70% at 30% 30%, rgba(255,240,200,.5), transparent 60%),
-      linear-gradient(135deg, #b9903f 0%, #8a6828 45%, #5e4416 80%);
-    -webkit-mask:linear-gradient(135deg, #000 0 38%, transparent 38.5%) ,
-                 linear-gradient(315deg, #000 0 38%, transparent 38.5%);
-    -webkit-mask-composite:source-in;
-    mask:linear-gradient(135deg, #000 0 38%, transparent 38.5%),
-         linear-gradient(315deg, #000 0 38%, transparent 38.5%);
-    mask-composite:intersect;
-    box-shadow:inset 0 1px 2px rgba(255,235,190,.4), inset 0 -1px 2px rgba(0,0,0,.5);
-    opacity:.92;
-  }
-  .esq-sup-izq{ top:-2px; left:-2px; }
-  .esq-inf-izq{ bottom:-2px; left:-2px; transform:scaleY(-1); }
-  .esq-sup-der{ top:-2px; right:-2px; transform:scaleX(-1); }
-  .esq-inf-der{ bottom:-2px; right:-2px; transform:scale(-1); }
-  /* COSTURA del canto interior: puntadas visibles junto al lomo,
-     como un tomo cosido de verdad (hilo de lino sobre cuero) */
-  #libro > .costura-lomo{
-    position:absolute;
-    top:clamp(18px,3.4%,40px); bottom:clamp(18px,3.4%,40px);
-    left:calc(50% - clamp(30px,7%,88px) - 14px);
-    width:9px;
-    z-index:1;
-    pointer-events:none;
-    background:
-      repeating-linear-gradient(180deg,
-        transparent 0 9px,
-        rgba(222,204,160,.75) 9px 13px,
-        transparent 13px 24px);
-    opacity:.55;
-    filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));
-  }
-  /* — CINTA marcadora: cinta de lectura que asoma bajo el tomo,
-     DESPLAZADA del centro (para no chocar con el lomo) y con muesca
-     en el pie — */
-  /* — CINTA de lectura: asoma del pie del tomo, a un costado del
-     lomo, con muesca en el extremo — */
-  #libro > .cinta-marca{
-    position:absolute;
-    left:calc(50% + 30px);        /* junto al lomo, lado derecho */
-    bottom:calc(clamp(18px,3.4%,40px) - 26px);  /* del filo del tomo, asoma 26px */
-    width:16px; height:40px;
-    z-index:3;
-    background:linear-gradient(180deg, #7a1f1f 0%, #5e1515 55%, #471111 100%);
-    box-shadow:
-      inset 1px 0 0 rgba(255,205,205,.16),
-      inset -1px 0 0 rgba(0,0,0,.5),
-      2px 3px 8px rgba(0,0,0,.6);
-    /* muesca en V del extremo, como cinta de marcador real */
-    clip-path:polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
-    pointer-events:none;
-  }
-  /* — FILO DE HOJAS: el canto de las páginas asoma por los tres
-     lados libres del tomo, hoja a hoja, como un libro de verdad — */
-  #libro > .filo-hojas{
-    position:absolute;
-    inset:calc(clamp(18px,3.4%,40px) - 6px) calc(clamp(30px,7%,88px) - 6px) calc(clamp(18px,3.4%,40px) - 8px);
-    z-index:-1;                     /* bajo el pliego, sobre la tapa */
-    border-radius:9px 12px 12px 9px;
-    background:
-      repeating-linear-gradient(180deg,
-        #e9dcc0 0 2px, #dcccae 2px 3px, #e9dcc0 3px 5px),
-      linear-gradient(178deg, #e4d7b8 0%, #d8c9a4 100%);
-    box-shadow:
-      0 2px 6px rgba(0,0,0,.55),
-      inset 0 -3px 6px rgba(90,70,40,.4),
-      inset -3px 0 5px rgba(90,70,40,.45),
-      inset 3px 0 5px rgba(255,250,230,.25);
-  }
-  /* — PLIEGOS APIOADOS: el GROSOR del tomo, hoja sobre hoja,
-     con tonos de papel desiguales y descentrado progresivo — */
-  /* cada hoja asoma por ABAJO y hacia el lomo: descentradas ya en
-     el inset, para que se vean alrededor del pliego vivo */
-  .pliego-apiado{
-    position:absolute;
-    inset:calc(clamp(18px,3.4%,40px) - 2px) clamp(30px,7%,88px) calc(clamp(18px,3.4%,40px) - 8px);
-    border-radius:8px 10px 10px 8px;
-    background:linear-gradient(176deg, #e4d6b4 0%, #d9c9a2 60%, #cbb88d 100%);
-    box-shadow:0 2px 5px rgba(0,0,0,.4);
-    z-index:0;
-    pointer-events:none;
-  }
-  .pliego-apiado.apiado-2{
-    inset:calc(clamp(18px,3.4%,40px) - 4px) calc(clamp(30px,7%,88px) + 4px) calc(clamp(18px,3.4%,40px) - 15px);
-    transform:rotate(-.4deg);
-    background:linear-gradient(176deg, #ddcdA6 0%, #d0bd93 60%, #c2ae81 100%);
-    box-shadow:0 4px 10px rgba(0,0,0,.45);
-  }
-  .pliego-apiado.apiado-3{
-    inset:calc(clamp(18px,3.4%,40px) - 6px) calc(clamp(30px,7%,88px) + 9px) calc(clamp(18px,3.4%,40px) - 22px);
-    transform:rotate(.55deg);
-    background:linear-gradient(176deg, #d5c39a 0%, #c8b285 60%, #b9a273 100%);
-    box-shadow:0 7px 16px rgba(0,0,0,.5);
-  }
-  /* sombra de contacto del bloque de hojas con la mesa */
-  .pliego-sombra{
-    position:absolute;
-    inset:calc(clamp(18px,3.4%,40px) + 8px) calc(clamp(30px,7%,88px) - 12px) calc(clamp(18px,3.4%,40px) - 6px);
-    border-radius:12px;
-    background:radial-gradient(ellipse 60% 45% at 50% 58%, rgba(0,0,0,.4), transparent 75%);
-    filter:blur(10px);
-    z-index:-2;
-    pointer-events:none;
-  }
-  /* y el pliego sube un mínimo para dar relieve a las hojas */
-  #libro-pliego{
-    position:absolute;
-    inset:clamp(18px,3.4%,40px) clamp(30px,7%,88px);  /* marco de cuero PROFUNDO */
-    z-index:2;                                        /* sobre los pliegos apilados */
-    display:flex; flex-direction:column;
-    padding:clamp(1.6rem,7%,3rem) clamp(1.2rem,12%,3.2rem);
-    padding-bottom:clamp(2.2rem,9%,3.4rem);   /* aire para el folio */
-    border-radius:8px 10px 10px 8px;
-    overflow:hidden;
-    /* PARGAMINO envejecido en capas: lomo, manchas de humedad,
-       bordes tostados y grano de papel (SVG ruido fino) */
-    background-image:
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.55'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%200%200%200%200%200.28%200%200%200%200%200.16%200%200%200%200.3%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23p)'/%3E%3C/svg%3E"),
-      radial-gradient(ellipse 34% 22% at 18% 12%, rgba(139,109,63,.2), transparent 68%),
-      radial-gradient(ellipse 26% 16% at 78% 84%, rgba(139,109,63,.17), transparent 70%),
-      radial-gradient(ellipse 20% 12% at 62% 22%, rgba(120,94,58,.13), transparent 72%),
-      radial-gradient(ellipse 30% 18% at 34% 78%, rgba(139,109,63,.16), transparent 70%),
-      radial-gradient(ellipse 3% 3% at 26% 34%, rgba(150,100,60,.35), transparent 70%),
-      radial-gradient(ellipse 2% 2% at 58% 68%, rgba(150,100,60,.3), transparent 70%),
-      radial-gradient(ellipse 2% 2% at 71% 29%, rgba(150,100,60,.28), transparent 70%),
-      radial-gradient(ellipse 1.5% 1.5% at 41% 55%, rgba(150,100,60,.3), transparent 70%),
-      radial-gradient(ellipse 8% 120% at 50% 50%, rgba(43,33,19,.42), transparent 70%),
-      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 58%, rgba(94,72,44,.38) 96%),
-      linear-gradient(178deg, #f2e8d2 0%, #ece1c6 40%, #e6d9b8 100%);
-    box-shadow:
-      inset 0 0 0 1px rgba(255,252,240,.6),
-      inset 0 0 70px rgba(96,72,40,.22),
-      inset 0 0 18px rgba(70,52,30,.28);
-  }
-  /* el LOMO: canal hundido al centro con penumbra bilateral */
-  #libro-pliego::after{
-    content:'';
-    position:absolute;
-    top:0; bottom:0; left:50%;
-    width:7px; margin-left:-3.5px;
-    z-index:1;
-    background:linear-gradient(90deg,
-      transparent 0%, rgba(58,44,26,.1) 20%,
-      rgba(38,28,16,.42) 46%, rgba(20,14,8,.55) 50%,
-      rgba(38,28,16,.42) 54%, rgba(58,44,26,.1) 80%, transparent 100%);
-    pointer-events:none;
-  }
-  /* el texto vive en las dos páginas del pliego */
-  #pagina{
-    flex:1;
-    min-height:0;
-    column-count:2;
-    column-fill:balance;
-    column-gap:clamp(1.4rem,8%,3rem);
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:clamp(1rem,1.45vw,1.22rem);
-    line-height:1.74;
-    /* TINTA GASTADA: marrón de hierro viejo con sangrado ligero,
-       como carta escrita hace cuarenta años */
-    color:#3f2c17;
-    letter-spacing:.015em;
-    overflow-wrap:break-word;
-    hyphens:manual;
-    cursor:pointer;
-    /* desgaste del papel: el texto cala con velo, no uniforme */
-    text-shadow:
-      0 .5px 0 rgba(58,40,20,.22),          /* sangrado de la tinta */
-      0 0 1px rgba(255,248,230,.18);         /* grano del papel encima */
-    filter:contrast(1.04) saturate(.92);
-  }
-  /* tinta desigual: cada 3ª palabra algo más pálida, como pluma
-     que se quedaba sin tinta */
-  #pagina .pal-voz:nth-child(3n+2){ opacity:.88; }
-  #pagina .pal-voz:nth-child(5n+4){ opacity:.8; }
-  #pagina::selection{ background:rgba(233,195,124,.3); }
-  /* (capitular retirada: la primera letra ahora es del mismo
-     tamaño que las demás, como pidió el jugador) */
-  /* LA REGLA DEL PROMPT: la barra de niebla, siempre visible al pie
-     del libro, con el formato literal NIEBLA: [██------] 25% */
-  .niebla-linea{
-    margin:.7rem clamp(1.2rem,3%,2.5rem) 0;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:.78rem;
-    letter-spacing:.18em;
-    color:var(--ink-dim,#9a8f7a);
-    text-align:center;
-    white-space:nowrap;
-    overflow-x:auto;
-  }
-  .niebla-linea .niebla-num{ color:var(--peligro,#ff6b6b); font-weight:bold; }
-  .niebla-linea.critica{ color:var(--peligro,#ff6b6b); }
-
-  .lugar{
-    margin:0 clamp(1.2rem,3%,2.5rem) 1rem;   /* aire a los lados: no cruza el lomo */
-    display:inline-flex;
-    align-items:center;
-    gap:.55rem;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:.72rem;
-    letter-spacing:.26em;
-    text-transform:uppercase;
-    color:#6b5335;
-    align-self:flex-start;
-    padding:.28rem .8rem;
-    border:1px solid rgba(107,83,53,.45);
-    border-radius:2px;
-    background:rgba(120,94,58,.12);
-  }
-  .lugar::before{
-    content:'✒';
-    font-size:.8em;
-    color:#6b5335;
-    flex:none;
-  }
-  #pista-saltar{
-    position:absolute;
-    right:1rem; bottom:.5rem;
-    margin:0;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:.72rem;
-    color:#7a6448;
-    background:rgba(240,230,206,.85);
-    border:1px solid rgba(120,94,58,.3);
-    border-radius:3px;
-    padding:.18rem .5rem;
-    box-shadow:0 1px 4px rgba(60,40,20,.25);
-    z-index:2;
-    text-align:center;
-    pointer-events:none;
-  }
-  /* número de página como colofón, pie del pliego (elemento real,
-     porque ::after del pliego ya dibuja el canal del lomo) */
-  #folio{
-    position:absolute;
-    left:0; right:0; bottom:.55rem;
-    text-align:center;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:.72rem;
-    letter-spacing:.3em;
-    color:#8f7d5c;
-    pointer-events:none;
-  }
-
-  /* — palabras del karaoke sobre papel viejo —
-     La tinta NO está en el papel hasta que la voz la pronuncia:
-     cada palabra invisible se MATERIALIZA con su sílaba (fade + un
-     pequeño asentamiento vertical, como quien apoya la pluma). */
-  #pagina .pal-voz{
-    display:inline;
-  }
-  /* aún no escrita: en el papel no hay nada */
-  #pagina .pal-voz.apagada{
-    opacity:0;
-  }
-  /* ESCRITURA A MANO: cada letra nace de la pluma — brochazo de
-     tinta que fluye, se asienta y afila. La palabra entera es un
-     grupo de letras (.lit); se escriben UNA A UNA. */
-  /* LA LETRA SE ESCRIBE: el trazo la revela de izquierda a derecha
-     (clip-path animado), la tinta se asienta y el papel la absorbe */
-  #pagina .pal-voz .lit{
-    display:inline;
-    opacity:0;
-    transform:translateY(.16em) scale(1.12) rotate(.8deg);
-    clip-path:inset(0 100% 0 0);            /* nada aún: el trazo no llegó */
-    filter:blur(2.4px);
-    transition:opacity .3s ease, transform .3s ease, filter .3s ease,
-               clip-path .3s cubic-bezier(.2,.7,.3,1);
-  }
-  #pagina .pal-voz .lit.escrita{
-    /* la letra fue escrita: tinta asentada y afilada */
-    opacity:1;
-    transform:translateY(0) scale(1) rotate(0deg);
-    clip-path:inset(0 0 0 0);               /* el trazo la completó */
-    filter:blur(0);
-  }
-  #pagina .pal-voz:not(.apagada){
-    color:#3f2c17;                                /* tinta de hierro viejo */
-    text-shadow:
-      0 .5px 0 rgba(58,40,20,.25),                /* sangrado leve */
-      0 0 1px rgba(255,248,230,.2);               /* grano del papel */
-  }
-  /* tinta fresca: la letra recién caída brilla un instante y se apaga */
-  #pagina .pal-voz .lit.escrita{
-    animation:tintaFresca .5s ease-out;
-  }
-  @keyframes tintaFresca{
-    0%  { text-shadow:0 0 3px rgba(120,80,30,.55), 0 0 1px rgba(255,248,230,.2); }
-    100%{ text-shadow:0 .5px 0 rgba(58,40,20,.25), 0 0 1px rgba(255,248,230,.2); }
-  }
-    /* — LETRAS VIEJAS (suave): tinta desigual pero LEGIBLE — */
-  /* leve vaivén de letra a letra, como una mano que ya no escribe
-     pareja; hundido y torsión mínimos para que ninguna se deforme */
-  #pagina .pal-voz .lit.escrita{
-    display:inline-block;
-    transform:rotate(var(--tor, 0deg)) scaleY(var(--hund, 1));
-    transform-origin:50% 100%;
-  }
-  #pagina .pal-voz .lit.escrita:nth-child(3n+1){ --tor:-.8deg; --hund:.97; }
-  #pagina .pal-voz .lit.escrita:nth-child(4n+2){ --tor:.9deg;  --hund:.95; }
-  #pagina .pal-voz .lit.escrita:nth-child(7n+4){ --tor:-1.2deg; --hund:.96; }
-  /* desgaste suave: solo el 8% pierde un poco de fuerza */
-  #pagina .pal-voz .lit.escrita:nth-child(12n+5){ opacity:.82; }  /* — HOJA QUE VOLTEA en 3D: un folio de papel se alza desde el
-     lomo, gira sobre su eje y cae plana, como pasar página real — */
-  #libro > .hoja-volteando{
-    position:absolute;
-    top:clamp(18px,3.4%,40px); bottom:clamp(18px,3.4%,40px);
-    left:50%; width:calc(50% - clamp(30px,7%,88px));
-    z-index:5;
-    pointer-events:none;
-    opacity:0;
-    border-radius:0 10px 10px 0;
-    transform-origin:left center;      /* el lomo es la bisagra */
-    transform:rotateY(0deg);
-    background:
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='p2'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.5'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.36%200%200%200%200%200.28%200%200%200%200%200.12%200%200%200%200.25'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23p2)'/%3E%3C/svg%3E"),
-      linear-gradient(90deg, #d8caab 0%, #efe5cd 14%, #ece1c6 60%, #e2d4b2 100%);
-    box-shadow:
-      -14px 0 22px rgba(20,14,8,.38),      /* sombra proyectada al alzarse */
-      inset 0 0 24px rgba(96,72,40,.18),
-      inset 0 -2px 8px rgba(70,52,30,.22),
-      inset 2px 0 0 rgba(255,252,240,.5);
-    backface-visibility:hidden;
-  }
-  /* en móvil (pliego de una página) la hoja ocupa el pliego entero */
-  @media (max-width:640px){
-    #libro > .hoja-volteando{
-      left:clamp(30px,7%,88px); width:calc(100% - clamp(30px,7%,88px) - clamp(30px,7%,88px));
-      border-radius:0 10px 10px 0;
-    }
-  }
-  /* la SECUENCIA: el papel se alza DESPACIO, cuelga un instante en
-     el aire y cae amortiguado; el texto se desvanece por debajo */
-  #libro.volteando > .hoja-volteando{
-    animation:pasarHoja 1.05s cubic-bezier(.42,.02,.34,1) both;
-  }
-  @keyframes pasarHoja{
-    0%   { opacity:0;  transform:rotateY(0deg) scaleY(1); }
-    10%  { opacity:1;  transform:rotateY(-6deg) scaleY(1); }
-    35%  { opacity:1;  transform:rotateY(-58deg) scaleY(1.06) translateY(-3px); }
-    50%  { opacity:.96; transform:rotateY(-92deg) scaleY(1.08) translateY(-4px); }
-    72%  { opacity:.9; transform:rotateY(-142deg) scaleY(1.03); }
-    100% { opacity:0;  transform:rotateY(-178deg) scaleY(1); }
-  }
-  /* el pliego de texto se apaga suave mientras la hoja cae */
-  #libro.volteando #libro-pliego{ animation:pliegoBajoHoja 1.05s ease both; }
-  @keyframes pliegoBajoHoja{
-    0%  { opacity:1; }
-    35% { opacity:.3; }
-    55% { opacity:.3; }
-    100%{ opacity:1; }
-  }
-  /* perspectiva global para que la hoja venga "hacia" el lector */
-  #libro{ perspective:1400px; }
-
-  /* — EL LIBRO CERRADO —
-     Tapa de cuero con título estampado y botón «Abrir libro».
-     Al abrir: la tapa voltea sobre el lomo (rotateY, bisagra
-     izquierda) en 1.1 s y deja ver el pliego del tutorial. */
-  #libro-cerrado{
-    position:absolute;
-    inset:0;
-    z-index:8;
-    transform-origin:left center;    /* el lomo es la bisagra */
-    transform-style:preserve-3d;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  #libro-cerrado .portada-cuero{
-    width:100%; height:100%;
-    border-radius:10px 14px 14px 10px;
-    background:
-      /* título estampado en pan de oro: brillo vertical */
-      linear-gradient(180deg, rgba(255,226,170,.06) 0%, transparent 30%),
-      /* repujado: doble filete de oro, como la contraportada */
-      linear-gradient(90deg, transparent 0 5px, rgba(226,182,110,.85) 5px 8px, transparent 8px calc(100% - 8px), rgba(226,182,110,.85) calc(100% - 8px) calc(100% - 5px), transparent calc(100% - 5px)),
-      linear-gradient(180deg, transparent 0 4px, rgba(226,182,110,.7) 4px 7px, transparent 7px calc(100% - 7px), rgba(226,182,110,.7) calc(100% - 7px) calc(100% - 4px), transparent calc(100% - 4px)),
-      /* cuero LISO de tapa (el canal del lomo solo existe en las
-         hojas internas, no en la portada) con veta fina horizontal */
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='120'%20height='120'%3E%3Cfilter%20id='c'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%2000.22%200%200%200%200%200.13%200%200%200%200%2000.07%200%200%200%2000.28%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23c)'/%3E%3C/svg%3E"),
-      radial-gradient(ellipse 130% 105% at 50% 46%, rgba(84,54,28,.55), rgba(30,17,9,.82) 96%),
-      linear-gradient(172deg, #4d3120 0%, #422816 30%, #382012 65%, #2c190c 100%);
-    box-shadow:
-      0 26px 70px rgba(0,0,0,.9),
-      0 3px 10px rgba(0,0,0,.5),
-      inset 0 0 60px rgba(0,0,0,.55),
-      inset 0 1px 0 rgba(255,226,170,.25),
-      inset 0 -2px 6px rgba(0,0,0,.5);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:.9rem;
-  }
-  .portada-filete{
-    margin:0;
-    font-family:'IM Fell English',Georgia,serif;
-    color:#d9b36a;                       /* pan de oro desgastado */
-    letter-spacing:.34em;
-    font-size:clamp(1.3rem,3.2vw,2.1rem);
-    text-shadow:
-      0 1px 0 rgba(255,240,200,.35),
-      0 -1px 1px rgba(20,10,4,.9);      /* repujado hundido */
-  }
-  .portada-linea2{ letter-spacing:.42em; font-size:clamp(1.05rem,2.6vw,1.6rem); }
-  .portada-sello{
-    margin:.4rem 0 0;
-    font-size:clamp(1.6rem,3.6vw,2.3rem);
-    color:#a87c40;                       /* ancla oxidada */
-    text-shadow:0 2px 4px rgba(0,0,0,.7);
-  }
-  /* botón Abrir libro: sobre la tapa, abajo */
-  #btn-abrir-libro{
-    position:absolute;
-    left:50%; bottom:clamp(10%,14%,16%);
-    transform:translateX(-50%);
-    z-index:9;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:clamp(.95rem,2vw,1.1rem);
-    letter-spacing:.18em;
-    padding:.62rem 1.5rem;
-    color:#f3e6c8;
-    background:linear-gradient(180deg, #6e5230 0%, #42301a 100%);
-    border:1px solid rgba(233,195,124,.6);
-    border-radius:3px;
-    cursor:pointer;
-    box-shadow:0 4px 16px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,226,170,.2);
-    transition:box-shadow .25s, transform .25s;
-  }
-  #btn-abrir-libro:hover{
-    box-shadow:0 6px 22px rgba(0,0,0,.7), 0 0 18px rgba(233,195,124,.35);
-    transform:translateX(-50%) translateY(-1px);
-  }
-  /* la apertura: la tapa se alza despacio (cuero pesado), cuelga y
-     cae por su peso; 1.6 s en total */
-  #libro-cerrado.abriendo{ animation:abrirLibro 1.6s cubic-bezier(.37,.01,.3,1) forwards; }
-  @keyframes abrirLibro{
-    0%   { transform:rotateY(0deg); opacity:1; }
-    18%  { transform:rotateY(-12deg); opacity:1; }      /* el arranque cuesta */
-    55%  { transform:rotateY(-64deg); opacity:1; }      /* cuelga en el aire */
-    82%  { transform:rotateY(-92deg); opacity:.6; }
-    100% { transform:rotateY(-96deg); opacity:0; }
-  }
-  #libro-cerrado.abierto{ display:none; }
-  #btn-abrir-libro.oculta, #libro-cerrado.oculta{ display:none; }
-  #libro-fallo{
-    margin-top:.6rem;
-    font-family:'IM Fell English',Georgia,serif;
-    font-size:.78rem;
-    color:#8a7656;
-    text-align:center;
-  }
-  #texto.fade, #pagina.fade{ animation:aparecer .6s ease both; }
-  @keyframes aparecer{
-    from{ opacity:0; transform:translateY(8px); }
-    to  { opacity:1; transform:translateY(0); }
-  }
-  body.parpadeo #texto, body.parpadeo #pagina{ animation:parpadeoTexto 5.5s ease-in-out infinite; }
-  @keyframes parpadeoTexto{
-    0%,100%{ opacity:1; }
-    88%{ opacity:1; }
-    89%{ opacity:.5; }
-    90%{ opacity:1; }
-    93%{ opacity:.65; }
-    94%{ opacity:1; }
-  }
-  .cursor-escritura{ animation:cursorParpadea .8s steps(1) infinite; } /* reservado */
-  @keyframes cursorParpadea{ 50%{ opacity:0; } }
-
-  /* (el bloque antiguo de .pal-voz global se retiró: la versión
-     sobre papel del LIBRO, arriba, es la única) */
+  /* Opciones de escena: papeles manuscritos apilados. Este CSS se
+     rescató del bloque del libro cuando el tomo se retiró. */
 
   #opciones{
     display:flex;
@@ -2186,20 +1611,8 @@
     #btn-celular{ right:.8rem; bottom:6.4rem; }
   }
 
-  /* — el libro en pantallas estrechas: una sola página legible — */
-  @media (max-width:640px){
-    #pagina{ column-count:1; }
-    /* pliego de UNA página: sin canal de lomo (no hay dos columnas) */
-    #libro-pliego::after{ display:none; }
-    #libro-pliego{ padding:1.4rem 1.1rem 2.4rem; }
-    #pagina{ font-size:1.02rem; line-height:1.62; }
-    /* la cinta queda rara junto a un pliego estrecho: fuera */
-    #libro > .cinta-marca{ display:none; }
-    /* marco de cuero más fino para dejar papel a la vista */
-    #libro-pliego{
-      inset:clamp(12px,2.4%,20px) clamp(16px,4%,26px) !important;
-    }
-  }
+  /* (el bloque móvil del libro —pliego de una página, cinta, marco—
+     se retiró con el tomo) */
 </style>
 </head>
 <body>
@@ -2241,91 +1654,28 @@
   <p class="ayuda-centrada">Dos rivales. Un faro apagado cuarenta años. 29 muertos sin causa médica.<br />La niebla sube mientras el reloj corre: si llega al 100%, el pueblo muere.</p>
 </section>
 
-<!-- ================= MODO DE JUEGO ================= -->
-<section id="pantalla-modo" class="oculta pantalla-centrada">
-  <p class="subtitulo">Elige cómo jugar</p>
-  <h2>¿Con quién entra en la niebla?</h2>
+<!-- ================= SELECCIÓN DE PERSONAJES ================= -->
+<section id="pantalla-personajes" class="oculta pantalla-centrada">
+  <p class="subtitulo">Puerto Calado espera</p>
+  <h2>¿Quién entra en la niebla?</h2>
   <div class="tarjetas-fila">
-    <div class="tarjeta" id="modo-local" role="button" tabindex="0">
-      <p class="tag">Narrativa continua y emocional</p>
-      <p class="nombre-t">Modo Historia</p>
-      <p class="desc">Un jugador dirige a Vera y Tomás a la vez, o elige a uno: el juego dirige al otro como rival autónomo. La rivalidad es regla: Vera y Tomás compiten, nunca colaboran voluntariamente.</p>
-    </div>
-    <div class="tarjeta" id="modo-online" role="button" tabindex="0">
-      <p class="tag">Dos jugadores rivales</p>
-      <p class="nombre-t">Modo Multijugador</p>
-      <p class="desc">Dos jugadores, uno por personaje, en turnos alternos. Se compiten las pistas: cada uno solo puede avanzar con información que tiene el otro. Turnos, teléfono y pistas sincronizados en directo.</p>
-    </div>
-  </div>
-  <button class="btn" id="btn-modo-volver">Volver</button>
-</section>
-
-<!-- ================= ROLES ================= -->
-<section id="pantalla-roles" class="oculta pantalla-centrada">
-  <p class="subtitulo">Dos rivales · Nadie colabora voluntariamente</p>
-  <h2>¿Quién entra en Puerto Calado?</h2>
-  <div class="tarjetas-fila">
-    <div class="tarjeta tarjeta-a" id="tarj-a" role="button" tabindex="0" aria-pressed="true">
-      <p class="tag">Jugador A</p>
+    <div class="tarjeta tarjeta-a" id="elegir-vera" role="button" tabindex="0">
+      <p class="tag">Un jugador</p>
       <p class="nombre-t">Vera Solís · Periodista</p>
       <p class="desc">32 años. Ha venido porque el misterio se ha vuelto popular: extraer la información, venderla, y volver con un ascenso. Cínica al inicio, valiente, ambiciosa. Ojo clínico para fechar papeles y contextualizarlos.</p>
-      <input type="text" id="nombre-a" maxlength="24" autocomplete="off" placeholder="Nombre de la periodista" aria-label="Nombre del jugador A, la periodista" />
     </div>
-    <div class="tarjeta tarjeta-b" id="tarj-b" role="button" tabindex="0" aria-pressed="false">
-      <p class="tag">Jugador B</p>
+    <div class="tarjeta tarjeta-b" id="elegir-tomas" role="button" tabindex="0">
+      <p class="tag">Un jugador</p>
       <p class="nombre-t">Tomás Herrera · Mecánico</p>
       <p class="desc">38 años. Trabaja para pagar la operación de su hijo Miguel, 8 años, enfermo de muerte. Duro por fuera, desesperado por dentro. Solo él sabe leer la maquinaria del faro.</p>
-      <input type="text" id="nombre-b" maxlength="24" autocomplete="off" placeholder="Nombre del mecánico" aria-label="Nombre del jugador B, el mecánico" />
+    </div>
+    <div class="tarjeta" id="elegir-ambos" role="button" tabindex="0">
+      <p class="tag">Multijugador · dos jugadores</p>
+      <p class="nombre-t">Vera y Tomás</p>
+      <p class="desc">Los dos rivales en el mismo dispositivo, en turnos alternos. Se compiten las pistas: cada uno solo puede avanzar con información que tiene el otro.</p>
     </div>
   </div>
-  <div class="btn-fila">
-    <button class="btn" id="btn-entrar" disabled>Entrar en Puerto Calado</button>
-  </div>
-  <button class="btn" id="btn-roles-volver">Volver</button>
-  <p class="ayuda-centrada">Cada rol ve cosas distintas en el mismo lugar y recibe llamadas y mensajes distintos. <span id="roles-extra">Se juega por turnos: cuando termines tu acción, cede el turno con «Pasar turno». Se compiten las pistas: robar cuesta niebla.</span></p>
-</section>
-
-<!-- ================= CONEXIÓN ONLINE (un nombre por dispositivo) ================= -->
-<section id="pantalla-rol-online" class="oculta pantalla-centrada">
-  <p class="subtitulo">Multijugador real · Dos dispositivos conectados</p>
-  <h2>Conectar los dos teléfonos</h2>
-  <p class="ayuda-centrada" id="onl-estado">Uno crea la sala; el otro se une con el código. El anfitrión será Vera Solís (periodista) y el invitado, Tomás Herrera (mecánico).</p>
-  <div class="tarjetas-fila">
-    <div class="con-caja">
-      <h3>1 · Crear sala · Vera Solís</h3>
-      <label class="campo" for="onl-nombre-a">Tu nombre</label>
-      <input type="text" id="onl-nombre-a" maxlength="24" autocomplete="off" placeholder="Ej.: Vera" aria-label="Tu nombre como anfitrión" />
-      <button class="btn" id="onl-crear">Crear sala y generar código</button>
-      <textarea id="salida-codigo" class="con-codigo" readonly placeholder="Aquí aparecerá tu CÓDIGO DE INVITACIÓN. Cópialo y envíalo a tu compañero por WhatsApp, correo o como sea." aria-label="Código de invitación generado"></textarea>
-      <div id="aceptar-resp-caja" class="oculta">
-        <label class="campo" for="entrada-resp">Código de respuesta del invitado</label>
-        <textarea id="entrada-resp" class="con-codigo" placeholder="Cuando tu compañero se una, te devolverá un CÓDIGO DE RESPUESTA. Pégalo aquí para completar la conexión." aria-label="Código de respuesta del invitado"></textarea>
-        <button class="btn" id="onl-aceptar-resp">Aceptar respuesta y conectar</button>
-      </div>
-      <p class="con-estado" id="con-estado-a">Sin sala.</p>
-    </div>
-    <div class="con-caja">
-      <h3>2 · Unirse · Tomás Herrera</h3>
-      <label class="campo" for="onl-nombre-b">Tu nombre</label>
-      <input type="text" id="onl-nombre-b" maxlength="24" autocomplete="off" placeholder="Ej.: Souto" aria-label="Tu nombre como invitado" />
-      <label class="campo" for="entrada-codigo">Código de invitación</label>
-      <textarea id="entrada-codigo" class="con-codigo" placeholder="Pega aquí el código que te haya enviado el anfitrión…" aria-label="Código de invitación recibido"></textarea>
-      <button class="btn" id="onl-unirse">Unirme y generar mi respuesta</button>
-      <textarea id="salida-resp" class="con-codigo oculta" readonly placeholder="Aquí aparecerá tu CÓDIGO DE RESPUESTA. Envíaselo de vuelta al anfitrión." aria-label="Código de respuesta generado"></textarea>
-      <p class="con-estado" id="con-estado-b">Sin conectar.</p>
-    </div>
-  </div>
-  <button class="btn" id="btn-onl-volver">Volver</button>
-  <div id="reintentar-caja" class="oculta" role="alert">
-    <p id="reintentar-txt"></p>
-    <ol>
-      <li>Anfitrión: pulsá «Reintentar conexión» y copiá el código de sala nuevo.</li>
-      <li>Envíaselo a tu compañero.</li>
-      <li>Invitado: pegalo en «Unirse» y mandale de vuelta tu código de respuesta.</li>
-    </ol>
-    <button class="btn" id="btn-reintentar">Reintentar conexión</button>
-  </div>
-  <p class="ayuda-centrada">La conexión es directa entre los dos navegadores (WebRTC): la partida viaja entre vosotros, sin servidores del juego. Solo se usa internet para abrir el túnel y un servicio público de directorio (STUN de Google). Si la red de alguno es muy restrictiva, probad con un punto de acceso móvil compartido.</p>
+  <button class="btn" id="btn-personajes-volver">Volver</button>
 </section>
 
 <!-- ================= JUEGO ================= -->
@@ -2335,55 +1685,14 @@
       <p id="indicador-turno" aria-live="polite"></p>
     </div>
 
-    <!-- ====== EL LIBRO ====== -->
-    <!-- El libro está pintado POR CÓDIGO (cuero repujado, filo de
-         hojas, cinta de lectura, pergamino): sin vídeos, todo CSS. -->
-    <div id="libro">
-      <div class="cinta-marca" aria-hidden="true"></div>
-      <!-- bloque de hojas: el filo de página asoma bajo el pliego -->
-      <div class="filo-hojas" aria-hidden="true"></div>
-      <div class="costura-lomo" aria-hidden="true"></div>
-      <!-- ESQUINAS DE LATÓN: protectoras, como los tomos antiguos -->
-      <div class="esquina-laton esq-sup-izq" aria-hidden="true"></div>
-      <div class="esquina-laton esq-inf-izq" aria-hidden="true"></div>
-      <div class="esquina-laton esq-sup-der" aria-hidden="true"></div>
-      <div class="esquina-laton esq-inf-der" aria-hidden="true"></div>
-      <!-- LA PLUMA que escribe el libro: SVG de gran tamaño — caña
-           torneada, calamo con anillos, barbas fibra a fibra y espina
-           central. Pivota en el plumín, que toca el papel -->
-      
-      <!-- PLIEGOS APIOADOS: capas de papel bajo el pliego vivo, con
-           descentramientos y tonos distintos = grosor de un tomo -->
-      <div class="pliego-sombra" aria-hidden="true"></div>
-      <div class="pliego-apiado" aria-hidden="true"></div>
-      <div class="pliego-apiado apiado-2" aria-hidden="true"></div>
-      <div class="pliego-apiado apiado-3" aria-hidden="true"></div>
-      <div id="libro-pliego">
-      
-        <!-- sombra del lomo y textura de papel pintadas por CSS -->
-        <p class="lugar" id="lugar"></p>
-        <div id="pagina" aria-live="polite"></div>
-        <p id="niebla-linea" class="niebla-linea" aria-live="polite"></p>
-        <span id="folio" aria-hidden="true"></span>
-        <p id="pista-saltar" class="oculta">Pulsa el texto para acelerar</p>
+    <!-- La historia queda en el código pero NO se muestra por ahora:
+     HISTORIA_VISIBLE = false. El libro (tapa, pluma, hojas, karaoke)
+     se retiró entero a petición del jugador. -->
+<div id="zona-historia" class="oculta" aria-hidden="true"></div>
+<div class="fila-turno">
+        <button id="btn-pasar-turno" class="btn">Pasar turno</button>
       </div>
-      <!-- hoja que voltea al pasar página (3D, se alza y cae) -->
-      <div class="hoja-volteando" aria-hidden="true"></div>
-      <!-- TAPA CERRADA: al empezar la partida el libro está cerrado;
-           se abre con el botón y ahí empieza el tutorial -->
-      <div id="libro-cerrado" aria-hidden="true">
-        <div class="portada-cuero">
-          <p class="portada-filete">EL FARO</p>
-          <p class="portada-filete portada-linea2">DE LOS RECUERDOS</p>
-          <p class="portada-sello">🐚</p>
-        </div>
-      </div>
-      <button id="btn-abrir-libro" class="btn">Abrir libro</button>
-      <button id="btn-pasar-turno" class="btn oculta">Pasar turno</button>
-      <div id="libro-fallo" class="oculta"></div>
-    </div>
-
-    <div id="opciones"></div>
+      <div id="opciones"></div>
   </main>
 
   <aside>
@@ -2611,8 +1920,14 @@ function estadoInicial() {
 let S = estadoInicial();
 let turnoAnim = false;      // animación de cambio de turno pendiente
 let rolLocal = 'A';          // en online: qué rol controla este dispositivo
-let escribiendo = false;     // typewriter en marcha
-let skipEscritura = false;
+/* HISTORIA_VISIBLE: la narración (escenas cap1..cap5) está completa en
+   el código pero NO se muestra por ahora. El juego muestra el lugar, las
+   opciones y los paneles; el texto vuelve cuando esto sea true. */
+const HISTORIA_VISIBLE = false;
+
+/* Retirados con el libro: typewriter/karaoke/pluma y su estado.
+   escribirMaquinaDetener queda como no-op para no romper llamadas. */
+function escribirMaquinaDetener() {}
 
 /* =========================================================
    2. AUDIO TÉTRICO (Web Audio, todo sintetizado)
@@ -2839,93 +2154,17 @@ const Sonido = {
 };
 
 /* =========================================================
-   2b. LOCUTOR — ELIMINADO A PETICIÓN DEL JUGADOR
-   El juego se narraba con una voz pregrabada por escena
-   (audio .ogg por hash de texto, con karaoke palabra a
-   palabra). Se quitó: la única narración es ahora el
-   typewriter silencioso.
-   Este stub mantiene la interfaz para que el motor, que lo
-   invoca en varios puntos, siga funcionando sin tocar nada.
-   reproducir() devuelve siempre null → el motor cae al
-   typewriter, igual que cuando el audio no podía descargarse.
+   2b. LOCUTOR — RETIRADO: sin libro no hay karaoke. La voz
+   narrada se retiró junto al tomo; el audio ambiente sigue.
    ========================================================= */
 const Locutor = {
-  activo: true,           // la voz suena si la escena trae audio
-  audio: null,            // <audio> único reutilizado
-  _raf: 0,                // bucle del karaoke
-  _token: 0,              // evita carreras entre escenas
-
-  _elAudio() {
-    if (!this.audio) {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      this.audio.addEventListener('ended', () => this._fin());
-    }
-    return this.audio;
-  },
-
-  async reproducir(txt, pinta, escena) {
-    this.detener();
-    if (!this.activo || !txt) return null;
-    const mi = ++this._token;
-    // la voz de la escena: campo voz: 'voz/N.wav' (wav real del relato)
-    const fuente = escena && escena.voz;
-    if (!fuente) return null;           // sin audio: fallback typewriter
-    const a = this._elAudio();
-    a.src = fuente;
-    a.currentTime = 0;
-    a.volume = 0.9;                     // la voz manda sobre el ambiente
-    const listo = new Promise((res) => {
-      a.addEventListener('canplaythrough', res, { once: true });
-      a.addEventListener('error', res, { once: true });
-    });
-    try {
-      await a.play();
-    } catch (e) {
-      try { await listo; await a.play(); } catch (e2) { return null; }
-    }
-    if (mi !== this._token) return null; // llegó otra escena
-    if (pinta) this._karaoke(pinta, a, mi);
-    return true;
-  },
-
-  _karaoke(pinta, a, mi) {
-    // sin manifiesto: reparto proporcional del texto sobre la duración
-    // real del audio — las letras caen al compás de la voz
-    cancelAnimationFrame(this._raf);
-    const total = +(a.duration || 0);
-    let pinte = -1;
-    const paso = () => {
-      if (mi !== this._token) return;
-      const t = a.currentTime;
-      let frac = total > 0 ? t / total : 0;
-      if (a.ended) frac = 1;
-      const n = Math.round(frac * this._nPalabras);
-      if (n !== pinte) { pinte = n; pinta(Math.min(n, this._nPalabras)); }
-      if (!a.ended && !a.paused) this._raf = requestAnimationFrame(paso);
-    };
-    paso();
-  },
-
-  _fin() { cancelAnimationFrame(this._raf); },
-
-  detener() {
-    this._token++;
-    cancelAnimationFrame(this._raf);
-    if (this.audio) { try { this.audio.pause(); } catch (e) {} }
-  },
-
-  saltar() {
-    if (this.audio && !this.audio.paused) this.detener();
-  },
-
-  toggle() {
-    this.activo = !this.activo;
-    if (!this.activo) this.detener();
-    return this.activo;
-  }
+  activo: false,
+  audio: null,
+  reproducir() { return Promise.resolve(null); },
+  detener() {},
+  saltar() {},
+  toggle() { this.activo = false; return false; }
 };
-
 
 /* =========================================================
    3. EFECTOS VISUALES (relámpago, susurros, temblor)
@@ -4290,9 +3529,6 @@ function render() {
   ind.classList.remove('turno-A', 'turno-B');
   ind.classList.add('turno-' + S.turno);
   $('btn-pasar-turno').disabled = (S.modo === 'online' && S.turno !== rolLocal) || !!esc.final;
-  // el sello de turno solo asoma cuando el tomo está abierto
-  $('btn-pasar-turno').classList.toggle('oculta',
-    !$('libro-cerrado').classList.contains('abierto'));
   if (turnoAnim) {
     ind.classList.remove('destello');
     void ind.offsetWidth;
@@ -4300,18 +3536,11 @@ function render() {
     turnoAnim = false;
   }
 
-  $('lugar').textContent = esc.lugar || '';
-
-  const elTexto = $('pagina');
-  const claveTxt = S.escena + '|' + S.turno;
-  if (elTexto.dataset.clave !== claveTxt) {
-    elTexto.dataset.clave = claveTxt;
-    elTexto.dataset.textoPendiente = textoDeEscena(esc);
-    escribirMaquina(elTexto, textoDeEscena(esc), esc);
-    elTexto.classList.remove('fade');
-    void elTexto.offsetWidth;
-    elTexto.classList.add('fade');
-  }
+  /* La historia (texto de escena) queda en el código intacta pero NO
+     se muestra por ahora: HISTORIA_VISIBLE = false. Cuando se quiera
+     volver a ver, basta ponerlo a true y dar al texto un contenedor. */
+  const elTexto = $('zona-historia');
+  if (elTexto) elTexto.textContent = HISTORIA_VISIBLE ? textoDeEscena(esc) : '';
 
   const cont = $('opciones');
   cont.innerHTML = '';
@@ -4352,7 +3581,6 @@ function render() {
         S.jugadores.B.nombre = nombres.B;
         document.body.classList.remove('fin-haz', 'parpadeo');
         document.documentElement.style.setProperty('--niebla', 20);
-        prepararLibroCerrado();
         render();
       });
     } else {
@@ -4383,279 +3611,10 @@ function cerrarPartida() {
   $('btn-continuar').disabled = !hayPartida();
 }
 
-/* Escritura en EL LIBRO, sincronizada con la VOZ REAL:
-   El texto de la escena se reparte por páginas del pliego. Cada
-   palabra es un span invisible que la voz enciende JUSTO cuando
-   la pronuncia (karaoke). Cuando la voz llega a palabras de la
-   página siguiente, la hoja VOLTEA con su crujido (Sonido.pagina
-   + animación), la voz sigue sonando y las letras siguen
-   apareciendo en la nueva página. Sin audio, el texto cae al
-   typewriter lento con las mismas vueltas de hoja. Tocar el
-   pliego completa el texto entero (todas las páginas).
-   Las palabras por página se adaptan al tamaño real del pliego:
-   en pantallas estrechas caben menos y salen más páginas. */
-function palabrasPorPagina() {
-  const caja = $('pagina');
-  if (!caja) return 85;
-  const w = caja.clientWidth || 640;
-  const h = caja.clientHeight || 384;
-  const cols = parseFloat(getComputedStyle(caja).columnCount) || 1;
-  // regla de bibliotecario: ~0.42 palabras legibles por (px·columna)²
-  // calibrado para IM Fell 16px: 640px×2col ≈ 85 palabras; 375×1col ≈ 30
-  const estimado = Math.max(18, Math.round((w * cols * h) / 5100));
-  return Math.min(110, estimado);
-}
-
-function escribirMaquinaDetener() {
-  escribiendo = false;
-  skipEscritura = true;
-  escrituraId++;               // invalida la corrida en marcha
-  Locutor.saltar();
-}
-
-/* El LIBRO como objeto: voltear la hoja desde donde haga falta */
-const Libro = { voltearHoja: null };
-
-function escribirMaquina(el, txt, escena) {
-  const reduceMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mi = ++escrituraId;
-  escribiendo = true; skipEscritura = false;
-  $('pista-saltar').classList.remove('oculta');
-
-  // — partir el texto en páginas de spans palabra a palabra —
-  const toks = txt.split(/(\s+)/).filter((t) => t !== '');
-  const palabras = [];   // {span, pagina}
-  let pagina = [];       // spans de la página actual
-  const paginas = [pagina];
-  const CAPACIDAD = palabrasPorPagina();   // según tamaño real del pliego
-  toks.forEach((t) => {
-    if (/^\s+$/.test(t)) {
-      // los saltos de línea marcan párrafo: nueva línea en el pliego
-      if (/\n/.test(t)) pagina.push(null);
-      else if (pagina.length) pagina.push(undefined);
-      return;
-    }
-    const s = document.createElement('span');
-    s.className = 'pal-voz';
-    /* ESCRITURA A MANO: la palabra se guarda en letras individuales
-       .lit; el revelado escribe una a una, como la pluma en el papel */
-    s.dataset.txt = t;
-    pagina.push(s);
-    palabras.push(s);
-    if (pagina.filter((x) => x && x.classList.contains('pal-voz')).length
-        >= CAPACIDAD) {
-      pagina = [];
-      paginas.push(pagina);
-    }
-  });
-
-  const pliego = $('libro-pliego');
-  const caja = $('pagina');
-  let paginaActual = 0;
-  _paginasTexto = paginas;   // para poder completar a mano con un toque
-
-  /* — ajuste de la letra al pliego: los libros reales no recortan,
-     reducen el cuerpo. El scrollHeight de un multicol no es fiable
-     (cuenta el contenido en tira, no por columnas), así que se mide
-     con un clon invisible en UNA columna: su alto ÷ nº columnas es
-     el alto real que ocuparán. */
-  const ajustarALaPagina = () => {
-    const nCols = parseFloat(getComputedStyle(caja).columnCount) || 2;
-    const visible = caja.clientHeight || 1;
-    caja.style.fontSize = '';
-    let fs = parseFloat(getComputedStyle(caja).fontSize);
-    const mide = () => {
-      const clon = caja.cloneNode(true);
-      clon.style.cssText = 'position:absolute;visibility:hidden;width:' +
-        (caja.clientWidth / nCols) + 'px;column-count:1;font-size:' + fs + 'px;' +
-        'font-family:' + getComputedStyle(caja).fontFamily + ';line-height:' +
-        getComputedStyle(caja).lineHeight + ';';
-      caja.parentNode.appendChild(clon);
-      const alto = clon.scrollHeight / nCols;   // alto ≈ repartido en columnas
-      clon.remove();
-      return alto;
-    };
-    let guarda = 0;
-    // margen de media línea: la letra cede antes que recortar texto,
-    // pero sin ahogar: nunca baja de 12px ni sube de 4 pasadas
-    while (mide() > visible - fs * 0.5 && guarda < 4 && fs > 12) {
-      fs -= 0.5;
-      caja.style.fontSize = fs + 'px';
-      guarda++;
-    }
-  };
-
-  const pintarPagina = (n) => {
-    caja.textContent = '';
-    let enParrafo = false;
-    paginas[n].forEach((s) => {
-      if (s === null) { enParrafo = false; caja.appendChild(document.createElement('br')); return; }
-      if (s === undefined) { caja.appendChild(document.createTextNode(' ')); return; }
-      caja.appendChild(s);
-      caja.appendChild(document.createTextNode(' '));
-    });
-    $('folio').textContent = (n + 1) + ' · ' + paginas.length;
-    caja.classList.remove('fade');
-    void caja.offsetWidth;
-    caja.classList.add('fade');
-  };
-
-  const apagarTodo = () => {
-    palabras.forEach((s) => s.classList.add('apagada'));
-  };
-
-  /* (la pluma se retiró: las letras viejas se escriben solas) */
-  const posarPluma = () => {};
-  const retirarPluma = () => {};
-
-  /* — escritura a mano: la palabra se parte en letras .lit y la tinta
-     fluye una a una, como se fue secando en el papel — */
-  const escribirLetras = (spanPal, cadencia) => {
-    if (spanPal.querySelector('.lit')) return;       // ya escrita
-    const txt = spanPal.dataset.txt || spanPal.textContent;
-    spanPal.textContent = '';
-    [...txt].forEach((ch) => {
-      const l = document.createElement('span');
-      l.className = 'lit';
-      l.textContent = ch;
-      spanPal.appendChild(l);
-    });
-    let k = 0;
-    const letras = spanPal.querySelectorAll('.lit');
-    const gota = () => {                              // cae una letra
-      if (!spanPal.isConnected) { retirarPluma(); return; }  // escena cambió
-      if (k < letras.length) {
-        posarPluma(letras[k]);                       // plumín en la letra
-        letras[k].classList.add('escrita');
-        k++;
-        setTimeout(gota, cadencia ? cadencia() : 26 + Math.random() * 22);
-      }
-    };
-    gota();
-  };
-
-  const voltear = () => {
-    // frote de papel + hoja que cae (la voz sigue sonando)
-    Sonido.pagina();
-    const libro = $('libro');
-    libro.classList.remove('volteando');
-    void libro.offsetWidth;
-    libro.classList.add('volteando');
-    setTimeout(() => libro.classList.remove('volteando'), 1100);
-  };
-  Libro.voltearHoja = voltear;   // exportado: decisiones también voltean
-
-  // nº de página al que pertenece cada span (para saber cuándo volviar)
-  const paginaDe = new Map();
-  paginas.forEach((pg, i) => pg.forEach((s) => { if (s) paginaDe.set(s, i); }));
-
-  const pintar = (n) => {
-    // enciende las n primeras palabras — cada una se ESCRIBE con la
-    // pluma, letra a letra; cambia de página si toca
-    let ult = -1;
-    for (let i = 0; i < Math.min(n, palabras.length); i++) {
-      const p = palabras[i];
-      if (p.classList.contains('apagada')) {
-        p.classList.remove('apagada');
-        // con voz sonando: las letras caen al compás de la sílaba
-        // (más rápido); sin voz: el respaldo ligero de siempre
-        const hayVoz = !!(Locutor.audio && !Locutor.audio.paused);
-        if (p.dataset.txt) escribirLetras(p, hayVoz
-          ? () => 14 + Math.random() * 12
-          : null);
-      }
-      ult = i;
-    }
-    if (ult < 0) return;
-    const pg = paginaDe.get(palabras[ult]);
-    if (pg !== paginaActual) {
-      paginaActual = pg;
-      pintarPagina(pg);          // ya trae las palabras encendidas
-      if (!reduceMov) voltear();
-    }
-    if (n >= palabras.length && escribiendo) {
-      escribiendo = false;
-      retirarPluma();                        // la pluma descansa
-      $('pista-saltar').classList.add('oculta');
-    }
-  };
-
-  if (reduceMov) {
-    // accesibilidad: sin animación → todo el texto, voz sigue sonando
-    Locutor.reproducir(txt, null, escena);
-    caja.textContent = txt;
-    escribiendo = false;
-    $('pista-saltar').classList.add('oculta');
-    return;
-  }
-
-  // arranca: primera página en blanco, todo apagado
-  pintarPagina(0);
-  ajustarALaPagina();          // la letra encoge hasta caber en el pliego
-  apagarTodo();
-
-  Locutor._nPalabras = palabras.length;   // karaoke: reparto proporcional
-  Locutor.reproducir(txt, pintar, escena).then((conVoz) => {
-    if (mi !== escrituraId) return;      // escena nueva mientras cargaba
-    if (conVoz) return;                  // karaoke en marcha
-    let i = 0;                           // — fallback sin audio —
-    const total = palabras.length;
-    const paso = () => {
-      if (mi !== escrituraId) return;
-      if (skipEscritura || i >= total) {
-        pintar(total);
-        escribiendo = false;
-        $('pista-saltar').classList.add('oculta');
-        return;
-      }
-      const palabra = palabras[i].textContent;
-      i++;
-      pintar(i);                          // decide página y voltea si toca
-      const peso = Math.max(palabra.length, 3);
-      const pausa = 55 + peso * 26;       // pluma ligera: el respaldo no entretiene
-      setTimeout(paso, pausa);
-    };
-    paso();
-  });
-}
-
-$('pagina').addEventListener('click', () => {
-  if (!escribiendo) return;
-  skipEscritura = true;
-  Locutor.saltar();                       // corta la voz de golpe
-  escribirMaquinaCompleta();              // todo el texto, ya
-  escribiendo = false;
-  $('pista-saltar').classList.add('oculta');
-});
-
-/* Completa a mano: pinta la ÚLTIMA página con todo el texto corrido
-   y todas las palabras visibles. Guarda las páginas que construyó
-   escribirMaquina para poder hacer esto sin re-locutar. */
-let _paginasTexto = null;   // [{spans…}] de la escena en curso
-
-function escribirMaquinaCompleta() {
-  retirarPluma();
-  const caja = $('pagina');
-  if (!_paginasTexto) return;
-  const pg = _paginasTexto[_paginasTexto.length - 1];
-  caja.textContent = '';
-  pg.forEach((s) => {
-    if (s === null) { caja.appendChild(document.createElement('br')); return; }
-    if (s === undefined) { caja.appendChild(document.createTextNode(' ')); return; }
-    s.classList.remove('apagada');         // enciende TODO
-    caja.appendChild(s);
-    caja.appendChild(document.createTextNode(' '));
-  });
-  $('folio').textContent = _paginasTexto.length + ' · ' + _paginasTexto.length;
-}
-
 function elegir(op) {
   if (S.modo === 'online' && S.turno !== rolLocal) return;
   if (op.efecto) op.efecto(S);
   if (op.ir) {
-    // la pluma firma la decisión: la hoja voltea ANTES de que la
-    // escena nueva se escriba (como pasar página de verdad)
-    if (Libro.voltearHoja) Libro.voltearHoja();
     S.escena = op.ir;
     const esc = escenas[op.ir];
     if (esc && esc.alEntrar) esc.alEntrar(S);
@@ -4673,7 +3632,6 @@ function alternarTurno() {
   S.turno = (S.turno === 'A') ? 'B' : 'A';
   avanzarHora(S);
   turnoAnim = true;
-  if (Libro.voltearHoja) Libro.voltearHoja();   // el libro también pasa
   render();
 }
 
@@ -4708,8 +3666,7 @@ function renderPanel() {
     const resto = Math.max(0, 2 * 60 * 60 * 1000 - (Date.now() - S.inicioPartida));
     const h = Math.floor(resto / 3600000), m = Math.floor((resto % 3600000) / 60000);
     $('reloj-partida').textContent = h + 'h ' + String(m).padStart(2, '0') + 'm restantes';
-    const marca = document.querySelector('.niebla-linea');
-    $('registro-partida').textContent =
+      $('registro-partida').textContent =
       'Niebla ' + n + '% · Hora del pueblo ' + horaTexto(S.min) +
       ' · Pistas: ' + S.jugadores.A.nombre + ' y ' + S.jugadores.B.nombre +
       ' comparten ' + S.pistas.length + ' · Inventario: ' + S.inventario.length + ' objetos';
@@ -5428,7 +4385,7 @@ function borrarTemporada() {
    12. PANTALLAS E INTERFAZ
    ========================================================= */
 function mostrarPantalla(id) {
-  ['pantalla-titulo', 'pantalla-modo', 'pantalla-roles', 'pantalla-rol-online', 'pantalla-juego'].forEach((p) =>
+  ['pantalla-titulo', 'pantalla-personajes', 'pantalla-juego'].forEach((p) =>
     $(p).classList.toggle('oculta', p !== id)
   );
   const enJuego = id === 'pantalla-juego';
@@ -5453,179 +4410,43 @@ function mostrarPantalla(id) {
 function empezarJuego() {
   mostrarPantalla('pantalla-juego');
   Sonido.iniciar();
-  // el libro NACE CERRADO: tapa con título y botón «Abrir libro».
-  // La voz/texto no arrancan hasta abrir (así el tutorial empieza
-  // con el gesto real de abrir el tomo).
-  prepararLibroCerrado();
+  // el libro se retiró: no hay tapa que abrir. La partida arranca
+  // directo. La historia queda en el código pero no se muestra
+  // (HISTORIA_VISIBLE = false); solo se ven las opciones de escena.
+  if (!S.inicioPartida) S.inicioPartida = Date.now();
   render();
 }
 
-function prepararLibroCerrado() {
-  const tapa = $('libro-cerrado');
-  const btn = $('btn-abrir-libro');
-  tapa.classList.remove('abierto', 'abriendo');
-  tapa.classList.remove('oculta');
-  btn.classList.remove('oculta');
-  // corta voz y escritura: el libro está cerrado y en blanco.
-  // render() ya guardó el texto pendiente en dataset; al abrir se
-  // reescribe desde cero (karaoke completo con la tapa ya caída).
-  Locutor.detener();
-  escribirMaquinaDetener();
-  $('pagina').textContent = '';
-  $('folio').textContent = '';
-  $('pista-saltar').classList.add('oculta');
-}
-
-function abrirElLibro() {
-  const tapa = $('libro-cerrado');
-  const btn = $('btn-abrir-libro');
-  if (tapa.classList.contains('abriendo')) return;
-  Sonido.pagina();             // frote de la tapa al abrir
-  // LA PARTIDA (2 horas reales) empieza cuando el libro se abre
-  if (!S.inicioPartida) S.inicioPartida = Date.now();
-  tapa.classList.add('abriendo');
-  btn.classList.add('oculta');
-  // la tapa queda "abierta" un pelín antes de que el texto arranque,
-  // para que el sello de turno asome ya con el libro abierto
-  setTimeout(() => { tapa.classList.remove('abriendo'); tapa.classList.add('abierto'); }, 1450);
-  // el texto/voz arrancan al caer la tapa: se reescribe la página
-  // desde cero (la clave se limpia para que escribirMaquina repita)
-  setTimeout(() => {
-    const elTexto = $('pagina');
-    delete elTexto.dataset.clave;
-    render();
-  }, 1500);
-}
-
-$('btn-abrir-libro').addEventListener('click', abrirElLibro);
-
-function nombresListos() {
-  return $('nombre-a').value.trim() !== '' && $('nombre-b').value.trim() !== '';
-}
-
-function validarEntrada() {
-  $('btn-entrar').disabled = !nombresListos();
-}
-
-['nombre-a', 'nombre-b'].forEach((id) => {
-  $(id).addEventListener('input', validarEntrada);
-  $(id).addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); }
-  });
-});
-
-['tarj-a', 'tarj-b'].forEach((id) => {
-  $(id).addEventListener('click', (e) => {
-    if (e.target.tagName === 'INPUT') return;
-    $(id).setAttribute('aria-pressed', 'true');
-  });
-});
-
-$('btn-entrar').addEventListener('click', () => {
-  if (!nombresListos()) return;
+/* --- Selección de personajes: Vera | Tomás | Multijugador --- */
+/* Sin nombres que escribir: los personajes ya los tienen. Un jugador
+   elige a Vera o a Tomás; el multijugador local toma a los dos. */
+function arrancarCon(tipo) {
   S = estadoInicial();
-  S.jugadores.A.nombre = $('nombre-a').value.trim();
-  S.jugadores.B.nombre = $('nombre-b').value.trim();
   S.modo = 'local';
-  empezarJuego();
-});
-
-/* --- Modo de juego --- */
-$('modo-local').addEventListener('click', () => {
-  mostrarPantalla('pantalla-roles');
-  validarEntrada();
-  setTimeout(() => ($('nombre-a').value ? $('nombre-b') : $('nombre-a')).focus(), 50);
-});
-
-$('modo-online').addEventListener('click', () => mostrarPantalla('pantalla-rol-online'));
-
-$('btn-modo-volver').addEventListener('click', () => mostrarPantalla('pantalla-titulo'));
-$('btn-roles-volver').addEventListener('click', () => mostrarPantalla('pantalla-modo'));
-$('btn-onl-volver').addEventListener('click', () => {
-  Red.cerrar();
-  mostrarPantalla('pantalla-modo');
-});
-
-/* --- Conexión online --- */
-$('onl-crear').addEventListener('click', async () => {
-  const nom = $('onl-nombre-a').value.trim();
-  if (!nom) { $('con-estado-a').textContent = 'Escribe tu nombre primero.'; return; }
-  $('con-estado-a').classList.remove('mal');
-  $('con-estado-a').textContent = 'Generando código…';
-  try {
-    await Red.crearSala();
-    $('aceptar-resp-caja').classList.remove('oculta');
-  } catch (e) {
-    $('con-estado-a').textContent = 'Error al crear la sala: ' + e.message;
-    $('con-estado-a').classList.add('mal');
+  S.jugadores.A.nombre = 'Vera Solís';
+  S.jugadores.B.nombre = 'Tomás Herrera';
+  if (tipo === 'A') {
+    // un jugador con Vera: el turno se queda en A y la IA-rival
+    // (el propio motor del juego) mueve a Tomás en sus escenas
+    S.turno = 'A';
+  } else if (tipo === 'B') {
+    S.turno = 'B';
+  } else {
+    S.turno = 'A';                 // multijugador: turnos alternos
   }
-});
-
-/* --- Reintento de conexión (Tarea 0) --- */
-function mostrarReintento(txt) {
-  $('reintentar-txt').textContent = txt || 'La conexión falló. Hace falta una sala nueva.';
-  $('reintentar-caja').classList.remove('oculta');
+  empezarJuego();
 }
 
-$('btn-reintentar').addEventListener('click', () => {
-  // Cerrar TODO y empezar de cero: la oferta y la respuesta viejas ya no sirven.
-  Red.cerrar();
-  $('salida-codigo').value = '';
-  $('salida-resp').value = '';
-  $('salida-resp').classList.add('oculta');
-  $('entrada-resp').value = '';
-  $('entrada-codigo').value = '';
-  $('aceptar-resp-caja').classList.add('oculta');
-  $('reintentar-caja').classList.add('oculta');
-  $('con-estado-a').textContent = 'Sin sala.';
-  $('con-estado-a').classList.remove('mal');
-  $('con-estado-b').textContent = 'Sin conectar.';
-  $('con-estado-b').classList.remove('mal');
-  $('onl-aceptar-resp').disabled = false;
-  const nom = $('onl-nombre-a').value.trim();
-  if (nom) {
-    $('onl-crear').click(); // regenera la sala con este nombre en un clic
-  } else {
-    mostrarReintento('Escribí tu nombre en el panel 1 y pulsá «Crear sala y generar código».');
-  }
-});
+$('elegir-vera').addEventListener('click', () => arrancarCon('A'));
+$('elegir-tomas').addEventListener('click', () => arrancarCon('B'));
+$('elegir-ambos').addEventListener('click', () => arrancarCon('ambos'));
 
-$('onl-aceptar-resp').addEventListener('click', async () => {
-  const cod = $('entrada-resp').value.trim();
-  if (!cod) { $('con-estado-a').textContent = 'Pega el código de respuesta.'; return; }
-  $('con-estado-a').classList.remove('mal');
-  $('con-estado-a').textContent = 'Comprobando la respuesta…';
-  try {
-    await Red.aceptarRespuesta(cod);
-  } catch (e) {
-    let msg = e.message || '';
-    $('con-estado-a').textContent = 'Código de respuesta inválido: ' + msg;
-    $('con-estado-a').classList.add('mal');
-    // Si la sala quedó en stable, guiar hacia el reintento completo
-    if (msg.indexOf('ya usó su respuesta') !== -1 || msg.indexOf('estado intermedio') !== -1) {
-      mostrarReintento('Esta sala ya usó su respuesta. Cerradla y generad los códigos otra vez.');
-    }
-  }
-});
-
-$('onl-unirse').addEventListener('click', async () => {
-  const nom = $('onl-nombre-b').value.trim();
-  const cod = $('entrada-codigo').value.trim();
-  if (!nom) { $('con-estado-b').textContent = 'Escribe tu nombre primero.'; return; }
-  if (!cod) { $('con-estado-b').textContent = 'Pega el código de invitación.'; return; }
-  $('con-estado-b').classList.remove('mal');
-  try {
-    await Red.unirse(cod);
-  } catch (e) {
-    $('con-estado-b').textContent = 'Código inválido: ' + e.message;
-    $('con-estado-b').classList.add('mal');
-  }
-});
+$('btn-personajes-volver').addEventListener('click', () => mostrarPantalla('pantalla-titulo'));
 
 /* --- Título --- */
 $('btn-empezar').addEventListener('click', () => {
   Sonido.arrancarAmbienteYa();         // el ambiente empieza al Comenzar
-  mostrarPantalla('pantalla-modo');
+  mostrarPantalla('pantalla-personajes');
 });
 
 /* --- Vídeo de fondo (pantalla de título) ---
